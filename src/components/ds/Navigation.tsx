@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { LIMENA_BRAND } from '../../design-system/tokens';
@@ -14,11 +14,14 @@ export interface NavItem {
   label: string;
 }
 
+export const BOOKSTORE_URL = 'https://store.limena.id';
+
 export const PUBLIC_NAV_ITEMS: NavItem[] = [
-  { to: '/buku', label: 'Katalog' },
-  { to: '/layanan', label: 'Layanan' },
+  { to: '/layanan', label: 'Paket Penerbitan' },
+  { to: '/layanan?tab=ghostwriting', label: 'Ghostwriting' },
   { to: '/artikel', label: 'Jurnal' },
   { to: '/tentang-kami', label: 'Tentang' },
+  { to: '/buku', label: 'Katalog Buku' },
 ];
 
 export function EditorialMasthead({ className }: { className?: string }) {
@@ -51,26 +54,47 @@ export function NavigationMenu({
   items?: NavItem[];
   className?: string;
 }) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const tab = params.get('tab');
+
+  const isNavItemActive = (to: string) => {
+    if (to === '/layanan?tab=ghostwriting') {
+      return location.pathname === '/layanan' && tab === 'ghostwriting';
+    }
+    if (to === '/layanan') {
+      return (
+        (location.pathname === '/layanan' && tab !== 'ghostwriting') ||
+        location.pathname.startsWith('/layanan/')
+      );
+    }
+    if (to === '/buku') {
+      return location.pathname === '/buku' || location.pathname.startsWith('/buku/');
+    }
+    return location.pathname === to || location.pathname.startsWith(`${to}/`);
+  };
+
   return (
     <nav
       aria-label="Navigasi utama"
       className={cn('hidden lg:flex items-center gap-7', className)}
     >
-      {items.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          className={({ isActive }) =>
-            `text-[14px] font-medium whitespace-nowrap shrink-0 transition-all duration-200 ${
+      {items.map((item) => {
+        const isActive = isNavItemActive(item.to);
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={`text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-200 ${
               isActive
                 ? 'text-[#6B1D2A] font-semibold'
                 : 'text-[#5C5855] hover:text-[#141414]'
-            }`
-          }
-        >
-          {item.label}
-        </NavLink>
-      ))}
+            }`}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -117,42 +141,44 @@ export function MobileNavigation({
         className="absolute inset-0 bg-[#141414]/45 backdrop-blur-[3px] cursor-pointer"
       />
       <div className="relative z-10 rounded-b-2xl bg-[#FFFFFF] shadow-[0_16px_40px_rgba(20,20,20,0.14)] px-4 py-4 space-y-1 max-h-[calc(100dvh-56px)] overflow-y-auto">
-      {items.map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          onClick={onClose}
-          className="rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-[#141414] hover:bg-[#F7F5F0] min-h-[44px] flex items-center transition-all duration-200"
-        >
-          {item.label}
-        </Link>
-      ))}
+      {items
+        .filter((item) => item.to !== '/buku')
+        .map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            onClick={onClose}
+            className="rounded-xl px-3.5 py-2.5 text-[15px] font-medium text-[#141414] hover:bg-[#F7F5F0] min-h-[44px] flex items-center transition-colors duration-200"
+          >
+            {item.label}
+          </Link>
+        ))}
       <div className="pt-2.5 mt-2 border-t border-[#E2DDD3]/70 space-y-1">
+        <Link
+          to="/karya"
+          onClick={onClose}
+          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[44px] flex items-center transition-colors duration-200"
+        >
+          Tentang Limena Karya
+        </Link>
         <Link
           to="/pustaka"
           onClick={onClose}
-          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[42px] flex items-center transition-all duration-200"
+          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[44px] flex items-center transition-colors duration-200"
         >
           Limena Pustaka
         </Link>
         <Link
-          to="/karya"
-          onClick={onClose}
-          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[42px] flex items-center transition-all duration-200"
-        >
-          Limena Karya
-        </Link>
-        <Link
           to="/kontak"
           onClick={onClose}
-          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[42px] flex items-center transition-all duration-200"
+          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[44px] flex items-center transition-colors duration-200"
         >
           Kontak redaksi
         </Link>
         <Link
           to="/keranjang"
           onClick={onClose}
-          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[42px] flex items-center justify-between transition-all duration-200"
+          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[44px] flex items-center justify-between transition-colors duration-200"
         >
           <span>Keranjang belanja</span>
           <span className="text-[13px] font-semibold tabular-nums text-[#6B1D2A]">
@@ -163,7 +189,7 @@ export function MobileNavigation({
           <Link
             to="/penulis"
             onClick={onClose}
-            className="rounded-none px-3 py-2 text-sm font-medium text-[#161514] hover:bg-[#ede7dc] min-h-[40px] flex items-center"
+            className="rounded-xl px-3.5 py-2.5 text-[14px] font-medium text-[#141414] hover:bg-[#F7F5F0] min-h-[44px] flex items-center"
           >
             Portal Mitra
           </Link>
@@ -172,7 +198,7 @@ export function MobileNavigation({
           <Link
             to="/pelanggan"
             onClick={onClose}
-            className="rounded-none px-3 py-2 text-sm font-medium text-[#161514] hover:bg-[#ede7dc] min-h-[40px] flex items-center"
+            className="rounded-xl px-3.5 py-2.5 text-[14px] font-medium text-[#141414] hover:bg-[#F7F5F0] min-h-[44px] flex items-center"
           >
             Portal Pelanggan
           </Link>
@@ -181,7 +207,7 @@ export function MobileNavigation({
           <Link
             to="/admin"
             onClick={onClose}
-            className="rounded-none px-3 py-2 text-sm font-medium text-[#161514] hover:bg-[#ede7dc] min-h-[40px] flex items-center"
+            className="rounded-xl px-3.5 py-2.5 text-[14px] font-medium text-[#141414] hover:bg-[#F7F5F0] min-h-[44px] flex items-center"
           >
             Dashboard Admin
           </Link>
@@ -190,13 +216,20 @@ export function MobileNavigation({
           <Link
             to="/superadmin"
             onClick={onClose}
-            className="rounded-none px-3 py-2 text-sm font-medium text-[#161514] hover:bg-[#ede7dc] min-h-[40px] flex items-center"
+            className="rounded-xl px-3.5 py-2.5 text-[14px] font-medium text-[#141414] hover:bg-[#F7F5F0] min-h-[44px] flex items-center"
           >
             Console Superadmin
           </Link>
         )}
+        <Link
+          to="/buku"
+          onClick={onClose}
+          className="rounded-xl px-3.5 py-2.5 text-[14px] text-[#5C5855] hover:bg-[#F7F5F0] hover:text-[#141414] min-h-[44px] flex items-center transition-colors duration-200"
+        >
+          Katalog Buku
+        </Link>
       </div>
-      <div className="pt-2.5 mt-2 border-t border-[#d6cfc2] space-y-2">
+      <div className="pt-2.5 mt-2 border-t border-[#E2DDD3] space-y-2">
         {isAuthenticated ? (
           <Button
             variant="outline"
@@ -343,155 +376,123 @@ export function MainHeader({
 
 export function MainFooter() {
   const { isAuthenticated, signOut } = useAuth();
+  const { setIsOpen } = useCart();
 
   return (
-    <footer className="bg-[#141414] text-[#F7F5F0] mt-14 lg:mt-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-8 space-y-10 sm:space-y-12">
-        {/* 1. Kartu Ajakan Editorial (Top Banner di dalam Footer) */}
-        <div className="relative overflow-hidden rounded-2xl bg-[#6B1D2A] bg-gradient-to-br from-[#6B1D2A] via-[#5A1723] to-[#3B1018] p-6 sm:p-9 lg:p-10 shadow-[0_14px_36px_rgba(0,0,0,0.28)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-[#F7F5F0]/10 blur-3xl"
-          />
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <h2 className="font-display text-2xl sm:text-[1.85rem] font-medium leading-tight text-[#F7F5F0]">
-                Siap menerbitkan buku Anda?
-              </h2>
-              <p className="text-sm sm:text-[15px] text-[#F7F5F0]/80 leading-relaxed">
-                Mulai perjalanan terbit Anda bersama Limena Karya melalui paket Narasi, Aksara, Terbit, Maestro, atau jasa Ghostwriting.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Button
-                size="default"
-                className="bg-[#F7F5F0] text-[#141414] hover:bg-[#FFFFFF] font-semibold px-6"
-                asChild
-              >
-                <Link to="/layanan">Lihat Paket Layanan</Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="default"
-                className="bg-transparent border-[#F7F5F0]/40 text-[#F7F5F0] hover:bg-[#F7F5F0]/12 hover:text-[#F7F5F0] hover:border-[#F7F5F0]/70 px-6"
-                asChild
-              >
-                <Link to="/buku">Jelajahi Katalog</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* 2 & 3. Brand Lockup + Grid 2 Kolom Mobile / 4 Kolom Desktop */}
+    <footer className="bg-[#EFEAE1] text-[#141414] border-t border-[#141414]/[0.07] mt-14 lg:mt-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-8 space-y-10">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8">
           <div className="col-span-2 md:col-span-1 space-y-3.5">
             <Link
               to="/"
               aria-label="LIMENA — Beranda"
-              className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7F5F0]/50 rounded-lg"
+              className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2A] rounded-lg"
             >
               <LimenaMark
                 mode="solid"
                 size={26}
-                inkColor="#F7F5F0"
-                accentColor="#F7F5F0"
+                inkColor="#141414"
+                accentColor="#6B1D2A"
                 title="LIMENA"
               />
-              <span className="font-display text-[17px] font-medium tracking-[0.14em] text-[#F7F5F0] leading-none">
+              <span className="font-display text-[17px] font-medium tracking-[0.14em] text-[#141414] leading-none">
                 LIMENA
               </span>
             </Link>
-            <p className="text-[13px] sm:text-sm text-neutral-400 leading-relaxed max-w-xs">
-              Penerbit buku terpadu milik {LIMENA_BRAND.legalEntity}, menaungi Limena Pustaka dan Limena Karya.
+            <p className="text-[14px] text-[#5C5855] leading-relaxed max-w-xs">
+              Penerbitan buku resmi di bawah naungan {LIMENA_BRAND.legalEntity}, menaungi layanan Limena Karya dan kurasi Limena Pustaka.
             </p>
           </div>
 
           <div className="space-y-3 text-sm">
-            <p className="text-xs font-semibold tracking-[0.04em] text-neutral-400">
-              Jelajahi
+            <p className="text-[13px] font-semibold text-[#141414]">
+              Layanan
             </p>
-            <ul className="space-y-2.5 text-[#F7F5F0]/85">
+            <ul className="space-y-2.5 text-[#5C5855]">
               <li>
-                <Link to="/buku" className="hover:text-[#F7F5F0] transition-colors">
-                  Katalog Buku
+                <Link to="/layanan" className="hover:text-[#6B1D2A] transition-colors">
+                  Paket Penerbitan
                 </Link>
               </li>
               <li>
-                <Link to="/layanan" className="hover:text-[#F7F5F0] transition-colors">
-                  Layanan Penerbitan
+                <Link to="/layanan?tab=ghostwriting" className="hover:text-[#6B1D2A] transition-colors">
+                  Ghostwriting
                 </Link>
               </li>
               <li>
-                <Link to="/artikel" className="hover:text-[#F7F5F0] transition-colors">
-                  Artikel &amp; Esai
+                <Link to="/layanan?tab=bundel" className="hover:text-[#6B1D2A] transition-colors">
+                  Paket Bundel
                 </Link>
               </li>
               <li>
-                <Link to="/tentang-kami" className="hover:text-[#F7F5F0] transition-colors">
-                  Tentang Kami
+                <Link to="/karya" className="hover:text-[#6B1D2A] transition-colors">
+                  Limena Karya
                 </Link>
               </li>
             </ul>
           </div>
 
           <div className="space-y-3 text-sm">
-            <p className="text-xs font-semibold tracking-[0.04em] text-neutral-400">
-              Imprint &amp; Portal
+            <p className="text-[13px] font-semibold text-[#141414]">
+              Tentang &amp; Portal
             </p>
-            <ul className="space-y-2.5 text-[#F7F5F0]/85">
+            <ul className="space-y-2.5 text-[#5C5855]">
               <li>
-                <Link to="/pustaka" className="hover:text-[#F7F5F0] transition-colors">
+                <Link to="/tentang-kami" className="hover:text-[#6B1D2A] transition-colors">
+                  Tentang Kami
+                </Link>
+              </li>
+              <li>
+                <Link to="/artikel" className="hover:text-[#6B1D2A] transition-colors">
+                  Artikel &amp; Esai
+                </Link>
+              </li>
+              <li>
+                <Link to="/pustaka" className="hover:text-[#6B1D2A] transition-colors">
                   Limena Pustaka
                 </Link>
               </li>
               <li>
-                <Link to="/karya" className="hover:text-[#F7F5F0] transition-colors">
-                  Limena Karya
-                </Link>
-              </li>
-              <li>
-                <Link to="/portal/penulis" className="hover:text-[#F7F5F0] transition-colors">
-                  Portal Mitra
-                </Link>
-              </li>
-              <li>
-                <Link to="/pelanggan" className="hover:text-[#F7F5F0] transition-colors">
+                <Link to="/pelanggan" className="hover:text-[#6B1D2A] transition-colors">
                   Portal Pelanggan
                 </Link>
               </li>
               <li>
-                <Link to="/admin" className="hover:text-[#F7F5F0] transition-colors">
-                  Dashboard Redaksi
+                <Link to="/portal/penulis" className="hover:text-[#6B1D2A] transition-colors">
+                  Portal Mitra
                 </Link>
               </li>
             </ul>
           </div>
 
           <div className="col-span-2 md:col-span-1 space-y-3 text-sm">
-            <p className="text-xs font-semibold tracking-[0.04em] text-neutral-400">
-              Akun &amp; Bantuan
+            <p className="text-[13px] font-semibold text-[#141414]">
+              Bantuan &amp; Akun
             </p>
-            <ul className="space-y-2.5 text-[#F7F5F0]/85">
+            <ul className="space-y-2.5 text-[#5C5855]">
               <li>
-                <Link to="/kontak" className="hover:text-[#F7F5F0] transition-colors">
+                <Link to="/kontak" className="hover:text-[#6B1D2A] transition-colors">
                   Hubungi Kami
                 </Link>
               </li>
               <li>
-                <Link to="/keranjang" className="hover:text-[#F7F5F0] transition-colors">
-                  Keranjang Belanja
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(true)}
+                  className="text-left text-[#5C5855] hover:text-[#6B1D2A] cursor-pointer transition-colors"
+                >
+                  Pesanan Paket
+                </button>
               </li>
               {!isAuthenticated ? (
                 <li className="flex items-center gap-1.5 flex-wrap">
-                  <Link to="/login" className="hover:text-[#F7F5F0] transition-colors">
+                  <Link to="/login" className="hover:text-[#6B1D2A] transition-colors">
                     Masuk
                   </Link>
-                  <span aria-hidden="true" className="text-neutral-500">
+                  <span aria-hidden="true" className="text-[#5C5855]/60">
                     /
                   </span>
-                  <Link to="/register" className="hover:text-[#F7F5F0] transition-colors">
+                  <Link to="/register" className="hover:text-[#6B1D2A] transition-colors">
                     Daftar Akun
                   </Link>
                 </li>
@@ -500,18 +501,27 @@ export function MainFooter() {
                   <button
                     type="button"
                     onClick={() => signOut()}
-                    className="text-left text-[#F7F5F0]/85 hover:text-[#F7F5F0] cursor-pointer transition-colors"
+                    className="text-left text-[#5C5855] hover:text-[#6B1D2A] cursor-pointer transition-colors"
                   >
                     Keluar dari Sesi
                   </button>
                 </li>
               )}
+              <li>
+                <a
+                  href={BOOKSTORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#6B1D2A] transition-colors inline-flex items-center gap-1"
+                >
+                  Katalog Rilisan
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
-        {/* 5. Bottom Bar Copyright yang Bersih */}
-        <div className="border-t border-white/10 pt-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-neutral-400">
+        <div className="border-t border-[#141414]/[0.08] pt-5 pb-6 sm:pb-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-[13px] text-[#5C5855]">
           <span>&copy; 2026 {LIMENA_BRAND.legalEntity}</span>
           <span>Surabaya, Indonesia</span>
         </div>

@@ -38,6 +38,8 @@ import {
 } from './pages/AuthLifecyclePages';
 import { SuperadminPage } from './pages/SuperadminPage';
 
+import { ScrollToTop } from './components/ScrollToTop';
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -54,6 +56,7 @@ export default function App() {
         <AuthProvider>
           <CartProvider>
             <BrowserRouter>
+              <ScrollToTop />
               <Routes>
                 <Route
                   path="/"

@@ -1,18 +1,21 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
+  BookOpen,
   Calculator,
   Check,
   ChevronDown,
   Clock,
+  FileText,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input, Label } from '../components/ui/primitives';
 import { formatIdr } from '../lib/domain';
-import { calculateOrderTotal } from '../lib/karyaScheme';
+import { calculateOrderTotal, SERVICE_PACKAGE_CHECKLISTS } from '../lib/karyaScheme';
 import { SeoHead } from '../components/SeoHead';
 import {
   ServiceRequestForm,
@@ -36,74 +39,10 @@ interface DisplayPackage {
   features: string[];
 }
 
-const NARASI_FEATURES = [
-  'Tata letak standar hingga 100 halaman',
-  'Desain sampul standar',
-  'File e-book siap distribusi',
-  'File PDF final siap edar',
-  'Pengurusan e-ISBN hingga terbit',
-  'Pendampingan persiapan dokumen e-ISBN',
-  'Fasilitasi pendaftaran HKI',
-  'Dua kali revisi minor',
-  'Pemeriksaan akhir hasil tata letak',
-  'Sertifikat penerbitan digital',
-];
-
-const AKSARA_FEATURES = [
-  'Tata letak standar hingga 100 halaman',
-  'Desain sampul standar',
-  'File e-book siap distribusi',
-  'File PDF final siap edar',
-  'Pengurusan e-ISBN hingga terbit',
-  'Pendampingan persiapan dokumen e-ISBN',
-  'Fasilitasi pendaftaran HKI',
-  'Dua kali revisi minor',
-  'Pemeriksaan akhir hasil tata letak',
-  'Pratinjau PDF sebelum cetak',
-  'Pengurusan ISBN cetak sesuai ketentuan',
-  'Sertifikat penerbitan digital',
-  '1 eksemplar buku cetak',
-];
-
-const TERBIT_FEATURES = [
-  'Tata letak standar hingga 100 halaman',
-  'Desain sampul standar',
-  'File e-book siap distribusi',
-  'File PDF final siap edar',
-  'Pengurusan e-ISBN hingga terbit',
-  'Pendampingan persiapan dokumen e-ISBN',
-  'Fasilitasi pendaftaran HKI',
-  'Dua kali revisi minor',
-  'Pemeriksaan akhir hasil tata letak',
-  'Pratinjau PDF sebelum cetak',
-  'Pengurusan ISBN cetak sesuai ketentuan',
-  'Sertifikat penerbitan digital',
-  'Halaman buku di katalog penerbit',
-  'Persiapan tayang pada kanal penjualan',
-  '2 eksemplar buku cetak',
-];
-
-const MAESTRO_FEATURES = [
-  'Tata letak standar hingga 100 halaman',
-  'Desain sampul standar',
-  'File e-book siap distribusi',
-  'File PDF final siap edar',
-  'Pengurusan e-ISBN hingga terbit',
-  'Pendampingan persiapan dokumen e-ISBN',
-  'Fasilitasi pendaftaran HKI',
-  'Dua kali revisi minor',
-  'Pemeriksaan akhir hasil tata letak',
-  'Pratinjau PDF sebelum cetak',
-  'Pengurusan ISBN cetak sesuai ketentuan',
-  'Sertifikat penerbitan digital',
-  'Halaman buku di katalog penerbit',
-  'Persiapan tayang pada kanal penjualan',
-  'Materi promosi ringkas',
-  'Mockup visual buku',
-  'Deskripsi pemasaran buku',
-  'Prioritas jadwal tata letak',
-  '3 eksemplar buku cetak',
-];
+const NARASI_FEATURES = SERVICE_PACKAGE_CHECKLISTS.narasi;
+const AKSARA_FEATURES = SERVICE_PACKAGE_CHECKLISTS.aksara;
+const TERBIT_FEATURES = SERVICE_PACKAGE_CHECKLISTS.terbit;
+const MAESTRO_FEATURES = SERVICE_PACKAGE_CHECKLISTS.maestro;
 
 const DISPLAY_PACKAGES: DisplayPackage[] = [
   // Penerbitan (4 packages)
@@ -125,7 +64,7 @@ const DISPLAY_PACKAGES: DisplayPackage[] = [
     tab: 'penerbitan',
     name: 'Aksara',
     subtitle: 'Mulai cetak buku pertama',
-    priceIdr: 269000,
+    priceIdr: 199000,
     estimatedDays: '±14 hari kerja',
     features: AKSARA_FEATURES,
   },
@@ -165,14 +104,7 @@ const DISPLAY_PACKAGES: DisplayPackage[] = [
     estimatedDays: '±21 hari kerja',
     featured: true,
     badge: 'Jasa penulisan',
-    features: [
-      'Pengembangan gagasan dan kerangka bab',
-      'Wawancara atau pendalaman materi bersama penulis',
-      'Penulisan naskah standar hingga 100 halaman',
-      'Penyesuaian suara dan gaya bahasa sesuai karakter Anda',
-      'Dua kali revisi struktur atau diksi ringan',
-      'File naskah akhir siap masuk tahap penerbitan',
-    ],
+    features: SERVICE_PACKAGE_CHECKLISTS.ghostwriting,
   },
   // Bundel (4 full expanded bundles)
   {
@@ -193,7 +125,7 @@ const DISPLAY_PACKAGES: DisplayPackage[] = [
     tab: 'bundel',
     name: 'Ghostwriting + Aksara',
     subtitle: 'Penulisan & cetak perdana',
-    priceIdr: 798000,
+    priceIdr: 728000,
     estimatedDays: '±30 hari kerja',
     features: ['Penulisan naskah Ghostwriting hingga 100 halaman', ...AKSARA_FEATURES],
   },
@@ -254,13 +186,41 @@ const PROCESS_TIMELINE = [
 
 export function ServicesPage() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<ServiceTab>('penerbitan');
+  const [searchParams] = useSearchParams();
+  const initialTabParam = searchParams.get('tab');
+  const initialTab: ServiceTab =
+    initialTabParam === 'ghostwriting' || initialTabParam === 'bundel'
+      ? initialTabParam
+      : 'penerbitan';
+
+  const [activeTab, setActiveTab] = useState<ServiceTab>(initialTab);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const [selectedPkg, setSelectedPkg] = useState<DisplayPackage | null>(null);
   const [calcPages, setCalcPages] = useState('100');
   const [calcExtraCopies, setCalcExtraCopies] = useState('0');
   const [calcCertPub, setCalcCertPub] = useState(false);
   const [calcCertHki, setCalcCertHki] = useState(false);
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'penerbitan' || tabParam === 'ghostwriting' || tabParam === 'bundel') {
+      setActiveTab(tabParam);
+    }
+    const pkgParam = searchParams.get('paket')?.toUpperCase();
+    if (pkgParam) {
+      const matched = DISPLAY_PACKAGES.find(
+        (p) => p.pkgCode.toUpperCase() === pkgParam || p.id.toUpperCase() === pkgParam,
+      );
+      if (matched) {
+        setActiveTab(matched.tab);
+        setSelectedPkg(matched);
+        setCalcPages('100');
+        setCalcExtraCopies('0');
+        setCalcCertPub(false);
+        setCalcCertHki(false);
+      }
+    }
+  }, [searchParams]);
 
   const { data } = useQuery<{
     services: KaryaServiceOption[];
@@ -393,72 +353,100 @@ export function ServicesPage() {
             className={
               activeTab === 'ghostwriting'
                 ? 'mx-auto max-w-lg'
-                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch'
+                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch'
             }
           >
             {visiblePackages.map((pkg) => {
               const isFeatured = Boolean(pkg.featured);
+              const categoryLabel =
+                pkg.tab === 'penerbitan'
+                  ? 'Paket Penerbitan'
+                  : pkg.tab === 'ghostwriting'
+                  ? 'Jasa Penulisan'
+                  : 'Penerbitan + Ghostwriting';
+
               return (
                 <article
                   key={pkg.id}
-                  className={`relative flex flex-col h-full rounded-2xl bg-[#FFFFFF] p-6 transition-all duration-200 ${
+                  className={`relative flex flex-col h-full rounded-3xl bg-gradient-to-b from-[#FFFFFF] to-[#FCFAF6] p-7 transition-all duration-300 overflow-hidden ${
                     isFeatured
-                      ? 'border-2 border-[#6B1D2A] shadow-[0_12px_36px_rgba(107,29,42,0.12)]'
-                      : 'border border-black/[0.06] shadow-[0_4px_24px_rgba(20,20,20,0.05)] hover:shadow-[0_10px_30px_rgba(20,20,20,0.08)]'
+                      ? 'border-2 border-[#6B1D2A] shadow-[0_16px_48px_rgba(107,29,42,0.14)] hover:shadow-[0_22px_60px_rgba(107,29,42,0.18)]'
+                      : 'border border-black/[0.06] shadow-[0_8px_32px_rgba(20,20,20,0.05)] hover:shadow-[0_16px_44px_rgba(20,20,20,0.08)]'
                   }`}
                 >
-                  {pkg.badge && (
-                    <span className="absolute -top-3 right-5 inline-flex items-center rounded-full bg-[#6B1D2A] px-3 py-0.5 text-[11px] font-semibold text-[#F7F5F0] shadow-sm whitespace-nowrap">
-                      {pkg.badge}
-                    </span>
-                  )}
+                  {/* Faint delicate line-art watermark in top-right corner */}
+                  <div className="absolute top-4 right-4 pointer-events-none text-[#6B1D2A] opacity-[0.05] transform rotate-12 scale-125">
+                    <BookOpen className="h-28 w-28" strokeWidth={1} />
+                  </div>
 
-                  {/* Header paket */}
-                  <div className="space-y-1.5 pb-5 border-b border-[#EFEAE1]">
-                    <h2 className="font-display text-2xl font-medium text-[#141414] leading-tight">
+                  {/* Top Bar: Category Pill Badge & Optional Badge */}
+                  <div className="flex items-center justify-between gap-2 mb-4 relative z-10">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6B1D2A] px-3.5 py-1 text-xs font-semibold text-[#F7F5F0] shadow-2xs">
+                      <Sparkles className="h-3 w-3" />
+                      {categoryLabel}
+                    </span>
+                    {pkg.badge && (
+                      <span className="inline-flex items-center rounded-full bg-[#6B1D2A]/10 text-[#6B1D2A] px-3 py-0.5 text-xs font-semibold whitespace-nowrap">
+                        {pkg.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Title & Description */}
+                  <div className="space-y-2 pb-4 border-b border-[#EFEAE1] relative z-10">
+                    <h2 className="font-display text-2xl sm:text-[1.65rem] font-medium text-[#141414] leading-tight tracking-[-0.01em]">
                       {pkg.name}
                     </h2>
-                    <p className="text-sm text-[#5C5855] leading-snug">
+                    <p className="text-sm text-[#5C5855] leading-relaxed">
                       {pkg.subtitle}
-                    </p>
-                    <p className="pt-2.5 text-2xl sm:text-[1.75rem] font-semibold text-[#141414] tabular-nums tracking-[-0.02em]">
-                      {formatIdr(pkg.priceIdr)}
                     </p>
                   </div>
 
-                  {/* Checklist fasilitas lengkap */}
-                  <ul className="flex-1 py-5 space-y-2.5">
-                    {pkg.features.map((feat) => (
-                      <li
-                        key={feat}
-                        className="flex items-start gap-2.5 text-sm text-[#141414]/85 leading-snug"
-                      >
-                        <Check
-                          className="h-4 w-4 text-[#6B1D2A] shrink-0 mt-0.5"
-                          strokeWidth={2.25}
-                        />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* "Keluaran" Section (Soft warm-tinted nested box #FBF5F0) */}
+                  <div className="flex-1 py-5 relative z-10 space-y-3">
+                    <div className="rounded-2xl bg-[#FBF5F0] border border-[#EFEAE1] p-4 shadow-2xs space-y-3">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#6B1D2A] uppercase tracking-wider">
+                        <div className="h-7 w-7 rounded-full bg-[#6B1D2A]/10 text-[#6B1D2A] flex items-center justify-center shrink-0">
+                          <FileText className="h-3.5 w-3.5" />
+                        </div>
+                        <span>Keluaran &amp; Fasilitas</span>
+                      </div>
+                      <ul className="space-y-2.5">
+                        {pkg.features.map((feat) => (
+                          <li
+                            key={feat}
+                            className="flex items-start gap-2.5 text-sm text-[#141414]/90 leading-snug"
+                          >
+                            <Check
+                              className="h-4 w-4 text-[#6B1D2A] shrink-0 mt-0.5"
+                              strokeWidth={2.5}
+                            />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
 
-                  {/* Footer kartu: estimasi + tombol pill solid */}
-                  <div className="pt-4 border-t border-[#EFEAE1] space-y-3 mt-auto">
-                    <div className="flex items-center gap-1.5 text-xs text-[#5C5855]">
-                      <Clock className="h-3.5 w-3.5 shrink-0" />
-                      <span>Estimasi {pkg.estimatedDays}</span>
+                  {/* Footer: Price & CTA Button */}
+                  <div className="pt-4 border-t border-[#EFEAE1] mt-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+                    <div>
+                      <span className="text-xs text-[#5C5855] block font-medium">Estimasi Mulai Dari</span>
+                      <span className="text-2xl sm:text-[1.75rem] font-bold text-[#141414] tabular-nums tracking-[-0.02em]">
+                        {formatIdr(pkg.priceIdr)}
+                      </span>
+                      <div className="flex items-center gap-1.5 text-xs text-[#5C5855] mt-1">
+                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#6B1D2A]" />
+                        <span>Estimasi {pkg.estimatedDays}</span>
+                      </div>
                     </div>
                     <Button
                       type="button"
                       size="lg"
                       onClick={() => handleOpenPackage(pkg)}
-                      className={`w-full rounded-full font-semibold ${
-                        isFeatured
-                          ? 'bg-[#6B1D2A] text-[#F7F5F0] hover:bg-[#521420]'
-                          : 'bg-[#141414] text-[#F7F5F0] hover:bg-[#2A2A2A]'
-                      }`}
+                      className="w-full sm:w-auto rounded-full bg-[#6B1D2A] text-[#F7F5F0] hover:bg-[#521420] font-semibold px-6 py-3 shadow-[0_6px_20px_rgba(107,29,42,0.2)] hover:shadow-[0_10px_24px_rgba(107,29,42,0.3)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
                     >
-                      {activeTab === 'ghostwriting' ? 'Pilih Layanan' : 'Pilih Paket'}
+                      <span>Pesan Layanan</span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </div>

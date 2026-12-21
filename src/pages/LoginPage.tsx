@@ -115,28 +115,28 @@ export function LoginPage() {
         canonicalPath="/login"
       />
 
-      <div className="border border-[#141414] border-t-2 border-t-[#6B1D2A] bg-[#FFFFFF] p-8 sm:p-9 space-y-6">
-        <div className="space-y-4 pb-5 border-b border-[#D8D2C8]">
+      <div className="rounded-2xl border border-[#141414]/10 border-t-2 border-t-[#6B1D2A] bg-[#FFFFFF] p-8 sm:p-9 space-y-6 shadow-[0_12px_36px_rgba(20,20,20,0.06)]">
+        <div className="space-y-4 pb-5 border-b border-[#EFEAE1]">
           <LimenaLogo variant="master-horizontal" width={132} />
           <div className="space-y-1.5">
             <h1 className="font-editorial text-3xl font-normal text-[#141414]">
               Masuk ke Sistem LIMENA
             </h1>
-            <p className="text-sm text-[#5C5855]">
-              Gunakan email dan kata sandi Anda. Sistem akan mengarahkan secara otomatis sesuai jenis akun Anda.
+            <p className="text-sm text-[#5C5855] leading-relaxed">
+              Gunakan email dan kata sandi kamu. Sistem akan mengarahkan secara otomatis sesuai jenis akun kamu.
             </p>
           </div>
         </div>
 
         {setupStatusQuery.data && !setupStatusQuery.data.initialized && (
-          <div className="border border-[#6B1D2A] bg-[#F7F5F0] p-4 space-y-2">
+          <div className="rounded-xl border border-[#6B1D2A]/35 bg-[#6B1D2A]/[0.04] p-4 space-y-2">
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B1D2A]">
               Inisialisasi Awal Sistem
             </p>
             <p className="text-xs text-[#141414] leading-relaxed">
               Belum ada akun Superadmin utama terdaftar. Lakukan setup awal untuk mengunci sistem.
             </p>
-            <Button size="sm" variant="default" asChild>
+            <Button size="sm" variant="default" className="rounded-full" asChild>
               <Link to="/setup-superadmin">Setup Awal Superadmin</Link>
             </Button>
           </div>
