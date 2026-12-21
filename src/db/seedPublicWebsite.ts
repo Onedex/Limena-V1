@@ -128,7 +128,7 @@ const SERVICE_RICH_DETAILS: ServiceRichMeta[] = [
       },
       {
         question: 'Bagaimana jika jumlah halaman berubah setelah desain sampul dibuat?',
-        answer: 'Kami menyesuaikan lebar punggung (spine) secara gratis satu kali sebelum file dikirim ke percetakan.',
+        answer: 'Kami menyesuaikan lebar punggung (spine) satu kali tanpa biaya tambahan sebelum file dikirim ke percetakan.',
       },
     ],
   },
@@ -194,7 +194,7 @@ const SERVICE_RICH_DETAILS: ServiceRichMeta[] = [
     faqs: [
       {
         question: 'Apa perbedaan terbit di Paket Penerbitan Limena Karya dibanding Limena Pustaka?',
-        answer: 'Limena Pustaka menerbitkan naskah lolos kurasi Grade A dengan biaya penuh ditanggung penerbit, sedangkan Limena Karya memberikan layanan penerbitan profesional sesuai kebutuhan dan kepemilikan penuh penulis.',
+        answer: 'Naskah yang masuk dalam layanan penerbitan Limena ditinjau oleh redaksi; karya yang memenuhi standar kurasi unggulan ditempatkan di Limena Pustaka, sedangkan karya lainnya diterbitkan secara profesional di bawah Limena Karya. Penulis dengan karya yang dinilai potensial secara komersial berkesempatan dihubungi tim scouting untuk kerja sama penerbitan lanjutan.',
       },
       {
         question: 'Apakah buku yang dicetak dapat dijual di toko buku LIMENA?',
@@ -233,7 +233,7 @@ const SERVICE_RICH_DETAILS: ServiceRichMeta[] = [
       },
       {
         question: 'Apakah saya bisa mencetak naskah yang layout-nya dikerjakan pihak luar?',
-        answer: 'Bisa, selama file PDF memenuhi standar pracetak. Tim kami juga melakukan pemeriksaan pracetak gratis sebelum cetak.',
+        answer: 'Bisa, selama file PDF memenuhi standar pracetak. Tim kami turut melakukan pemeriksaan pracetak awal sebelum proses cetak dimulai.',
       },
     ],
   },
@@ -887,12 +887,12 @@ export async function syncPrompt4PublicData(): Promise<void> {
       publishedAt: new Date('2026-04-08T08:00:00Z'),
     },
     {
-      slug: 'memahami-grading-naskah-limena-pustaka',
-      title: 'Memahami Penilaian Grade A, B, C, dan D dalam Kurasi Naskah',
+      slug: 'jalur-kurasi-dan-scouting-limena-pustaka',
+      title: 'Mengenal Penempatan Lini Limena Pustaka dan Limena Karya',
       excerpt:
-        'Transparansi kriteria dewan redaksi agar penulis tahu persis langkah berikutnya setelah mengirimkan manuskrip.',
-      body: 'Banyak penulis pemula merasa cemas menunggu keputusan penerbit tanpa penjelasan yang memadai. Karena itu Limena Pustaka membangun mekanisme penilaian terbuka.\n\nGrade A berarti naskah siap masuk perjanjian penerbitan penuh Limena Pustaka. Grade B menandai naskah bernilai tinggi yang membutuhkan pendampingan intensif—dan hanya diproses ke Limena Karya apabila penulis menyetujui secara eksplisit.\n\nSementara Grade C memberikan catatan revisi struktural yang konkret agar penulis dapat menyempurnakan draf dan mengajukannya kembali.',
-      category: 'Panduan Penulis',
+        'Bagaimana dewan redaksi meninjau naskah dalam ekosistem penerbitan Limena serta peluang kerja sama penerbitan lanjutan.',
+      body: 'Limena Pustaka adalah lini unggulan untuk karya-karya pilihan redaksi. Limena Pustaka tidak membuka jalur pengajuan terpisah—penempatan di lini ini ditentukan melalui kurasi internal terhadap naskah di ekosistem penerbitan Limena.\n\nNaskah yang masuk dalam layanan penerbitan Limena ditinjau secara cermat oleh redaksi. Karya yang memenuhi standar kurasi unggulan ditempatkan di Limena Pustaka, sedangkan karya lainnya diterbitkan secara profesional di bawah Limena Karya.\n\nPenulis dengan karya yang dinilai potensial secara komersial berkesempatan dihubungi tim scouting kami untuk kerja sama penerbitan lanjutan.',
+      category: 'Panduan Mitra',
       imprintCode: 'PUSTAKA',
       authorUserId: nadiraUser?.id ?? null,
       coverImageUrl: '/src/assets/images/cover_pustaka_1_1797762634146.jpg',

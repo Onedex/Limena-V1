@@ -14,6 +14,7 @@ import { CartDrawer } from '../components/CartDrawer';
 import {
   DashboardHeader,
   DashboardSidebar,
+  EditorialMasthead,
   MainFooter,
   MainHeader,
   type SidebarNavItem,
@@ -137,7 +138,7 @@ export function AuthorLayout({
   const defaultItems: SidebarNavItem[] = [
     {
       id: 'dashboard',
-      label: 'Dashboard Penulis',
+      label: 'Dashboard Mitra',
       icon: <FileText className="h-4 w-4 shrink-0" />,
     },
     {
@@ -155,8 +156,8 @@ export function AuthorLayout({
   return (
     <div className="min-h-screen flex bg-[#F7F5F0] text-[#141414]">
       <DashboardSidebar
-        portalTitle="Portal Penulis"
-        portalSubtitle="Imprint Limena Pustaka"
+        portalTitle="Portal Mitra"
+        portalSubtitle="Mitra Limena Karya"
         accent="pustaka"
         items={navItems && navItems.length > 0 ? navItems : defaultItems}
         activeId={activeNavId}

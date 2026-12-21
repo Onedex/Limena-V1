@@ -29,7 +29,7 @@ export function SearchBar({
       className={cn('relative flex items-center w-full', className)}
     >
       <Search
-        className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#5C5855]"
+        className="pointer-events-none absolute left-4 h-4 w-4 text-[#5C5855]"
         aria-hidden="true"
       />
       <input
@@ -38,14 +38,14 @@ export function SearchBar({
         aria-label={ariaLabel}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-10 w-full rounded-none border border-[#D8D2C8] bg-[#FFFFFF] pl-10 pr-9 text-sm text-[#141414] placeholder:text-[#5C5855]/70 transition-colors focus-visible:outline-none focus-visible:border-[#141414] focus-visible:ring-1 focus-visible:ring-[#6B1D2A]"
+        className="h-11 w-full rounded-full border border-black/5 bg-[#FFFFFF] pl-11 pr-10 text-sm text-[#141414] placeholder:text-[#5C5855]/70 shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2A]/25 focus-visible:shadow-md"
       />
       {value && (
         <button
           type="button"
           aria-label="Hapus kata kunci pencarian"
           onClick={() => onChange('')}
-          className="absolute right-2.5 rounded-none p-1 text-[#5C5855] hover:bg-[#E8E3DA] hover:text-[#141414] cursor-pointer"
+          className="absolute right-3 rounded-full p-1 text-[#5C5855] hover:bg-[#ECE8E0] hover:text-[#141414] transition-colors cursor-pointer"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -161,13 +161,13 @@ export function Pagination({
         className,
       )}
     >
-      <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#5C5855] tabular-nums">
+      <p className="text-xs text-[#5C5855] tabular-nums">
         Halaman <strong className="text-[#141414]">{currentPage}</strong> dari{' '}
         <strong className="text-[#141414]">{safeTotal}</strong>
-        {totalItems !== undefined ? ` · ${totalItems} entri` : ''}
+        {totalItems !== undefined ? ` · ${totalItems} judul` : ''}
       </p>
 
-      <nav aria-label="Navigasi halaman" className="flex items-center gap-1">
+      <nav aria-label="Navigasi halaman" className="flex items-center gap-1.5">
         <Button
           variant="outline"
           size="sm"
@@ -183,7 +183,7 @@ export function Pagination({
           entry === 'ellipsis' ? (
             <span
               key={`el-${idx}`}
-              className="px-2 font-mono text-xs text-[#5C5855] select-none"
+              className="px-2 text-xs text-[#5C5855] select-none"
             >
               …
             </span>
@@ -194,10 +194,10 @@ export function Pagination({
               aria-current={entry === currentPage ? 'page' : undefined}
               onClick={() => onPageChange(entry)}
               className={cn(
-                'h-9 min-w-[36px] px-2.5 rounded-none border font-mono text-xs font-medium tabular-nums transition-colors cursor-pointer',
+                'h-9 min-w-[36px] px-2.5 rounded-full text-xs font-semibold tabular-nums transition-all duration-200 cursor-pointer',
                 entry === currentPage
-                  ? 'border-[#141414] bg-[#141414] text-[#F7F5F0]'
-                  : 'border-[#D8D2C8] bg-[#FFFFFF] text-[#141414] hover:border-[#141414] hover:bg-[#F7F5F0]',
+                  ? 'bg-[#141414] text-[#F7F5F0] shadow-sm'
+                  : 'bg-[#FFFFFF] text-[#141414] border border-black/5 hover:bg-[#ECE8E0]',
               )}
             >
               {entry}

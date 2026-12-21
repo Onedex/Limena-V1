@@ -621,7 +621,7 @@ export function EditorialWorkspaceModal({
                           setNotifyAuthorOnStatus(e.target.checked)
                         }
                       />
-                      Kirim notifikasi ke Portal Penulis
+                      Kirim notifikasi ke Portal Mitra
                     </label>
                     <Button
                       size="sm"
@@ -737,15 +737,15 @@ export function EditorialWorkspaceModal({
                         }
                       >
                         <option value="ACCEPT_PUSTAKA">
-                          Rekomendasi Limena Pustaka (Grade A)
+                          Rekomendasi Scouting Limena Pustaka
                         </option>
                         <option value="OFFER_KARYA">
-                          Rekomendasi Penawaran Limena Karya (Grade B)
+                          Rekomendasi Penawaran Limena Karya
                         </option>
                         <option value="REQUEST_REVISION">
-                          Rekomendasi Revisi Penulis (Grade C)
+                          Rekomendasi Revisi Mitra
                         </option>
-                        <option value="REJECT">Rekomendasi Tolak (Grade D)</option>
+                        <option value="REJECT">Belum Terpilih</option>
                       </SelectInput>
                     </div>
                     <div>
@@ -867,7 +867,7 @@ export function EditorialWorkspaceModal({
                     rows={3}
                     placeholder={
                       noteVisibility === 'AUTHOR_FACING'
-                        ? 'Pesan konstruktif yang AKAN dibaca penulis di Portal Penulis...'
+                        ? 'Pesan konstruktif yang AKAN dibaca mitra di Portal Mitra...'
                         : noteVisibility === 'ADMIN_ONLY'
                           ? 'Catatan rahasia khusus administrator (tidak tampil ke penulis)...'
                           : 'Catatan internal dewan editor (tidak tampil ke penulis)...'
@@ -973,10 +973,10 @@ export function EditorialWorkspaceModal({
                           setDecisionGrade(e.target.value as EditorialGrade)
                         }
                       >
-                        <option value="A">Grade A · Limena Pustaka</option>
-                        <option value="B">Grade B · Tawarkan Limena Karya</option>
-                        <option value="C">Grade C · Minta Revisi</option>
-                        <option value="D">Grade D · Ditolak</option>
+                        <option value="A">Terpilih · Scouting Limena Pustaka</option>
+                        <option value="B">Tawaran · Limena Karya</option>
+                        <option value="C">Perlu Revisi</option>
+                        <option value="D">Belum Terpilih</option>
                       </SelectInput>
                     </div>
                     <div>
@@ -999,7 +999,7 @@ export function EditorialWorkspaceModal({
 
                   {decisionGrade === 'B' && (
                     <div className="rounded-none border border-[#4A121C]/60 bg-[#4A121C]/10 p-3 text-xs text-[#141414] leading-relaxed">
-                      <strong>Aturan Wajib Grade B:</strong> Naskah TIDAK otomatis berubah menjadi pelanggan berbayar Limena Karya. Status akan berubah menjadi <em>Offered Limena Karya</em> dan menunggu persetujuan terpisah dari penulis.
+                      <strong>Persetujuan Terpisah:</strong> Naskah TIDAK otomatis masuk ke layanan Limena Karya. Status akan berubah menjadi <em>Offered Limena Karya</em> dan menunggu persetujuan terpisah dari mitra.
                     </div>
                   )}
 
@@ -1032,7 +1032,7 @@ export function EditorialWorkspaceModal({
                       <Label>Catatan untuk Penulis (Opsional, Tampil ke Penulis)</Label>
                       <Textarea
                         rows={3}
-                        placeholder="Pesan yang akan ditampilkan di Portal Penulis..."
+                        placeholder="Pesan yang akan ditampilkan di Portal Mitra..."
                         value={authorFacingNote}
                         onChange={(e) => setAuthorFacingNote(e.target.value)}
                       />

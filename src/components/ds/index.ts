@@ -1,6 +1,7 @@
 export {
   MainHeader,
   MainFooter,
+  EditorialMasthead,
   NavigationMenu,
   MobileNavigation,
   PUBLIC_NAV_ITEMS,

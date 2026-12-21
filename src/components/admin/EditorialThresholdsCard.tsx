@@ -65,12 +65,12 @@ export function EditorialThresholdsCard({
           <div className="flex items-center gap-2 text-[#141414]">
             <SlidersHorizontal className="h-4 w-4 text-[#6B1D2A]" />
             <h3 className="text-sm font-semibold">
-              Ambang Batas Grade Kurasi
+              Ambang Batas Skor Evaluasi Internal
             </h3>
           </div>
           <p className="text-xs text-[#5C5855] tabular-nums font-mono">
-            Grade A ≥ {thresholds.minA} · Grade B ≥ {thresholds.minB} · Grade C ≥{' '}
-            {thresholds.minC} · Grade D &lt; {thresholds.minC}
+            Scouting Pustaka ≥ {thresholds.minA} · Tawaran Karya ≥ {thresholds.minB} · Revisi ≥{' '}
+            {thresholds.minC} · Belum Terpilih &lt; {thresholds.minC}
           </p>
         </div>
         {canManage && (
@@ -95,7 +95,7 @@ export function EditorialThresholdsCard({
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="th-min-a">Minimal Grade A (Pustaka)</Label>
+              <Label htmlFor="th-min-a">Minimal Scouting (Limena Pustaka)</Label>
               <Input
                 id="th-min-a"
                 type="number"
@@ -107,7 +107,7 @@ export function EditorialThresholdsCard({
               />
             </div>
             <div>
-              <Label htmlFor="th-min-b">Minimal Grade B (Tawar Karya)</Label>
+              <Label htmlFor="th-min-b">Minimal Tawaran (Limena Karya)</Label>
               <Input
                 id="th-min-b"
                 type="number"
@@ -119,7 +119,7 @@ export function EditorialThresholdsCard({
               />
             </div>
             <div>
-              <Label htmlFor="th-min-c">Minimal Grade C (Revisi)</Label>
+              <Label htmlFor="th-min-c">Minimal Revisi</Label>
               <Input
                 id="th-min-c"
                 type="number"
@@ -132,7 +132,7 @@ export function EditorialThresholdsCard({
             </div>
           </div>
           <p className="text-[11px] text-[#5C5855]">
-            Aturan wajib: Grade A &gt; Grade B &gt; Grade C. Perubahan ambang batas tercatat otomatis di jejak audit editorial. Keputusan akhir tetap berada di tangan editor berwenang.
+            Aturan wajib: Ambang Pustaka &gt; Ambang Karya &gt; Ambang Revisi. Perubahan ambang batas tercatat otomatis di jejak audit editorial. Keputusan akhir tetap berada di tangan editor berwenang.
           </p>
           <div className="flex justify-end gap-2">
             <Button

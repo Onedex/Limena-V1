@@ -1318,7 +1318,7 @@ export function AdminWriterAssignmentsModule() {
       return data;
     },
     onSuccess: () => {
-      toast.success('Hasil review draf dikirim ke Portal Penulis.');
+      toast.success('Hasil review draf dikirim ke Portal Mitra.');
       setReviewTarget(null);
       setReviewFeedback('');
       queryClient.invalidateQueries({ queryKey: ['admin-writer-assignments'] });

@@ -30,8 +30,8 @@ export async function syncPrompt5AdminAndCmsData(): Promise<void> {
     .insert(roles)
     .values([
       { code: 'ADMIN', name: 'Administrator', description: 'Pengelola operasional ekosistem LIMENA.' },
-      { code: 'EDITOR', name: 'Kurator & Editor', description: 'Evaluasi naskah, kurasi Grade A/B/C/D, dan manajemen produksi.' },
-      { code: 'AUTHOR', name: 'Penulis', description: 'Pengajuan naskah Limena Pustaka dan pantauan royalti.' },
+      { code: 'EDITOR', name: 'Kurator & Editor', description: 'Evaluasi naskah, scouting editorial, dan manajemen produksi.' },
+      { code: 'AUTHOR', name: 'Mitra Penulis', description: 'Manajemen proyek penerbitan Limena Karya dan pantauan royalti.' },
       { code: 'CUSTOMER', name: 'Pelanggan', description: 'Pemesan layanan Limena Karya dan pembeli buku.' },
       { code: 'USER', name: 'Pengguna Terdaftar', description: 'Akun pembaca dan pengguna publik.' },
     ])
@@ -119,12 +119,12 @@ export async function syncPrompt5AdminAndCmsData(): Promise<void> {
   if (Number(existingBanners[0]?.value ?? 0) === 0) {
     await db.insert(cmsBanners).values([
       {
-        title: 'Panggilan Naskah Nonfiksi & Sastra 2026',
-        subtitle: 'Dewan redaksi Limena Pustaka membuka pengiriman manuskrip periode semester II dengan evaluasi Grade A–D.',
+        title: 'Terbitkan Buku Bersama Limena Karya 2026',
+        subtitle: 'Pilih paket Narasi, Aksara, Terbit, Maestro, atau jasa Ghostwriting dan jelajahi koleksi pilihan redaksi Limena Pustaka.',
         placement: 'HOMEPAGE_TOP',
         imageUrl: '/src/assets/images/hero_limena_atelier_1797762632483.jpg',
-        ctaLabel: 'Ajukan Naskah',
-        ctaTo: '/program-penulis',
+        ctaLabel: 'Lihat Paket Layanan',
+        ctaTo: '/layanan',
         sortOrder: 1,
         isActive: true,
       },
@@ -146,23 +146,23 @@ export async function syncPrompt5AdminAndCmsData(): Promise<void> {
   if (Number(existingFaqs[0]?.value ?? 0) === 0) {
     await db.insert(cmsFaqs).values([
       {
-        category: 'Kurasi Pustaka',
-        question: 'Berapa lama proses kurasi naskah di Limena Pustaka?',
-        answer: 'Dewan redaksi meninjau setiap naskah masuk secara bertahap dan mengirimkan laporan evaluasi tertulis dalam 14 hingga 21 hari kerja.',
+        category: 'Limena Pustaka',
+        question: 'Apakah Limena Pustaka membuka jalur pengajuan terpisah?',
+        answer: 'Lini unggulan untuk karya-karya pilihan redaksi. Limena Pustaka tidak membuka jalur pengajuan terpisah—penempatan di lini ini ditentukan melalui kurasi internal terhadap naskah di ekosistem penerbitan Limena.',
         sortOrder: 1,
         isPublished: true,
       },
       {
         category: 'Layanan Karya',
-        question: 'Apakah naskah Grade B wajib menggunakan layanan berbayar Limena Karya?',
-        answer: 'Tidak. Penawaran pengembangan naskah Limena Karya bersifat sukarela dan hanya diproses apabila penulis memberikan persetujuan eksplisit.',
+        question: 'Bagaimana alur pemilihan imprint antara Limena Pustaka dan Limena Karya?',
+        answer: 'Naskah yang masuk dalam layanan penerbitan Limena ditinjau oleh redaksi; karya yang memenuhi standar kurasi unggulan ditempatkan di Limena Pustaka, sedangkan karya lainnya diterbitkan secara profesional di bawah Limena Karya. Penulis dengan karya yang dinilai potensial secara komersial berkesempatan dihubungi tim scouting untuk kerja sama penerbitan lanjutan.',
         sortOrder: 2,
         isPublished: true,
       },
       {
         category: 'Toko Buku & Royalti',
-        question: 'Bagaimana skema laporan penjualan dan pencairan royalti penulis?',
-        answer: 'Penulis dapat memantau unit terjual dan nominal royalti langsung di Portal Penulis dengan pencairan berkala setiap triwulan.',
+        question: 'Bagaimana skema laporan penjualan dan pencairan royalti mitra?',
+        answer: 'Mitra dapat memantau unit terjual dan nominal royalti langsung di Portal Mitra dengan pencairan berkala setiap triwulan.',
         sortOrder: 3,
         isPublished: true,
       },
@@ -176,8 +176,7 @@ export async function syncPrompt5AdminAndCmsData(): Promise<void> {
       { location: 'HEADER', label: 'Buku', url: '/buku', sortOrder: 1, isActive: true },
       { location: 'HEADER', label: 'Layanan', url: '/layanan', sortOrder: 2, isActive: true },
       { location: 'HEADER', label: 'Artikel', url: '/artikel', sortOrder: 3, isActive: true },
-      { location: 'HEADER', label: 'Program Penulis', url: '/program-penulis', sortOrder: 4, isActive: true },
-      { location: 'HEADER', label: 'Tentang Kami', url: '/tentang-kami', sortOrder: 5, isActive: true },
+      { location: 'HEADER', label: 'Tentang Kami', url: '/tentang-kami', sortOrder: 4, isActive: true },
       { location: 'FOOTER', label: 'Katalog Buku', url: '/buku', sortOrder: 1, isActive: true },
       { location: 'FOOTER', label: 'Layanan Penerbitan', url: '/layanan', sortOrder: 2, isActive: true },
       { location: 'FOOTER', label: 'Hubungi Kami', url: '/kontak', sortOrder: 3, isActive: true },
@@ -198,8 +197,8 @@ export async function syncPrompt5AdminAndCmsData(): Promise<void> {
           primaryCtaLabel: 'Jelajahi Buku',
           primaryCtaTo: '/buku',
           secondaryCtaLabel: 'Terbitkan Buku',
-          secondaryCtaTo: '/program-penulis',
-          newsletterHeading: 'Kabar buku baru, panggilan naskah, dan esai pilihan.',
+          secondaryCtaTo: '/layanan',
+          newsletterHeading: 'Kabar terbitan baru & catatan redaksi.',
         },
       },
       {

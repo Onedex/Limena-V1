@@ -84,34 +84,34 @@ function mapParamToTab(raw: string | null): {
 
 const TAB_META: Record<AuthorTabId, { title: string; subtitle: string }> = {
   dashboard: {
-    title: 'Dashboard Penulis',
+    title: 'Dashboard Mitra',
     subtitle:
-      'Ringkasan pekerjaan, tenggat terdekat, status editorial, honorarium, dan notifikasi terbaru.',
+      'Ringkasan status produksi buku, layanan aktif, penugasan, honorarium, royalti, dan notifikasi terbaru.',
   },
   profile: {
-    title: 'Profil Penulis',
+    title: 'Profil Mitra',
     subtitle:
       'Kelola identitas, foto profil, biografi, bidang penulisan, media sosial, dan kata sandi.',
   },
   assignments: {
-    title: 'Penugasan Penulisan',
+    title: 'Penugasan & Brief',
     subtitle:
       'Daftar penugasan resmi, brief, tenggat waktu, nilai honorarium, dan pengunggahan draf tugas.',
   },
   projects: {
-    title: 'Proyek Penulisan',
+    title: 'Proyek Penerbitan',
     subtitle:
-      'Pantau proyek penulisan aktif, proyek tertunda atau revisi, proyek selesai, dan riwayat lengkap.',
+      'Pantau proyek penerbitan aktif, tahap revisi, proyek selesai, dan riwayat lengkap.',
   },
   submit: {
-    title: 'Pengiriman Naskah',
+    title: 'Unggah Draf Mitra',
     subtitle:
-      'Kirim draf penugasan maupun ajukan naskah baru (PDF/DOCX) ke kurasi dewan redaksi Limena Pustaka.',
+      'Unggah draf produksi atau materi penugasan (PDF/DOCX) untuk proyek Limena Karya Anda.',
   },
   editorial: {
-    title: 'Proses Editorial & Revisi',
+    title: 'Proses Produksi & Revisi',
     subtitle:
-      'Tinjau status editorial, catatan editor untuk penulis, permintaan perbaikan, serta riwayat versi.',
+      'Tinjau status penyuntingan, catatan editor untuk mitra, permintaan perbaikan, serta riwayat versi.',
   },
   contracts: {
     title: 'Kontrak & Produksi',
@@ -126,12 +126,12 @@ const TAB_META: Record<AuthorTabId, { title: string; subtitle: string }> = {
   portfolio: {
     title: 'Portofolio & Sertifikat',
     subtitle:
-      'Arsip buku terbit, karya penugasan selesai, artikel, serta sertifikat resmi penulis.',
+      'Arsip buku terbit, karya selesai, artikel, serta sertifikat resmi mitra.',
   },
   notifications: {
-    title: 'Notifikasi Penulis',
+    title: 'Notifikasi Mitra',
     subtitle:
-      'Pusat pemberitahuan penugasan baru, catatan editor, kontrak, dan pencairan honorarium.',
+      'Pusat pemberitahuan status produksi, catatan editor, kontrak, dan pencairan royalti.',
   },
   security: {
     title: 'Keamanan Akun & Sesi',
@@ -202,8 +202,8 @@ export function AuthorPortalPage() {
         <div className="px-4">
           <AuthGate
             accent="pustaka"
-            title="Portal Penulis LIMENA"
-            description="Portal khusus akun Penulis Resmi (Writer). Masuk menggunakan akun Writer Anda untuk mengelola penugasan, mengirim naskah, dan memantau honorarium."
+            title="Portal Mitra LIMENA"
+            description="Portal khusus mitra Limena Karya. Masuk menggunakan akun mitra Anda untuk memantau status produksi buku, layanan aktif, penugasan, kontrak, dan royalti."
           />
         </div>
       </PublicLayout>
@@ -216,7 +216,7 @@ export function AuthorPortalPage() {
         <div className="px-4">
           <PortalAccessDenied
             requiredAccountTypes={['WRITER']}
-            portalName="Portal Penulis"
+            portalName="Portal Mitra"
           />
         </div>
       </PublicLayout>
@@ -227,37 +227,37 @@ export function AuthorPortalPage() {
     {
       id: 'dashboard',
       group: 'Ringkasan',
-      label: 'Dashboard Penulis',
+      label: 'Dashboard Mitra',
       icon: <LayoutDashboard className="h-4 w-4 shrink-0" />,
     },
     {
       id: 'profile',
       group: 'Ringkasan',
-      label: 'Profil Penulis',
+      label: 'Profil Mitra',
       icon: <UserCircle2 className="h-4 w-4 shrink-0" />,
     },
     {
       id: 'assignments',
-      group: 'Penugasan & Karya',
+      group: 'Proyek & Layanan',
       label: 'Penugasan',
       icon: <ClipboardList className="h-4 w-4 shrink-0" />,
     },
     {
       id: 'projects',
-      group: 'Penugasan & Karya',
-      label: 'Proyek Penulisan',
+      group: 'Proyek & Layanan',
+      label: 'Proyek Penerbitan',
       icon: <FolderKanban className="h-4 w-4 shrink-0" />,
     },
     {
       id: 'submit',
-      group: 'Naskah & Editorial',
-      label: 'Pengiriman Naskah',
+      group: 'Naskah & Produksi',
+      label: 'Unggah Draf',
       icon: <FilePlus2 className="h-4 w-4 shrink-0" />,
     },
     {
       id: 'editorial',
-      group: 'Naskah & Editorial',
-      label: 'Proses Editorial',
+      group: 'Naskah & Produksi',
+      label: 'Status & Revisi',
       icon: <BookOpenCheck className="h-4 w-4 shrink-0" />,
     },
     {
@@ -301,14 +301,14 @@ export function AuthorPortalPage() {
       navItems={navItems}
       title={
         activeTab === 'dashboard'
-          ? `Selamat datang, ${dbUser?.name || 'Penulis'}`
+          ? `Selamat datang, ${dbUser?.name || 'Mitra'}`
           : meta.title
       }
       subtitle={meta.subtitle}
       userLabel={dbUser?.email}
       breadcrumbs={[
         { label: 'LIMENA', to: '/' },
-        { label: 'Portal Penulis', to: '/penulis' },
+        { label: 'Portal Mitra', to: '/penulis' },
         { label: meta.title },
       ]}
     >
@@ -328,14 +328,14 @@ export function AuthorPortalPage() {
               variant={submitMode === 'pustaka' ? 'default' : 'outline'}
               onClick={() => setSubmitMode('pustaka')}
             >
-              Ajukan Naskah Kurasi Limena Pustaka
+              Unggah Draf Proyek Mitra
             </Button>
             <Button
               size="sm"
               variant={submitMode === 'assignment' ? 'default' : 'outline'}
               onClick={() => setSubmitMode('assignment')}
             >
-              Kirim Draf Penugasan Penulis
+              Kirim Draf Penugasan
             </Button>
           </div>
           {submitMode === 'pustaka' ? (

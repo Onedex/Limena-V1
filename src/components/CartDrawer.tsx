@@ -95,12 +95,12 @@ export function CartDrawer() {
   return (
     <>
       {totalCount > 0 && !isOpen && (
-        <div className="fixed bottom-5 right-5 z-40">
+        <div className="hidden sm:block fixed bottom-5 right-5 z-40">
           <Button
             variant="default"
             size="lg"
             onClick={() => setIsOpen(true)}
-            className="border border-[#141414]"
+            className="shadow-lg"
             aria-label={`Buka keranjang belanja (${totalCount} buku)`}
           >
             <ShoppingBag className="h-4 w-4" />
@@ -162,11 +162,11 @@ export function CartDrawer() {
                           updateQuantity(item.bookId, item.quantity - 1)
                         }
                         aria-label={`Kurangi jumlah ${item.title}`}
-                        className="h-8 w-8 rounded-none border border-[#D8D2C8] flex items-center justify-center hover:border-[#141414] hover:bg-[#E8E3DA] cursor-pointer"
+                        className="h-8 w-8 rounded-full bg-[#F7F5F0] flex items-center justify-center hover:bg-[#ECE8E0] cursor-pointer transition-colors"
                       >
                         <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="w-7 text-center font-mono text-xs font-semibold tabular-nums">
+                      <span className="w-7 text-center text-xs font-semibold tabular-nums">
                         {item.quantity}
                       </span>
                       <button
@@ -175,7 +175,7 @@ export function CartDrawer() {
                           updateQuantity(item.bookId, item.quantity + 1)
                         }
                         aria-label={`Tambah jumlah ${item.title}`}
-                        className="h-8 w-8 rounded-none border border-[#D8D2C8] flex items-center justify-center hover:border-[#141414] hover:bg-[#E8E3DA] cursor-pointer"
+                        className="h-8 w-8 rounded-full bg-[#F7F5F0] flex items-center justify-center hover:bg-[#ECE8E0] cursor-pointer transition-colors"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -183,7 +183,7 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => removeItem(item.bookId)}
                         aria-label={`Hapus ${item.title} dari keranjang`}
-                        className="h-8 w-8 rounded-none text-[#5C5855] hover:text-[#6B1D2A] hover:bg-[#E8E3DA] flex items-center justify-center cursor-pointer"
+                        className="h-8 w-8 rounded-full text-[#5C5855] hover:text-[#6B1D2A] hover:bg-[#F7F5F0] flex items-center justify-center cursor-pointer transition-colors"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -221,7 +221,7 @@ export function CartDrawer() {
               </div>
 
               {!isAuthenticated ? (
-                <div className="rounded-none border border-[#D8D2C8] bg-[#F7F5F0] p-4 space-y-3">
+                <div className="rounded-xl bg-[#F7F5F0] p-4 space-y-3">
                   <p className="text-sm text-[#141414]">
                     Masuk ke akun LIMENA Anda untuk menerbitkan pesanan dan
                     invoice resmi PT Lintas Menara Nalar.

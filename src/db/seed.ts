@@ -532,8 +532,8 @@ async function seedFoundationExtensions(): Promise<void> {
       .insert(roles)
       .values([
         { code: 'ADMIN', name: 'Administrator', description: 'Akses penuh manajemen platform PT Lintas Menara Nalar.' },
-        { code: 'EDITOR', name: 'Kurator & Editor', description: 'Evaluasi naskah, kurasi Grade A/B/C/D, dan manajemen produksi.' },
-        { code: 'AUTHOR', name: 'Penulis', description: 'Pengajuan naskah Limena Pustaka, persetujuan Grade B, dan pantauan royalti.' },
+        { code: 'EDITOR', name: 'Kurator & Editor', description: 'Evaluasi naskah, scouting editorial, dan manajemen produksi.' },
+        { code: 'AUTHOR', name: 'Mitra Penulis', description: 'Manajemen proyek penerbitan Limena Karya dan pantauan royalti.' },
         { code: 'CUSTOMER', name: 'Pelanggan', description: 'Pemesan layanan Limena Karya dan pembeli buku toko online.' },
         { code: 'USER', name: 'Pengguna Terdaftar', description: 'Akun dasar pembaca dan calon penulis atau pelanggan.' },
       ])
@@ -958,9 +958,9 @@ async function seedFoundationExtensions(): Promise<void> {
     if (bagas) {
       await db.insert(notifications).values({
         userId: bagas.id,
-        title: 'Penawaran Pengembangan Naskah Grade B',
+        title: 'Penawaran Pendampingan Limena Karya',
         message:
-          'Naskah "Catatan Lapangan Desainer Produk" mendapat Grade B. Anda dapat meninjau penawaran Limena Karya di Portal Penulis.',
+          'Naskah "Catatan Lapangan Desainer Produk" mendapat tawaran layanan Limena Karya. Anda dapat meninjau rinciannya di Portal Mitra.',
         linkPath: '/portal-penulis',
       });
     }

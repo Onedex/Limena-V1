@@ -25,29 +25,29 @@ export function SectionHeading({
 }) {
   const eyebrowColor =
     accent === 'pustaka'
-      ? 'text-[#6B1D2A]'
+      ? 'text-[#7a2328]'
       : accent === 'karya'
-        ? 'text-[#141414]'
-        : 'text-[#5C5855]';
+        ? 'text-[#161514]'
+        : 'text-[#5b5650]';
 
   return (
     <div
       className={cn(
-        'flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#141414]',
+        'flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 pb-3.5 sm:pb-4 border-b border-[#161514]',
         className,
       )}
     >
-      <div className="max-w-2xl space-y-2">
+      <div className="max-w-2xl space-y-1">
         {eyebrow && (
           <p className={cn('type-eyebrow', eyebrowColor)}>
             {eyebrow}
           </p>
         )}
-        <h2 className="type-section-heading text-[#141414]">
+        <h2 className="font-display text-[1.4rem] sm:text-[1.85rem] font-normal leading-tight tracking-[-0.015em] text-[#161514]">
           {title}
         </h2>
         {description && (
-          <p className="font-editorial text-sm sm:text-base text-[#5C5855] leading-relaxed">
+          <p className="font-editorial text-[13px] sm:text-sm text-[#5b5650] leading-snug">
             {description}
           </p>
         )}
@@ -56,7 +56,7 @@ export function SectionHeading({
       {actionLabel && actionTo && (
         <Link
           to={actionTo}
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141414] hover:text-[#6B1D2A] whitespace-nowrap shrink-0 transition-colors"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-[#7a2328] hover:text-[#161514] whitespace-nowrap shrink-0 transition-colors"
         >
           <span>{actionLabel}</span>
           <ArrowRight className="h-3.5 w-3.5" />

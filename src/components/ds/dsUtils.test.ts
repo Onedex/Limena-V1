@@ -9,7 +9,7 @@ import {
 test('resolveStatusDescriptor maps domain statuses to Indonesian labels and tones', () => {
   const gradeA = resolveStatusDescriptor('GRADED_A');
   assert.equal(gradeA.tone, 'pustaka');
-  assert.ok(gradeA.label.includes('Grade A'));
+  assert.ok(gradeA.label.includes('Limena Pustaka'));
 
   const paid = resolveStatusDescriptor('PAID');
   assert.equal(paid.tone, 'karya');

@@ -28,8 +28,8 @@ export interface OverviewChartsData {
 /** Map any backend tone hex to the locked Swiss-Editorial palette */
 function resolveSubmissionBarColor(label: string, idx: number): string {
   const lower = label.toLowerCase();
-  if (lower.includes('grade a') || lower.includes('diterima')) return '#6B1D2A';
-  if (lower.includes('grade b') || lower.includes('karya')) return '#141414';
+  if (lower.includes('terpilih') || lower.includes('pustaka') || lower.includes('diterima')) return '#6B1D2A';
+  if (lower.includes('tawaran') || lower.includes('karya')) return '#141414';
   if (lower.includes('review')) return '#4A121C';
   if (lower.includes('diajukan')) return '#5C5855';
   if (lower.includes('revisi') || lower.includes('tolak')) return '#9E978D';
@@ -133,9 +133,9 @@ export function AdminOverviewCharts({ data }: { data: OverviewChartsData }) {
             const shortLabels: Record<string, string> = {
               Diajukan: 'Diajukan',
               'Dalam Review': 'Review',
-              'Grade A (Diterima)': 'Grade A',
-              'Grade B (Karya)': 'Grade B',
-              'Revisi / Ditolak': 'Revisi/Tolak',
+              'Grade A (Diterima)': 'Terpilih',
+              'Grade B (Karya)': 'Karya',
+              'Revisi / Ditolak': 'Revisi/Arsip',
             };
             return (
               <svg

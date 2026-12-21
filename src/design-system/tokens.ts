@@ -19,11 +19,11 @@ export const LIMENA_HEX = {
   maroon: '#6B1D2A',
   burgundy: '#4A121C',
   ivory: '#F7F5F0',
-  stone: '#E8E3DA',
+  stone: '#ECE8E0',
   slate: '#5C5855',
   plate: '#FFFFFF',
-  rule: '#D8D2C8',
-  ok: '#1E4D3B',
+  rule: '#E2DDD3',
+  ok: '#1E563F',
 } as const;
 
 export const LIMENA_COLORS = [
@@ -111,9 +111,9 @@ export const LIMENA_IMPRINT_RATIOS = {
 } as const;
 
 export const LIMENA_FONT_STACKS = {
-  serif: 'Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif',
-  sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif',
-  mono: 'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace',
+  serif: '"Lora", Georgia, "Palatino Linotype", serif',
+  sans: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  mono: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
 } as const;
 
 export const LIMENA_SURFACES = {
@@ -221,10 +221,10 @@ export const LIMENA_SPACING = [
 ] as const;
 
 export const LIMENA_RADII = [
-  { token: 'radius-sm', value: '0px', usage: 'Badge, label & kontrol segmen (sudut tegas Swiss)' },
-  { token: 'radius-md', value: '0px', usage: 'Button, input form & item dropdown' },
-  { token: 'radius-lg', value: '0px', usage: 'Card, DataTable & dialog monograf datar' },
-  { token: 'radius-xl', value: '0px', usage: 'Pelat hero & panel sorotan editorial' },
+  { token: 'radius-sm', value: '8px', usage: 'Badge & label ringkas' },
+  { token: 'radius-md', value: '12px', usage: 'Button, input form & kontrol' },
+  { token: 'radius-lg', value: '14px', usage: 'Kartu sekunder & panel dialog' },
+  { token: 'radius-xl', value: '16px', usage: 'Kartu utama, foto & panel sorotan editorial' },
 ] as const;
 
 export const LIMENA_BREAKPOINTS = [

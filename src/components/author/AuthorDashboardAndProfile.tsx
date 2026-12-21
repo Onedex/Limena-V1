@@ -170,10 +170,10 @@ export function AuthorDashboardSection({
       <div className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-editorial text-xl font-normal text-[#141414]">
-            Workspace Penulis Resmi LIMENA
+            Workspace Mitra Limena Karya
           </h2>
           <p className="text-xs text-[#5C5855] mt-0.5">
-            Kelola penugasan redaksi, kirim draf naskah PDF/DOCX, pantau progres editorial, dan cek honorarium Anda.
+            Pantau status produksi buku, layanan aktif, penugasan, unggahan draf PDF/DOCX, serta honorarium dan royalti Anda.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -183,7 +183,7 @@ export function AuthorDashboardSection({
           </Button>
           <Button variant="default" onClick={() => onNavigateTab('submit')}>
             <FilePlus2 className="h-4 w-4" />
-            Kirim Naskah Baru
+            Unggah Draf Proyek
           </Button>
         </div>
       </div>
@@ -240,10 +240,10 @@ export function AuthorDashboardSection({
           <div className="px-5 sm:px-6 py-4 border-b border-[#D8D2C8] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-editorial text-xl font-normal text-[#141414]">
-                Pengajuan Terbaru
+                Proyek &amp; Naskah Terbaru
               </h2>
               <p className="text-xs text-[#5C5855]">
-                Pembaruan terakhir dari riwayat kurasi Anda
+                Pembaruan terakhir dari status produksi Anda
               </p>
             </div>
             <button
@@ -258,8 +258,8 @@ export function AuthorDashboardSection({
           {recentSubmissions.length === 0 ? (
             <div className="p-6">
               <EmptyState
-                title="Belum ada pengajuan naskah"
-                description="Mulai kirim naskah pertama Anda melalui menu Kirim Naskah."
+                title="Belum ada draf proyek"
+                description="Mulai unggah draf pertama Anda melalui menu Unggah Draf."
               />
             </div>
           ) : (

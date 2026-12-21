@@ -740,7 +740,6 @@ publicWebsiteRouter.get('/sitemap.xml', async (req, res) => {
       { loc: '/pustaka', changefreq: 'weekly' as const, priority: '0.8' },
       { loc: '/karya', changefreq: 'weekly' as const, priority: '0.8' },
       { loc: '/tentang-kami', changefreq: 'monthly' as const, priority: '0.7' },
-      { loc: '/program-penulis', changefreq: 'monthly' as const, priority: '0.8' },
       { loc: '/kontak', changefreq: 'monthly' as const, priority: '0.6' },
       ...allBooks.map((b) => ({
         loc: `/buku/${b.slug}`,

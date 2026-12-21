@@ -1,46 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
-import {
-  LayoutGrid,
-  List,
-  ShoppingBag,
-  SlidersHorizontal,
-} from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { SelectInput } from '../components/ui/primitives';
-import { BookCover } from '../components/BookCover';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowUpDown, RotateCcw } from 'lucide-react';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateViews';
-import { formatIdr } from '../lib/domain';
 import { CANONICAL_CATEGORY_NAMES } from '../lib/catalogConstants';
 import { useCart } from '../components/CartContext';
 import { SeoHead } from '../components/SeoHead';
 import { Pagination, SearchBar } from '../components/ds/SearchAndFilters';
+import { BookCard, type BookCardData } from '../components/ds/CatalogCards';
 
-interface BookItem {
-  id: number;
-  slug: string;
-  title: string;
+interface BookItem extends BookCardData {
   subtitle: string | null;
-  imprint: string;
-  authorName: string;
-  authorSlug?: string;
-  category: string;
   isbn: string | null;
-  priceIdr: number;
-  stock: number;
   pages: number;
   dimensions?: string | null;
   publishYear: number;
-  coverUrl: string | null;
   synopsis: string;
   salesCount?: number;
-  formats?: Array<{
-    formatType: string;
-    priceIdr: number;
-    dimensions: string | null;
-    isAvailable: boolean;
-  }>;
 }
 
 interface BooksCatalogResponse {
@@ -56,6 +32,26 @@ interface BooksCatalogResponse {
   };
 }
 
+function dedupeBooks(items: BookItem[]): BookItem[] {
+  const seenIds = new Set<number>();
+  const seenKeys = new Set<string>();
+  const result: BookItem[] = [];
+  for (const book of items) {
+    const key = (book.slug || book.title).trim().toLowerCase();
+    if (seenIds.has(book.id) || seenKeys.has(key)) continue;
+    seenIds.add(book.id);
+    seenKeys.add(key);
+    result.push(book);
+  }
+  return result;
+}
+
+const IMPRINT_CHIPS = [
+  { id: 'ALL', label: 'Semua' },
+  { id: 'PUSTAKA', label: 'Limena Pustaka' },
+  { id: 'KARYA', label: 'Limena Karya' },
+] as const;
+
 export function BookstorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [imprint, setImprint] = useState<string>(
@@ -64,91 +60,73 @@ export function BookstorePage() {
   const [category, setCategory] = useState<string>(
     searchParams.get('category') || 'ALL',
   );
-  const [formatFilter, setFormatFilter] = useState<string>(
-    searchParams.get('format') || 'ALL',
-  );
-  const [yearFilter, setYearFilter] = useState<string>(
-    searchParams.get('year') || 'ALL',
-  );
-  const [priceRange, setPriceRange] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<string>(
     searchParams.get('sort') || 'newest',
   );
   const [queryText, setQueryText] = useState<string>(
     searchParams.get('q') || '',
   );
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [page, setPage] = useState<number>(1);
 
-  const { addItem, totalCount, setIsOpen } = useCart();
+  const { addItem } = useCart();
 
-  const { minPrice, maxPrice } = useMemo(() => {
-    if (priceRange === 'UNDER_130') return { minPrice: undefined, maxPrice: 130000 };
-    if (priceRange === '130_150') return { minPrice: 130000, maxPrice: 150000 };
-    if (priceRange === 'ABOVE_150') return { minPrice: 150000, maxPrice: undefined };
-    return { minPrice: undefined, maxPrice: undefined };
-  }, [priceRange]);
+  // Sync state when URL query changes from navigation links
+  useEffect(() => {
+    const nextImprint = searchParams.get('imprint') || 'ALL';
+    const nextCategory = searchParams.get('category') || 'ALL';
+    const nextSort = searchParams.get('sort') || 'newest';
+    const nextQ = searchParams.get('q') || '';
+    if (nextImprint !== imprint) setImprint(nextImprint);
+    if (nextCategory !== category) setCategory(nextCategory);
+    if (nextSort !== sortBy) setSortBy(nextSort);
+    if (nextQ !== queryText) setQueryText(nextQ);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const { data, isLoading, isError, error, refetch } =
     useQuery<BooksCatalogResponse>({
-      queryKey: [
-        'bookstore-books',
-        imprint,
-        category,
-        formatFilter,
-        yearFilter,
-        minPrice,
-        maxPrice,
-        sortBy,
-        queryText,
-        page,
-      ],
+      queryKey: ['bookstore-books', imprint, category, sortBy, queryText, page],
       queryFn: async () => {
         const params = new URLSearchParams();
         if (imprint !== 'ALL') params.set('imprint', imprint);
         if (category !== 'ALL') params.set('category', category);
-        if (formatFilter !== 'ALL') params.set('format', formatFilter);
-        if (yearFilter !== 'ALL') params.set('year', yearFilter);
-        if (minPrice !== undefined) params.set('minPrice', String(minPrice));
-        if (maxPrice !== undefined) params.set('maxPrice', String(maxPrice));
         if (sortBy) params.set('sort', sortBy);
         if (queryText.trim()) params.set('q', queryText.trim());
         params.set('page', String(page));
-        params.set('limit', '6');
+        params.set('limit', '12');
 
         const res = await fetch(`/api/books?${params.toString()}`);
-        if (!res.ok) throw new Error('Gagal memuat katalog toko buku.');
+        if (!res.ok) throw new Error('Gagal memuat katalog buku.');
         return res.json();
       },
     });
 
+  const uniqueBooks = useMemo(
+    () => dedupeBooks(data?.books ?? []),
+    [data?.books],
+  );
+
   const categories = useMemo(
-    () => [
-      'ALL',
-      ...(data?.filtersMeta?.categories?.length
-        ? data.filtersMeta.categories
-        : CANONICAL_CATEGORY_NAMES),
-    ],
-    [data],
-  );
-
-  const years = useMemo(
-    () => data?.filtersMeta?.years ?? [2026, 2025, 2024],
-    [data],
-  );
-
-  const formats = useMemo(
     () =>
-      data?.filtersMeta?.formats?.length
-        ? data.filtersMeta.formats
-        : ['PAPERBACK', 'HARDCOVER', 'EPUB'],
+      data?.filtersMeta?.categories?.length
+        ? data.filtersMeta.categories
+        : CANONICAL_CATEGORY_NAMES,
     [data],
   );
+
+  const hasActiveFilter =
+    imprint !== 'ALL' ||
+    category !== 'ALL' ||
+    sortBy !== 'newest' ||
+    queryText.trim().length > 0;
 
   const updateUrlParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams);
-    if (!value || value === 'ALL') next.delete(key);
-    else next.set(key, value);
+    if (!value || value === 'ALL' || (key === 'sort' && value === 'newest')) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
     setSearchParams(next, { replace: true });
     setPage(1);
   };
@@ -156,490 +134,218 @@ export function BookstorePage() {
   const resetAllFilters = () => {
     setImprint('ALL');
     setCategory('ALL');
-    setFormatFilter('ALL');
-    setYearFilter('ALL');
-    setPriceRange('ALL');
     setSortBy('newest');
     setQueryText('');
     setPage(1);
     setSearchParams({}, { replace: true });
   };
 
+  const handleAddToCart = (book: BookCardData) => {
+    addItem({
+      bookId: book.id,
+      slug: book.slug,
+      title: book.title,
+      authorName: book.authorName,
+      imprint: book.imprint,
+      priceIdr: book.priceIdr,
+      coverUrl: book.coverUrl ?? null,
+      maxStock: book.stock,
+    });
+  };
+
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="bg-[#F7F5F0] min-h-[70vh]">
       <SeoHead
         title="Katalog Buku LIMENA — Limena Pustaka & Limena Karya"
-        description="Jelajahi katalog resmi buku terbitan PT Lintas Menara Nalar berdasarkan kategori, imprint, format cetak/digital, harga, tahun terbit, atau ISBN."
+        description="Jelajahi katalog resmi buku terbitan PT Lintas Menara Nalar berdasarkan judul, penulis, imprint, kategori, atau harga."
         canonicalPath="/buku"
       />
 
-      {/* Monograph Catalog Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#141414]">
-        <div className="space-y-2.5 max-w-2xl">
-          <p className="type-eyebrow">
-            Toko Buku Resmi · PT Lintas Menara Nalar
-          </p>
-          <h1 className="type-page-title">Katalog Monograf LIMENA</h1>
-          <p className="font-editorial text-base text-[#5C5855] leading-relaxed">
-            Telusuri edisi cetak dan digital berdasarkan judul, penulis, atau
-            ISBN dalam delapan kategori terkurasi Limena Pustaka dan Limena Karya.
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-7">
+        {/* Compact Header */}
+        <div className="space-y-1.5">
+          <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#141414] leading-tight tracking-[-0.02em]">
+            Katalog buku
+          </h1>
+          <p className="text-sm sm:text-[15px] text-[#5C5855] max-w-xl">
+            Temukan buku kurasi Limena Pustaka dan terbitan mitra Limena Karya.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/keranjang">Halaman Keranjang</Link>
-          </Button>
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => setIsOpen(true)}
-            aria-label="Buka keranjang belanja"
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            <span className="font-mono text-[11px] tabular-nums">
-              ({totalCount})
-            </span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Search + Imprint Tabs + Grid/List Switch */}
-      <div className="space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div
-            role="tablist"
-            aria-label="Filter imprint buku"
-            className="inline-flex items-center border border-[#D8D2C8] bg-[#E8E3DA]/50 p-0.5 self-start"
-          >
-            {[
-              { id: 'ALL', label: 'Semua Imprint' },
-              { id: 'PUSTAKA', label: 'Limena Pustaka' },
-              { id: 'KARYA', label: 'Limena Karya' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={imprint === tab.id}
-                onClick={() => {
-                  setImprint(tab.id);
-                  updateUrlParam('imprint', tab.id);
-                }}
-                className={`px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  imprint === tab.id
-                    ? 'bg-[#141414] text-[#F7F5F0]'
-                    : 'text-[#5C5855] hover:text-[#141414]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 lg:max-w-xl justify-end">
+        {/* Modern Search + Compact Sort + Horizontal Scroll Filter Chips */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <SearchBar
               value={queryText}
               onChange={(val) => {
                 setQueryText(val);
                 setPage(1);
               }}
-              placeholder="Cari judul, penulis, atau ISBN..."
-              ariaLabel="Cari judul, penulis, atau ISBN"
+              placeholder="Cari judul buku, penulis, atau ISBN..."
+              ariaLabel="Cari judul buku, penulis, atau ISBN"
+              className="flex-1"
             />
-            <div className="inline-flex items-center border border-[#D8D2C8] bg-[#FFFFFF] p-0.5 self-start sm:self-auto shrink-0">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                aria-label="Tampilan grid"
-                aria-pressed={viewMode === 'grid'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                  viewMode === 'grid'
-                    ? 'bg-[#141414] text-[#F7F5F0]'
-                    : 'text-[#5C5855] hover:text-[#141414]'
-                }`}
+
+            <div className="relative shrink-0 sm:w-48">
+              <ArrowUpDown
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#5C5855]"
+              />
+              <select
+                id="sort-books"
+                aria-label="Urutkan buku"
+                value={sortBy}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSortBy(next);
+                  updateUrlParam('sort', next);
+                }}
+                className="h-11 w-full appearance-none rounded-full border border-black/5 bg-[#FFFFFF] pl-9 pr-8 text-[13px] font-medium text-[#141414] shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B1D2A]/25 cursor-pointer"
               >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                Grid
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                aria-label="Tampilan daftar"
-                aria-pressed={viewMode === 'list'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-[#141414] text-[#F7F5F0]'
-                    : 'text-[#5C5855] hover:text-[#141414]'
-                }`}
+                <option value="newest">Urutkan: Terbaru</option>
+                <option value="popular">Urutkan: Terlaris</option>
+                <option value="price_asc">Harga Terendah</option>
+                <option value="price_desc">Harga Tertinggi</option>
+              </select>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-[#5C5855]"
               >
-                <List className="h-3.5 w-3.5" />
-                Daftar
-              </button>
+                ▾
+              </span>
             </div>
           </div>
-        </div>
 
-        {/* Multi-Filter Bar */}
-        <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="filter-category"
-              className="type-tech-label flex items-center gap-1.5"
-            >
-              <SlidersHorizontal className="h-3 w-3" />
-              Kategori
-            </label>
-            <SelectInput
-              id="filter-category"
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                updateUrlParam('category', e.target.value);
-              }}
-              className="h-9 text-xs"
-            >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === 'ALL' ? 'Semua 8 Kategori' : cat}
-                </option>
-              ))}
-            </SelectInput>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="filter-format" className="type-tech-label block">
-              Format Edisi
-            </label>
-            <SelectInput
-              id="filter-format"
-              value={formatFilter}
-              onChange={(e) => {
-                setFormatFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 text-xs"
-            >
-              <option value="ALL">Semua Format</option>
-              {formats.map((fmt) => (
-                <option key={fmt} value={fmt}>
-                  {fmt === 'PAPERBACK'
-                    ? 'Softcover / Paperback'
-                    : fmt === 'HARDCOVER'
-                      ? 'Hardcover Koleksi'
-                      : fmt}
-                </option>
-              ))}
-            </SelectInput>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="filter-price" className="type-tech-label block">
-              Rentang Harga
-            </label>
-            <SelectInput
-              id="filter-price"
-              value={priceRange}
-              onChange={(e) => {
-                setPriceRange(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 text-xs"
-            >
-              <option value="ALL">Semua Harga</option>
-              <option value="UNDER_130">Di bawah Rp 130.000</option>
-              <option value="130_150">Rp 130.000 – Rp 150.000</option>
-              <option value="ABOVE_150">Di atas Rp 150.000</option>
-            </SelectInput>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="filter-year" className="type-tech-label block">
-              Tahun Terbit
-            </label>
-            <SelectInput
-              id="filter-year"
-              value={yearFilter}
-              onChange={(e) => {
-                setYearFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 text-xs"
-            >
-              <option value="ALL">Semua Tahun</option>
-              {years.map((y) => (
-                <option key={y} value={String(y)}>
-                  {y}
-                </option>
-              ))}
-            </SelectInput>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="sort-books" className="type-tech-label block">
-              Urutkan
-            </label>
-            <SelectInput
-              id="sort-books"
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 text-xs"
-            >
-              <option value="newest">Terbaru</option>
-              <option value="popular">Populer</option>
-              <option value="price_asc">Harga Terendah</option>
-              <option value="price_desc">Harga Tertinggi</option>
-            </SelectInput>
-          </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-9 border border-[#D8D2C8]"
-            onClick={resetAllFilters}
+          {/* Horizontal scrollable chip bar: Imprint + Categories */}
+          <div
+            role="region"
+            aria-label="Filter imprint dan kategori buku"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 py-1"
           >
-            Reset Filter
-          </Button>
+            {IMPRINT_CHIPS.map((chip) => {
+              const isActive = imprint === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setImprint(chip.id);
+                    updateUrlParam('imprint', chip.id);
+                  }}
+                  className={`h-9 px-4 rounded-full text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                    isActive
+                      ? chip.id === 'KARYA'
+                        ? 'bg-[#6B1D2A] text-[#F7F5F0] shadow-sm'
+                        : 'bg-[#141414] text-[#F7F5F0] shadow-sm'
+                      : 'bg-[#FFFFFF] text-[#141414] border border-black/5 shadow-[0_1px_4px_rgba(20,20,20,0.04)] hover:bg-[#ECE8E0]'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+
+            <span
+              aria-hidden="true"
+              className="h-5 w-px bg-[#141414]/15 shrink-0 mx-0.5"
+            />
+
+            {categories.map((cat) => {
+              const isActive = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    const next = isActive ? 'ALL' : cat;
+                    setCategory(next);
+                    updateUrlParam('category', next);
+                  }}
+                  className={`h-9 px-3.5 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                    isActive
+                      ? 'bg-[#6B1D2A] text-[#F7F5F0] shadow-sm'
+                      : 'bg-[#FFFFFF] text-[#5C5855] border border-black/5 shadow-[0_1px_4px_rgba(20,20,20,0.04)] hover:text-[#141414] hover:bg-[#ECE8E0]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[12px] font-semibold text-[#6B1D2A] hover:bg-[#6B1D2A]/10 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Results */}
-      {isLoading && <LoadingState label="Memuat katalog buku..." rows={4} />}
-      {isError && (
-        <ErrorState
-          message={
-            error instanceof Error ? error.message : 'Gagal memuat katalog.'
-          }
-          onRetry={() => refetch()}
-        />
-      )}
-
-      {data && data.books.length === 0 && (
-        <EmptyState
-          title="Buku tidak ditemukan"
-          description="Tidak ada terbitan yang cocok dengan kata kunci, ISBN, atau kombinasi filter saat ini."
-          actionLabel="Reset Semua Filter"
-          onAction={resetAllFilters}
-        />
-      )}
-
-      {data && data.books.length > 0 && (
-        <div className="space-y-8">
-          <p className="type-metadata tabular-nums">
-            MENAMPILKAN <strong className="text-[#141414]">{data.books.length}</strong> DARI{' '}
-            <strong className="text-[#141414]">{data.total}</strong> JUDUL BUKU
-          </p>
-
-          {viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {data.books.map((book) => (
-                <article
-                  key={book.id}
-                  className="group border border-[#D8D2C8] bg-[#FFFFFF] flex flex-col justify-between transition-colors hover:border-[#141414]"
-                >
-                  <Link
-                    to={`/buku/${book.slug}`}
-                    className="block border-b border-[#D8D2C8] bg-[#E8E3DA]/40 p-5"
-                  >
-                    <BookCover
-                      coverUrl={book.coverUrl}
-                      title={book.title}
-                      authorName={book.authorName}
-                      imprint={book.imprint}
-                    />
-                  </Link>
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
-                        <span
-                          className={
-                            book.imprint === 'KARYA'
-                              ? 'text-[#5C5855]'
-                              : 'text-[#6B1D2A]'
-                          }
-                        >
-                          {book.imprint === 'KARYA'
-                            ? 'LIMENA KARYA'
-                            : 'LIMENA PUSTAKA'}
-                        </span>
-                        <span className="text-[#5C5855] tabular-nums">
-                          {book.publishYear}
-                        </span>
-                      </div>
-                      <Link
-                        to={`/buku/${book.slug}`}
-                        className="block font-editorial text-2xl font-normal text-[#141414] group-hover:text-[#6B1D2A] leading-snug transition-colors"
-                      >
-                        {book.title}
-                      </Link>
-                      {book.subtitle && (
-                        <p className="text-xs text-[#5C5855] line-clamp-1">
-                          {book.subtitle}
-                        </p>
-                      )}
-                      <div className="flex items-center justify-between gap-3 pt-1 text-xs">
-                        <Link
-                          to={`/penulis/${book.authorSlug || ''}`}
-                          className="text-[#5C5855] hover:text-[#141414] font-medium truncate"
-                        >
-                          {book.authorName}
-                        </Link>
-                        <span className="font-mono text-[10px] text-[#5C5855] truncate">
-                          {book.category}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#D8D2C8] flex items-center justify-between gap-3">
-                      <div>
-                        <p className="font-mono text-sm font-semibold text-[#141414] tabular-nums">
-                          {formatIdr(book.priceIdr)}
-                        </p>
-                        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#5C5855] tabular-nums mt-0.5">
-                          Stok {book.stock} eks
-                        </p>
-                      </div>
-                      <Button
-                        variant={book.imprint === 'KARYA' ? 'outline' : 'default'}
-                        size="sm"
-                        disabled={book.stock <= 0}
-                        onClick={() =>
-                          addItem({
-                            bookId: book.id,
-                            slug: book.slug,
-                            title: book.title,
-                            authorName: book.authorName,
-                            imprint: book.imprint,
-                            priceIdr: book.priceIdr,
-                            coverUrl: book.coverUrl,
-                            maxStock: book.stock,
-                          })
-                        }
-                      >
-                        {book.stock > 0 ? 'Tambah' : 'Habis'}
-                      </Button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="border-t border-[#141414] divide-y divide-[#D8D2C8] bg-[#FFFFFF] border-x border-b border-[#D8D2C8]">
-              {data.books.map((book) => (
-                <article
-                  key={book.id}
-                  className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center hover:bg-[#F7F5F0]/60 transition-colors"
-                >
-                  <Link
-                    to={`/buku/${book.slug}`}
-                    className="md:col-span-2 block max-w-[132px]"
-                  >
-                    <BookCover
-                      coverUrl={book.coverUrl}
-                      title={book.title}
-                      authorName={book.authorName}
-                      imprint={book.imprint}
-                    />
-                  </Link>
-
-                  <div className="md:col-span-7 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5855]">
-                      <span
-                        className={
-                          book.imprint === 'KARYA'
-                            ? 'text-[#5C5855]'
-                            : 'text-[#6B1D2A]'
-                        }
-                      >
-                        {book.imprint === 'KARYA'
-                          ? 'Limena Karya'
-                          : 'Limena Pustaka'}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{book.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{book.isbn || 'ISBN'}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{book.publishYear}</span>
-                    </div>
-                    <Link
-                      to={`/buku/${book.slug}`}
-                      className="block font-editorial text-2xl font-normal text-[#141414] hover:text-[#6B1D2A] transition-colors"
-                    >
-                      {book.title}
-                    </Link>
-                    <p className="text-sm text-[#5C5855]">
-                      Oleh{' '}
-                      <Link
-                        to={`/penulis/${book.authorSlug || ''}`}
-                        className="font-medium text-[#141414] hover:text-[#6B1D2A]"
-                      >
-                        {book.authorName}
-                      </Link>{' '}
-                      ·{' '}
-                      <span className="font-mono text-xs tabular-nums">
-                        {book.pages} hlm
-                      </span>
-                    </p>
-                    <p className="font-editorial text-sm text-[#5C5855] line-clamp-2 max-w-prose">
-                      {book.synopsis}
-                    </p>
-                  </div>
-
-                  <div className="md:col-span-3 flex flex-col md:items-end justify-between gap-3 pt-4 md:pt-0 border-t md:border-t-0 border-[#D8D2C8]">
-                    <div className="md:text-right">
-                      <p className="font-mono text-lg font-semibold text-[#141414] tabular-nums">
-                        {formatIdr(book.priceIdr)}
-                      </p>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#5C5855] tabular-nums mt-0.5">
-                        Stok {book.stock} eks
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button variant="outline" size="sm" asChild>
-                        <Link to={`/buku/${book.slug}`}>Detail</Link>
-                      </Button>
-                      <Button
-                        variant={book.imprint === 'KARYA' ? 'outline' : 'default'}
-                        size="sm"
-                        disabled={book.stock <= 0}
-                        onClick={() =>
-                          addItem({
-                            bookId: book.id,
-                            slug: book.slug,
-                            title: book.title,
-                            authorName: book.authorName,
-                            imprint: book.imprint,
-                            priceIdr: book.priceIdr,
-                            coverUrl: book.coverUrl,
-                            maxStock: book.stock,
-                          })
-                        }
-                      >
-                        Beli Buku
-                      </Button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-
-          <Pagination
-            currentPage={data.page}
-            totalPages={data.totalPages}
-            totalItems={data.total}
-            onPageChange={(nextPage) => {
-              setPage(nextPage);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+        {/* Results */}
+        {isLoading && <LoadingState label="Memuat katalog buku..." rows={4} />}
+        {isError && (
+          <ErrorState
+            message={
+              error instanceof Error ? error.message : 'Gagal memuat katalog.'
+            }
+            onRetry={() => refetch()}
           />
-        </div>
-      )}
+        )}
+
+        {data && uniqueBooks.length === 0 && (
+          <EmptyState
+            title="Buku tidak ditemukan"
+            description="Tidak ada judul yang cocok dengan pencarian atau filter saat ini."
+            actionLabel="Reset filter"
+            onAction={resetAllFilters}
+          />
+        )}
+
+        {data && uniqueBooks.length > 0 && (
+          <div className="space-y-6">
+            <p className="text-[13px] text-[#5C5855] tabular-nums">
+              Menampilkan{' '}
+              <strong className="font-semibold text-[#141414]">
+                {uniqueBooks.length}
+              </strong>{' '}
+              dari{' '}
+              <strong className="font-semibold text-[#141414]">
+                {data.total}
+              </strong>{' '}
+              judul buku
+            </p>
+
+            {/* Grid Toko Buku Online Modern: 2 kolom mobile, 3 tablet, 4 desktop */}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-5 items-stretch">
+              {uniqueBooks.map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  onAddToCart={handleAddToCart}
+                />
+              ))}
+            </div>
+
+            {data.totalPages > 1 && (
+              <Pagination
+                currentPage={data.page}
+                totalPages={data.totalPages}
+                totalItems={data.total}
+                onPageChange={(nextPage) => {
+                  setPage(nextPage);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

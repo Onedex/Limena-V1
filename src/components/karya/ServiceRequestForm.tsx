@@ -6,7 +6,11 @@ import { useAuth } from '../../context/AuthContext';
 import { authFetch } from '../../lib/firebase';
 import { formatIdr } from '../../lib/domain';
 import { isGhostwritingService } from '../../lib/karyaDomain';
-import { calculateOrderTotal, mapDbPackageCodeToV5Id } from '../../lib/karyaScheme';
+import {
+  calculateOrderTotal,
+  humanizeServiceCopy,
+  mapDbPackageCodeToV5Id,
+} from '../../lib/karyaScheme';
 import { Button } from '../ui/button';
 import { Input, Label, SelectInput, Textarea } from '../ui/primitives';
 
@@ -254,12 +258,12 @@ export function ServiceRequestForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {!isAuthenticated && (
-        <div className="border border-[#6B1D2A]/40 bg-[#F7F5F0] p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#141414]">
+        <div className="rounded-xl border border-[#6B1D2A]/20 bg-[#F7F5F0] p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#141414]">
           <span className="inline-flex items-center gap-2">
             <Lock className="h-4 w-4 text-[#6B1D2A] shrink-0" />
             Masuk dengan akun Anda agar permintaan layanan tersimpan di Portal Pelanggan.
           </span>
-          <Button size="sm" variant="default" asChild>
+          <Button size="sm" variant="default" className="rounded-full" asChild>
             <Link to="/login">Masuk / Daftar</Link>
           </Button>
         </div>
@@ -279,7 +283,7 @@ export function ServiceRequestForm({
           >
             {services.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} — Mulai {formatIdr(s.basePriceIdr)}
+                {humanizeServiceCopy(s.name)} — Mulai {formatIdr(s.basePriceIdr)}
               </option>
             ))}
           </SelectInput>
@@ -296,7 +300,7 @@ export function ServiceRequestForm({
               <option value="">Penawaran kustom sesuai kebutuhan proyek</option>
               {activeService!.packages!.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.tier}) — {formatIdr(p.priceIdr)} · ±{p.turnaroundDays} hari
+                  {humanizeServiceCopy(p.name)} ({humanizeServiceCopy(p.tier)}) — {formatIdr(p.priceIdr)} · ±{p.turnaroundDays} hari
                 </option>
               ))}
             </SelectInput>
@@ -467,7 +471,7 @@ export function ServiceRequestForm({
           )}
           {v5Estimate.narakaryaPagesCost > 0 && (
             <div className="flex justify-between text-[#5C5855]">
-              <span>Kelebihan Halaman Narakarya ({v5Estimate.extraPages} hal × Rp1.000)</span>
+              <span>Kelebihan Halaman Ghostwriting ({v5Estimate.extraPages} hal × Rp1.000)</span>
               <span className="font-mono tabular-nums text-[#141414]">+{formatIdr(v5Estimate.narakaryaPagesCost)}</span>
             </div>
           )}

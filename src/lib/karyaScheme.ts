@@ -131,8 +131,8 @@ export const LIMENA_V5_PRODUCTS: KaryaV5Product[] = [
     id: 'LK-SRV-NRK',
     sku: 'LIM-NRK-100',
     type: 'writing_service',
-    name: 'Narakarya',
-    subtitle: 'Ghostwriting & Penulisan Buku',
+    name: 'Ghostwriting',
+    subtitle: 'Jasa penulisan naskah & buku',
     price: 529000,
     copies: 0,
     addonRatePerBlock: null,
@@ -150,19 +150,19 @@ export const LIMENA_V5_PRODUCTS: KaryaV5Product[] = [
     id: 'LK-CMB-NRK-NAR',
     sku: 'LIM-CMB-NRK-NAR',
     type: 'bundle',
-    name: 'Narakarya + Narasi',
+    name: 'Ghostwriting + Narasi',
     subtitle: 'Kombinasi Penulisan & Digital',
     price: 678000,
     copies: 0,
     addonRatePerBlock: 5000,
     addonEligible: true,
     features: [
-      'Penulisan naskah Narakarya (maks. 100 hal)',
+      'Penulisan naskah Ghostwriting (maks. 100 hal)',
       'Layout standar maksimal 100 halaman',
       'Desain sampul standar',
       'Pembuatan file e-book & PDF siap distribusi',
       'Pengurusan e-ISBN hingga terbit',
-      'Fasilitasi pengajuan HKI tanpa biaya jasa Limena',
+      'Fasilitasi pendaftaran HKI',
       'Dua kali revisi minor & pemeriksaan akhir layout',
       'Sertifikat Penerbitan Limena digital',
     ],
@@ -171,17 +171,18 @@ export const LIMENA_V5_PRODUCTS: KaryaV5Product[] = [
     id: 'LK-CMB-NRK-AKS',
     sku: 'LIM-CMB-NRK-AKS',
     type: 'bundle',
-    name: 'Narakarya + Aksara',
+    name: 'Ghostwriting + Aksara',
     subtitle: 'Kombinasi Penulisan & Print 1 Eks',
     price: 798000,
     copies: 1,
     addonRatePerBlock: 14000,
     addonEligible: true,
     features: [
-      'Penulisan naskah Narakarya (maks. 100 hal)',
-      'Seluruh fasilitas Narasi (e-book, PDF, e-ISBN, HKI, sertifikat digital)',
+      'Penulisan naskah Ghostwriting (maks. 100 hal)',
+      'Layout standar maksimal 100 halaman',
+      'Desain sampul standar',
       'PDF soft-proof sebelum proses cetak',
-      'Pengurusan ISBN cetak sesuai skema yang berlaku',
+      'Pengurusan e-ISBN & ISBN cetak sesuai ketentuan',
       '1 eksemplar buku cetak',
     ],
   },
@@ -189,15 +190,15 @@ export const LIMENA_V5_PRODUCTS: KaryaV5Product[] = [
     id: 'LK-CMB-NRK-TER',
     sku: 'LIM-CMB-NRK-TER',
     type: 'bundle',
-    name: 'Narakarya + Terbit',
+    name: 'Ghostwriting + Terbit',
     subtitle: 'Kombinasi Penulisan & Distribusi',
     price: 978000,
     copies: 2,
     addonRatePerBlock: 23000,
     addonEligible: true,
     features: [
-      'Penulisan naskah Narakarya (maks. 100 hal)',
-      'Seluruh fasilitas Aksara (e-book, PDF, e-ISBN, ISBN cetak, soft-proof, HKI)',
+      'Penulisan naskah Ghostwriting (maks. 100 hal)',
+      'Layout standar maksimal 100 halaman & desain sampul',
       'Halaman tampilan buku di katalog penerbit',
       'Persiapan pencantuman buku pada kanal penjualan',
       '2 eksemplar buku cetak',
@@ -207,15 +208,15 @@ export const LIMENA_V5_PRODUCTS: KaryaV5Product[] = [
     id: 'LK-CMB-NRK-MAE',
     sku: 'LIM-CMB-NRK-MAE',
     type: 'bundle',
-    name: 'Narakarya + Maestro',
+    name: 'Ghostwriting + Maestro',
     subtitle: 'Kombinasi Penulisan & Premium',
     price: 1278000,
     copies: 3,
     addonRatePerBlock: 32000,
     addonEligible: true,
     features: [
-      'Penulisan naskah Narakarya (maks. 100 hal)',
-      'Seluruh fasilitas Terbit (katalog, kanal penjualan, e-ISBN, ISBN cetak, HKI)',
+      'Penulisan naskah Ghostwriting (maks. 100 hal)',
+      'Layout standar maksimal 100 halaman & desain sampul',
       'Materi promosi singkat & mockup buku',
       'Deskripsi pemasaran buku',
       'Prioritas antrean pengerjaan layout',
@@ -224,16 +225,27 @@ export const LIMENA_V5_PRODUCTS: KaryaV5Product[] = [
   },
 ];
 
+export function humanizeServiceCopy(text: string | null | undefined): string {
+  if (!text) return '';
+  return text
+    .replace(/Kombinasi\s*\/\s*Bundel/gi, 'Penerbitan + Ghostwriting')
+    .replace(/layanan\s+penulisan\s+Narakarya/gi, 'jasa Ghostwriting')
+    .replace(/Narakarya/g, 'Ghostwriting')
+    .replace(/narakarya/g, 'Ghostwriting')
+    .replace(/LK-NRK/gi, '')
+    .trim();
+}
+
 export function formatKaryaCategoryLabel(category: string | null | undefined): string {
   switch (category) {
     case 'publishing_package':
       return 'Paket Penerbitan';
     case 'writing_service':
-      return 'Layanan Penulisan';
+      return 'Jasa Penulisan';
     case 'bundle':
-      return 'Kombinasi / Bundel';
+      return 'Penerbitan + Ghostwriting';
     default:
-      return category || 'Layanan Karya';
+      return humanizeServiceCopy(category) || 'Layanan Karya';
   }
 }
 

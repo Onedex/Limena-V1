@@ -76,12 +76,12 @@ const V5_SERVICE_DEFS = [
     estimatedDays: 14,
   },
   {
-    slug: 'narakarya',
+    slug: 'ghostwriting',
     code: 'LK-NRK',
-    name: 'Narakarya',
-    category: 'Layanan Penulisan',
+    name: 'Ghostwriting',
+    category: 'Jasa Penulisan',
     summary:
-      'Layanan ghostwriting dan penulisan buku profesional bersama tim ahli Limena Karya, meliputi pengembangan gagasan, struktur bab, dan penyesuaian gaya bahasa (standar 100 halaman).',
+      'Jasa penulisan naskah dan buku profesional bersama tim ahli Limena Karya, meliputi pengembangan gagasan, struktur bab, dan penyesuaian gaya bahasa (standar 100 halaman).',
     deliverables:
       'Peta struktur bab, draf naskah standar 100 halaman hasil pengembangan gagasan & wawancara/riset, serta penyesuaian gaya bahasa dengan kontrak hak cipta tertulis.',
     scopeItems: [
@@ -116,30 +116,30 @@ const V5_SERVICE_DEFS = [
     ],
     faqs: [
       {
-        question: 'Apakah Narakarya sudah termasuk pengurusan ISBN, layout, dan cetak?',
+        question: 'Apakah Ghostwriting sudah termasuk pengurusan ISBN, layout, dan cetak?',
         answer:
-          'Narakarya merupakan layanan penulisan naskah (bukan paket penerbitan). Jika membutuhkan layout, ISBN, dan cetak sekaligus, pilih layanan Kombinasi / Bundel (Narakarya + Narasi/Aksara/Terbit/Maestro).',
+          'Ghostwriting merupakan jasa penulisan naskah & buku (bukan paket penerbitan). Jika membutuhkan layout, ISBN, dan cetak sekaligus, pilih paket Bundel (Penerbitan + Ghostwriting).',
       },
       {
-        question: 'Bagaimana biaya jika naskah Narakarya lebih dari 100 halaman?',
+        question: 'Bagaimana biaya jika naskah Ghostwriting lebih dari 100 halaman?',
         answer:
-          'Tarif kelebihan halaman Narakarya di atas 100 halaman ditetapkan sebesar Rp1.000 per halaman.',
+          'Tarif kelebihan halaman Ghostwriting di atas 100 halaman ditetapkan sebesar Rp1.000 per halaman.',
       },
     ],
     basePriceIdr: 529000,
     estimatedDays: 30,
   },
   {
-    slug: 'kombinasi-narakarya-paket',
+    slug: 'kombinasi-ghostwriting-paket',
     code: 'LK-CMB',
-    name: 'Kombinasi / Bundel',
-    category: 'Kombinasi / Bundel',
+    name: 'Penerbitan + Ghostwriting',
+    category: 'Penerbitan + Ghostwriting',
     summary:
-      'Paket terpadu penulisan naskah Narakarya (100 halaman) yang dikombinasikan langsung dengan paket penerbitan Narasi, Aksara, Terbit, atau Maestro dari hulu hingga siap terbit.',
+      'Paket terpadu jasa Ghostwriting (100 halaman) yang dikombinasikan langsung dengan paket penerbitan Narasi, Aksara, Terbit, atau Maestro dari hulu hingga siap terbit.',
     deliverables:
-      'Naskah lengkap hasil penulisan Narakarya ditambah seluruh fasilitas paket penerbitan pilihan (layout, sampul, e-book, PDF, e-ISBN/ISBN cetak, HKI, dan 0–3 eks cetak).',
+      'Naskah lengkap hasil Ghostwriting ditambah seluruh fasilitas paket penerbitan pilihan (layout, sampul, e-book, PDF, e-ISBN/ISBN cetak, HKI, dan 0–3 eks cetak).',
     scopeItems: [
-      'Pengembangan gagasan, struktur bab, penyesuaian gaya bahasa, dan penulisan 100 halaman (Narakarya)',
+      'Pengembangan gagasan, struktur bab, penyesuaian gaya bahasa, dan penulisan 100 halaman (Ghostwriting)',
       'Layout standar 100 halaman, desain sampul standar, dan 2 kali revisi minor',
       'Pembuatan file e-book & PDF final, pengurusan e-ISBN/ISBN cetak, dan fasilitasi HKI',
       'Sertifikat Penerbitan Limena digital (opsi cetak fisik Sertifikat Penerbitan & HKI tersedia)',
@@ -148,11 +148,11 @@ const V5_SERVICE_DEFS = [
     processSteps: [
       {
         step: '01. Konsolidasi Brief & Paket',
-        detail: 'Memilih bundel Narakarya + Narasi, Aksara, Terbit, atau Maestro beserta target halaman.',
+        detail: 'Memilih bundel Ghostwriting + Narasi, Aksara, Terbit, atau Maestro beserta target halaman.',
       },
       {
         step: '02. Kontrak Tertulis & Penulisan',
-        detail: 'Penandatanganan klausul hak cipta tertulis dilanjutkan wawancara dan penulisan naskah Narakarya.',
+        detail: 'Penandatanganan klausul hak cipta tertulis dilanjutkan wawancara dan penulisan naskah Ghostwriting.',
       },
       {
         step: '03. Editorial, Layout & Sampul',
@@ -164,20 +164,20 @@ const V5_SERVICE_DEFS = [
       },
     ],
     requirementsList: [
-      'Brief ide buku utama, target pembaca, dan tujuan penulisan untuk tahap Narakarya',
+      'Brief ide buku utama, target pembaca, dan tujuan penulisan untuk tahap Ghostwriting',
       'Pilihan bundel penerbitan (Narasi, Aksara, Terbit, atau Maestro) dan estimasi halaman final',
       'Identitas penulis untuk pengurusan e-ISBN / ISBN cetak',
     ],
     faqs: [
       {
-        question: 'Apa keuntungan memilih Kombinasi / Bundel dibanding memesan terpisah?',
+        question: 'Apa keuntungan memilih Penerbitan + Ghostwriting dibanding memesan terpisah?',
         answer:
-          'Alur penulisan hingga penerbitan ditangani dalam satu proyek terpadu, termasuk harga bundel khusus mulai Rp678.000 (Narakarya + Narasi) hingga Rp1.278.000 (Narakarya + Maestro).',
+          'Alur penulisan hingga penerbitan ditangani dalam satu proyek terpadu, termasuk harga bundel khusus mulai Rp678.000 (Ghostwriting + Narasi) hingga Rp1.278.000 (Ghostwriting + Maestro).',
       },
       {
-        question: 'Bagaimana perhitungan halaman >100 pada paket Kombinasi?',
+        question: 'Bagaimana perhitungan halaman >100 pada paket Bundel?',
         answer:
-          'Kelebihan halaman di atas 100 halaman menghitung tarif penulisan Narakarya (Rp1.000/halaman berlebih) ditambah add-on blok 100 halaman sesuai paket penerbitan pendampingnya.',
+          'Kelebihan halaman di atas 100 halaman menghitung tarif penulisan Ghostwriting (Rp1.000/halaman berlebih) ditambah penyesuaian 100 halaman sesuai paket penerbitan pendampingnya.',
       },
     ],
     basePriceIdr: 678000,
@@ -314,8 +314,8 @@ async function runSeed(): Promise<void> {
     {
       code: 'NRK',
       serviceId: nrkId,
-      name: 'Narakarya',
-      tier: 'Ghostwriting & Penulisan',
+      name: 'Ghostwriting',
+      tier: 'Jasa penulisan naskah & buku',
       priceIdr: 529000,
       turnaroundDays: 30,
       features: [
@@ -328,52 +328,52 @@ async function runSeed(): Promise<void> {
     {
       code: 'CMB-NAR',
       serviceId: cmbId,
-      name: 'Narakarya + Narasi',
+      name: 'Ghostwriting + Narasi',
       tier: 'Kombinasi Digital',
       priceIdr: 678000,
       turnaroundDays: 35,
       features: [
-        'Penulisan naskah Narakarya (maks. 100 hal)',
-        'Seluruh fasilitas paket Narasi (e-book, PDF, e-ISBN, HKI)',
+        'Penulisan naskah Ghostwriting (maks. 100 hal)',
+        'Layout standar, e-book, PDF, e-ISBN, HKI',
         '0 eksemplar cetak',
       ],
     },
     {
       code: 'CMB-AKS',
       serviceId: cmbId,
-      name: 'Narakarya + Aksara',
+      name: 'Ghostwriting + Aksara',
       tier: 'Kombinasi Print 1 Eks',
       priceIdr: 798000,
       turnaroundDays: 35,
       features: [
-        'Penulisan naskah Narakarya (maks. 100 hal)',
-        'Seluruh fasilitas paket Aksara (soft-proof, ISBN cetak)',
+        'Penulisan naskah Ghostwriting (maks. 100 hal)',
+        'Layout standar, soft-proof, e-ISBN & ISBN cetak',
         '1 eksemplar buku cetak',
       ],
     },
     {
       code: 'CMB-TER',
       serviceId: cmbId,
-      name: 'Narakarya + Terbit',
+      name: 'Ghostwriting + Terbit',
       tier: 'Kombinasi Distribusi',
       priceIdr: 978000,
       turnaroundDays: 40,
       features: [
-        'Penulisan naskah Narakarya (maks. 100 hal)',
-        'Seluruh fasilitas paket Terbit (katalog & kanal penjualan)',
+        'Penulisan naskah Ghostwriting (maks. 100 hal)',
+        'Halaman katalog & kanal penjualan',
         '2 eksemplar buku cetak',
       ],
     },
     {
       code: 'CMB-MAE',
       serviceId: cmbId,
-      name: 'Narakarya + Maestro',
+      name: 'Ghostwriting + Maestro',
       tier: 'Kombinasi Premium',
       priceIdr: 1278000,
       turnaroundDays: 40,
       features: [
-        'Penulisan naskah Narakarya (maks. 100 hal)',
-        'Seluruh fasilitas paket Maestro (promosi, mockup, prioritas)',
+        'Penulisan naskah Ghostwriting (maks. 100 hal)',
+        'Materi promosi, mockup & prioritas jadwal',
         '3 eksemplar buku cetak',
       ],
     },

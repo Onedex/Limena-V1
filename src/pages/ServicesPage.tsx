@@ -1,94 +1,269 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Calculator,
-  CheckCircle2,
+  Check,
   ChevronDown,
   Clock,
-  FileCheck2,
-  Layers,
-  ListChecks,
+  X,
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Input, Label, SelectInput } from '../components/ui/primitives';
-import { ErrorState, LoadingState } from '../components/StateViews';
-import { LimenaLogo } from '../components/LimenaLogo';
+import { Input, Label } from '../components/ui/primitives';
 import { formatIdr } from '../lib/domain';
-import {
-  calculateOrderTotal,
-  formatKaryaCategoryLabel,
-  LIMENA_V5_PRODUCTS,
-} from '../lib/karyaScheme';
+import { calculateOrderTotal } from '../lib/karyaScheme';
 import { SeoHead } from '../components/SeoHead';
-import { buildServiceJsonLd } from '../lib/seo';
 import {
   ServiceRequestForm,
+  type KaryaServiceOption,
   type ServiceRequestPrefill,
 } from '../components/karya/ServiceRequestForm';
 
-interface ServicePackage {
+type ServiceTab = 'penerbitan' | 'ghostwriting' | 'bundel';
+
+interface DisplayPackage {
   id: string;
-  code: string;
+  svcCode: string;
+  pkgCode: string;
+  tab: ServiceTab;
   name: string;
-  tier: string;
+  subtitle: string;
   priceIdr: number;
-  turnaroundDays: number;
-  featuresSummary: string;
+  estimatedDays: string;
+  featured?: boolean;
+  badge?: string;
+  features: string[];
 }
 
-interface ServiceAddon {
-  id: string;
-  code?: string;
-  name: string;
-  description: string;
-  priceIdr: number;
-  estimatedDays: number;
-}
+const NARASI_FEATURES = [
+  'Tata letak standar hingga 100 halaman',
+  'Desain sampul standar',
+  'File e-book siap distribusi',
+  'File PDF final siap edar',
+  'Pengurusan e-ISBN hingga terbit',
+  'Pendampingan persiapan dokumen e-ISBN',
+  'Fasilitasi pendaftaran HKI',
+  'Dua kali revisi minor',
+  'Pemeriksaan akhir hasil tata letak',
+  'Sertifikat penerbitan digital',
+];
 
-interface ServiceDetail {
-  id: number;
-  slug: string;
-  code: string;
-  name: string;
-  category: string;
-  summary: string;
-  deliverables: string;
-  scopeItems?: string[] | null;
-  processSteps?: Array<{ step: string; detail: string }> | null;
-  requirementsList?: string[] | null;
-  faqs?: Array<{ question: string; answer: string }> | null;
-  basePriceIdr: number;
-  estimatedDays: number;
-  isGhostwriting?: boolean;
-  packages?: ServicePackage[];
-  addons?: ServiceAddon[];
-}
+const AKSARA_FEATURES = [
+  'Tata letak standar hingga 100 halaman',
+  'Desain sampul standar',
+  'File e-book siap distribusi',
+  'File PDF final siap edar',
+  'Pengurusan e-ISBN hingga terbit',
+  'Pendampingan persiapan dokumen e-ISBN',
+  'Fasilitasi pendaftaran HKI',
+  'Dua kali revisi minor',
+  'Pemeriksaan akhir hasil tata letak',
+  'Pratinjau PDF sebelum cetak',
+  'Pengurusan ISBN cetak sesuai ketentuan',
+  'Sertifikat penerbitan digital',
+  '1 eksemplar buku cetak',
+];
+
+const TERBIT_FEATURES = [
+  'Tata letak standar hingga 100 halaman',
+  'Desain sampul standar',
+  'File e-book siap distribusi',
+  'File PDF final siap edar',
+  'Pengurusan e-ISBN hingga terbit',
+  'Pendampingan persiapan dokumen e-ISBN',
+  'Fasilitasi pendaftaran HKI',
+  'Dua kali revisi minor',
+  'Pemeriksaan akhir hasil tata letak',
+  'Pratinjau PDF sebelum cetak',
+  'Pengurusan ISBN cetak sesuai ketentuan',
+  'Sertifikat penerbitan digital',
+  'Halaman buku di katalog penerbit',
+  'Persiapan tayang pada kanal penjualan',
+  '2 eksemplar buku cetak',
+];
+
+const MAESTRO_FEATURES = [
+  'Tata letak standar hingga 100 halaman',
+  'Desain sampul standar',
+  'File e-book siap distribusi',
+  'File PDF final siap edar',
+  'Pengurusan e-ISBN hingga terbit',
+  'Pendampingan persiapan dokumen e-ISBN',
+  'Fasilitasi pendaftaran HKI',
+  'Dua kali revisi minor',
+  'Pemeriksaan akhir hasil tata letak',
+  'Pratinjau PDF sebelum cetak',
+  'Pengurusan ISBN cetak sesuai ketentuan',
+  'Sertifikat penerbitan digital',
+  'Halaman buku di katalog penerbit',
+  'Persiapan tayang pada kanal penjualan',
+  'Materi promosi ringkas',
+  'Mockup visual buku',
+  'Deskripsi pemasaran buku',
+  'Prioritas jadwal tata letak',
+  '3 eksemplar buku cetak',
+];
+
+const DISPLAY_PACKAGES: DisplayPackage[] = [
+  // Penerbitan (4 packages)
+  {
+    id: 'LK-PKG-NAR',
+    svcCode: 'LK-PKG',
+    pkgCode: 'NAR',
+    tab: 'penerbitan',
+    name: 'Narasi',
+    subtitle: 'Rilis digital praktis',
+    priceIdr: 149000,
+    estimatedDays: '±10 hari kerja',
+    features: NARASI_FEATURES,
+  },
+  {
+    id: 'LK-PKG-AKS',
+    svcCode: 'LK-PKG',
+    pkgCode: 'AKS',
+    tab: 'penerbitan',
+    name: 'Aksara',
+    subtitle: 'Mulai cetak buku pertama',
+    priceIdr: 269000,
+    estimatedDays: '±14 hari kerja',
+    features: AKSARA_FEATURES,
+  },
+  {
+    id: 'LK-PKG-TER',
+    svcCode: 'LK-PKG',
+    pkgCode: 'TER',
+    tab: 'penerbitan',
+    name: 'Terbit',
+    subtitle: 'Terbit & distribusi lengkap',
+    priceIdr: 449000,
+    estimatedDays: '±14 hari kerja',
+    featured: true,
+    badge: 'Paling diminati',
+    features: TERBIT_FEATURES,
+  },
+  {
+    id: 'LK-PKG-MAE',
+    svcCode: 'LK-PKG',
+    pkgCode: 'MAE',
+    tab: 'penerbitan',
+    name: 'Maestro',
+    subtitle: 'Layanan menyeluruh & promosi',
+    priceIdr: 749000,
+    estimatedDays: '±18 hari kerja',
+    features: MAESTRO_FEATURES,
+  },
+  // Ghostwriting (1 writing service)
+  {
+    id: 'LK-SRV-NRK',
+    svcCode: 'LK-NRK',
+    pkgCode: 'NRK',
+    tab: 'ghostwriting',
+    name: 'Ghostwriting',
+    subtitle: 'Jasa penulisan naskah & buku',
+    priceIdr: 529000,
+    estimatedDays: '±21 hari kerja',
+    featured: true,
+    badge: 'Jasa penulisan',
+    features: [
+      'Pengembangan gagasan dan kerangka bab',
+      'Wawancara atau pendalaman materi bersama penulis',
+      'Penulisan naskah standar hingga 100 halaman',
+      'Penyesuaian suara dan gaya bahasa sesuai karakter Anda',
+      'Dua kali revisi struktur atau diksi ringan',
+      'File naskah akhir siap masuk tahap penerbitan',
+    ],
+  },
+  // Bundel (4 full expanded bundles)
+  {
+    id: 'LK-CMB-NRK-NAR',
+    svcCode: 'LK-CMB',
+    pkgCode: 'CMB-NAR',
+    tab: 'bundel',
+    name: 'Ghostwriting + Narasi',
+    subtitle: 'Penulisan & rilis digital',
+    priceIdr: 678000,
+    estimatedDays: '±28 hari kerja',
+    features: ['Penulisan naskah Ghostwriting hingga 100 halaman', ...NARASI_FEATURES],
+  },
+  {
+    id: 'LK-CMB-NRK-AKS',
+    svcCode: 'LK-CMB',
+    pkgCode: 'CMB-AKS',
+    tab: 'bundel',
+    name: 'Ghostwriting + Aksara',
+    subtitle: 'Penulisan & cetak perdana',
+    priceIdr: 798000,
+    estimatedDays: '±30 hari kerja',
+    features: ['Penulisan naskah Ghostwriting hingga 100 halaman', ...AKSARA_FEATURES],
+  },
+  {
+    id: 'LK-CMB-NRK-TER',
+    svcCode: 'LK-CMB',
+    pkgCode: 'CMB-TER',
+    tab: 'bundel',
+    name: 'Ghostwriting + Terbit',
+    subtitle: 'Penulisan & distribusi lengkap',
+    priceIdr: 978000,
+    estimatedDays: '±30 hari kerja',
+    featured: true,
+    badge: 'Paling diminati',
+    features: ['Penulisan naskah Ghostwriting hingga 100 halaman', ...TERBIT_FEATURES],
+  },
+  {
+    id: 'LK-CMB-NRK-MAE',
+    svcCode: 'LK-CMB',
+    pkgCode: 'CMB-MAE',
+    tab: 'bundel',
+    name: 'Ghostwriting + Maestro',
+    subtitle: 'Penulisan & promosi menyeluruh',
+    priceIdr: 1278000,
+    estimatedDays: '±35 hari kerja',
+    features: ['Penulisan naskah Ghostwriting hingga 100 halaman', ...MAESTRO_FEATURES],
+  },
+];
+
+const SERVICE_TABS: Array<{ id: ServiceTab; label: string }> = [
+  { id: 'penerbitan', label: 'Penerbitan' },
+  { id: 'ghostwriting', label: 'Ghostwriting' },
+  { id: 'bundel', label: 'Bundel' },
+];
+
+const PROCESS_TIMELINE = [
+  {
+    step: '01',
+    title: 'Pilih paket & kirim naskah',
+    desc: 'Tentukan layanan yang paling sesuai, lalu lengkapi detail singkat kebutuhan buku Anda.',
+  },
+  {
+    step: '02',
+    title: 'Peninjauan & penyuntingan',
+    desc: 'Tim redaksi meninjau naskah, menyusun tata letak, dan merancang sampul sesuai standar terbit.',
+  },
+  {
+    step: '03',
+    title: 'Bukti cetak & legalitas',
+    desc: 'Periksa pratinjau akhir sebelum pengurusan ISBN dan proses cetak buku dimulai.',
+  },
+  {
+    step: '04',
+    title: 'Terbit & distribusi',
+    desc: 'Buku rilis resmi dengan laporan penjualan serta royalti yang transparan.',
+  },
+];
 
 export function ServicesPage() {
-  const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [activeTab, setActiveTab] = useState<ServiceTab>('penerbitan');
+  const [openAccordion, setOpenAccordion] = useState<string | null>(null);
+  const [selectedPkg, setSelectedPkg] = useState<DisplayPackage | null>(null);
+  const [calcPages, setCalcPages] = useState('100');
+  const [calcExtraCopies, setCalcExtraCopies] = useState('0');
+  const [calcCertPub, setCalcCertPub] = useState(false);
+  const [calcCertHki, setCalcCertHki] = useState(false);
 
-  // Interactive v5 Order Calculator State
-  const [calcProductId, setCalcProductId] = useState<string>('LK-PKG-TER');
-  const [calcPages, setCalcPages] = useState<string>('100');
-  const [calcExtraCopies, setCalcExtraCopies] = useState<string>('0');
-  const [calcCertPub, setCalcCertPub] = useState<boolean>(false);
-  const [calcCertHki, setCalcCertHki] = useState<boolean>(false);
-  const [formPrefill, setFormPrefill] = useState<ServiceRequestPrefill | null>(null);
-
-  const calcResult = calculateOrderTotal({
-    productId: calcProductId,
-    pages: Math.max(1, Number(calcPages) || 100),
-    extraCopies: Math.max(0, Number(calcExtraCopies) || 0),
-    certPubPhysical: calcCertPub,
-    certHkiPhysical: calcCertHki,
-  });
-
-  const { data, isLoading, isError, error, refetch } = useQuery<{
-    services: ServiceDetail[];
+  const { data } = useQuery<{
+    services: KaryaServiceOption[];
   }>({
     queryKey: ['services-catalog-full'],
     queryFn: async () => {
@@ -99,612 +274,515 @@ export function ServicesPage() {
   });
 
   const services = data?.services ?? [];
-  const activeService =
-    services.find((s) => s.slug === slug) ?? services[0] ?? null;
+  const visiblePackages = useMemo(
+    () => DISPLAY_PACKAGES.filter((p) => p.tab === activeTab),
+    [activeTab],
+  );
 
-  const applyCalculatorToForm = () => {
-    const pkgCodeMap: Record<string, { svcCode: string; pkgCode: string }> = {
-      'LK-PKG-NAR': { svcCode: 'LK-PKG', pkgCode: 'NAR' },
-      'LK-PKG-AKS': { svcCode: 'LK-PKG', pkgCode: 'AKS' },
-      'LK-PKG-TER': { svcCode: 'LK-PKG', pkgCode: 'TER' },
-      'LK-PKG-MAE': { svcCode: 'LK-PKG', pkgCode: 'MAE' },
-      'LK-SRV-NRK': { svcCode: 'LK-NRK', pkgCode: 'NRK' },
-      'LK-CMB-NRK-NAR': { svcCode: 'LK-CMB', pkgCode: 'CMB-NAR' },
-      'LK-CMB-NRK-AKS': { svcCode: 'LK-CMB', pkgCode: 'CMB-AKS' },
-      'LK-CMB-NRK-TER': { svcCode: 'LK-CMB', pkgCode: 'CMB-TER' },
-      'LK-CMB-NRK-MAE': { svcCode: 'LK-CMB', pkgCode: 'CMB-MAE' },
-    };
-    const match = pkgCodeMap[calcProductId];
-    const targetSvc = services.find((s) => s.code === match?.svcCode) ?? activeService;
-    const targetPkg = targetSvc?.packages?.find((p) => p.code === match?.pkgCode);
+  const calcResult = useMemo(
+    () =>
+      calculateOrderTotal({
+        productId: selectedPkg?.id ?? 'LK-PKG-TER',
+        pages: Math.max(1, Number(calcPages) || 100),
+        extraCopies: Math.max(0, Number(calcExtraCopies) || 0),
+        certPubPhysical: calcCertPub,
+        certHkiPhysical: calcCertHki,
+      }),
+    [selectedPkg, calcPages, calcExtraCopies, calcCertPub, calcCertHki],
+  );
+
+  const modalPrefill = useMemo<ServiceRequestPrefill | null>(() => {
+    if (!selectedPkg) return null;
+    const targetSvc =
+      services.find((s) => s.code === selectedPkg.svcCode) ?? services[0];
+    const targetPkg = targetSvc?.packages?.find(
+      (p) => p.code === selectedPkg.pkgCode,
+    );
     const addonIds: string[] = [];
     for (const addon of targetSvc?.addons ?? []) {
-      if (calcCertPub && (addon.code === 'ADD-CERT-PUB' || addon.name.toLowerCase().includes('penerbitan'))) {
+      const lower = addon.name.toLowerCase();
+      if (calcCertPub && (addon.code === 'ADD-CERT-PUB' || lower.includes('penerbitan'))) {
         addonIds.push(addon.id);
       }
-      if (calcCertHki && (addon.code === 'ADD-CERT-HKI' || addon.name.toLowerCase().includes('hki'))) {
+      if (calcCertHki && (addon.code === 'ADD-CERT-HKI' || lower.includes('hki'))) {
         addonIds.push(addon.id);
       }
     }
-    setFormPrefill({
+    return {
       serviceId: targetSvc?.id,
       packageId: targetPkg?.id ?? '',
       pageCountEstimate: calcPages,
       extraCopies: Math.max(0, Number(calcExtraCopies) || 0),
       selectedAddonIds: addonIds,
-    });
-    if (targetSvc && targetSvc.slug !== activeService?.slug) {
-      navigate(`/layanan/${targetSvc.slug}`);
-    }
-    setTimeout(() => {
-      document.getElementById('form-pengajuan-layanan')?.scrollIntoView({ behavior: 'smooth' });
-    }, 60);
+    };
+  }, [selectedPkg, services, calcPages, calcExtraCopies, calcCertPub, calcCertHki]);
+
+  const handleOpenPackage = (pkg: DisplayPackage) => {
+    setSelectedPkg(pkg);
+    setCalcPages('100');
+    setCalcExtraCopies('0');
+    setCalcCertPub(false);
+    setCalcCertHki(false);
+  };
+
+  const toggleAccordion = (id: string) => {
+    setOpenAccordion((prev) => (prev === id ? null : id));
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+    <div className="bg-[#F7F5F0] text-[#141414]">
       <SeoHead
-        title={
-          activeService && slug
-            ? `${activeService.name} — Layanan Limena Karya`
-            : 'Layanan Penerbitan & Pengembangan Naskah — Limena Karya'
-        }
-        description={
-          activeService?.summary ||
-          'Layanan profesional Limena Karya meliputi ghostwriting, editing & proofreading, desain sampul, layout buku, paket penerbitan, percetakan, ISBN, dan konsultasi.'
-        }
-        canonicalPath={slug ? `/layanan/${slug}` : '/layanan'}
-        jsonLd={
-          activeService
-            ? buildServiceJsonLd(window.location.origin, activeService)
-            : undefined
-        }
+        title="Layanan Penerbitan & Penulisan — LIMENA"
+        description="Pilih paket yang sesuai dengan kebutuhan naskah Anda—dari rilis digital hingga cetak lengkap dan layanan penulisan."
+        canonicalPath="/layanan"
       />
 
-      {/* Header — Limena Karya Editorial */}
-      <section className="border border-[#141414] bg-[#FFFFFF] p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-8 space-y-4">
-          <div className="flex flex-wrap items-center gap-4 pb-3 border-b border-[#D8D2C8]">
-            <LimenaLogo variant="karya-horizontal" width={132} />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5C5855]">
-              PT LINTAS MENARA NALAR
-            </span>
-          </div>
-          <h1 className="type-page-title leading-tight">
-            Layanan Penerbitan Profesional &amp; Pengembangan Naskah
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-16 sm:pt-12 sm:pb-20 space-y-12 sm:space-y-14">
+        {/* 1. Header Intro Ringkas — langsung di atas kanvas #F7F5F0 */}
+        <header className="max-w-2xl mx-auto text-center space-y-3">
+          <h1 className="font-display text-3xl sm:text-5xl font-medium leading-[1.12] tracking-[-0.02em] text-[#141414]">
+            Layanan Penerbitan &amp; Penulisan
           </h1>
-          <p className="font-editorial text-base sm:text-lg text-[#5C5855] leading-relaxed">
-            Layanan terstruktur untuk penulis perorangan, akademisi, dan
-            institusi mengikuti alur Request → Review → Quotation → Approval →
-            Contract → Invoice → Payment → Production.
+          <p className="text-[15px] sm:text-base text-[#5C5855] leading-relaxed">
+            Pilih paket yang sesuai dengan kebutuhan naskah Anda—dari rilis
+            digital hingga cetak lengkap dan layanan penulisan.
           </p>
-        </div>
-        <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 lg:items-stretch lg:justify-self-end lg:w-64">
-          <Button
-            variant="default"
-            size="lg"
-            onClick={() => {
-              const el = document.getElementById('form-pengajuan-layanan');
-              if (el) {
-                el.scrollIntoView({ behavior: 'smooth' });
-              } else {
-                navigate(
-                  activeService
-                    ? `/pelanggan?serviceId=${activeService.id}`
-                    : '/pelanggan',
-                );
-              }
-            }}
-          >
-            Ajukan Layanan Sekarang
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="lg" asChild>
-            <Link to="/pelanggan">Buka Portal Pelanggan</Link>
-          </Button>
-        </div>
-      </section>
-
-      {isLoading && <LoadingState label="Memuat layanan Limena Karya..." rows={5} />}
-      {isError && (
-        <ErrorState
-          message={
-            error instanceof Error ? error.message : 'Gagal memuat layanan.'
-          }
-          onRetry={() => refetch()}
-        />
-      )}
-
-      {!isLoading && services.length > 0 && activeService && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Navigator */}
-          <aside className="lg:col-span-4 space-y-3">
-            <p className="type-tech-label px-1">
-              Daftar Layanan ({String(services.length).padStart(2, '0')})
-            </p>
-            <nav
-              aria-label="Daftar layanan Limena Karya"
-              className="border border-[#D8D2C8] divide-y divide-[#D8D2C8] bg-[#FFFFFF]"
+          <p className="pt-1 text-xs sm:text-[13px] text-[#5C5855]">
+            Sudah memiliki pesanan?{' '}
+            <Link
+              to="/pelanggan"
+              className="font-semibold text-[#6B1D2A] hover:underline underline-offset-4"
             >
-              {services.map((svc, idx) => {
-                const isSelected = svc.id === activeService.id;
+              Buka Portal Pelanggan
+            </Link>
+          </p>
+        </header>
+
+        {/* 2. Tab Kategori Layanan — Segmented Control Pill */}
+        <section className="space-y-8">
+          <div className="flex justify-center">
+            <div
+              role="tablist"
+              aria-label="Kategori layanan penerbitan"
+              className="inline-flex items-center gap-1 rounded-full bg-[#ECE8E0] p-1"
+            >
+              {SERVICE_TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
                 return (
                   <button
-                    key={svc.id}
+                    key={tab.id}
                     type="button"
-                    onClick={() => {
-                      setOpenFaqIdx(0);
-                      navigate(`/layanan/${svc.slug}`);
-                    }}
-                    className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#141414] text-[#F7F5F0]'
-                        : 'bg-[#FFFFFF] text-[#141414] hover:bg-[#F7F5F0]'
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`rounded-full px-5 sm:px-7 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#141414] text-[#F7F5F0] shadow-sm'
+                        : 'text-[#5C5855] hover:text-[#141414]'
                     }`}
                   >
-                    <div
-                      className={`flex items-center justify-between font-mono text-[10px] tracking-[0.1em] ${
-                        isSelected ? 'text-[#F7F5F0]/70' : 'text-[#5C5855]'
-                      }`}
-                    >
-                      <span>
-                        {String(idx + 1).padStart(2, '0')} · {svc.code}
-                      </span>
-                      <span className="tabular-nums font-semibold">
-                        {formatIdr(svc.basePriceIdr)}
-                      </span>
-                    </div>
-                    <p className="font-editorial text-lg font-normal mt-1">
-                      {svc.name}
-                    </p>
-                    <p
-                      className={`text-xs mt-0.5 ${
-                        isSelected ? 'text-[#F7F5F0]/75' : 'text-[#5C5855]'
-                      }`}
-                    >
-                      {formatKaryaCategoryLabel(svc.category)}
-                    </p>
+                    {tab.label}
                   </button>
                 );
               })}
-            </nav>
-          </aside>
+            </div>
+          </div>
 
-          {/* Right Panel: Complete 7-Part Breakdown */}
-          <article className="lg:col-span-8 border border-[#D8D2C8] bg-[#FFFFFF] p-7 sm:p-10 space-y-10">
-            {/* 1. Deskripsi & Pricing Overview */}
-            <header className="space-y-4 pb-8 border-b border-[#141414]">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
-                <span className="text-[#6B1D2A]">
-                  {formatKaryaCategoryLabel(activeService.category)} · {activeService.code}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[#5C5855] tabular-nums">
-                  <Clock className="h-3.5 w-3.5" />
-                  Estimasi ±{activeService.estimatedDays} hari kerja
-                </span>
-              </div>
-              <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[#141414]">
-                {activeService.name}
-              </h2>
-              <p className="font-editorial text-base text-[#5C5855] leading-relaxed max-w-prose">
-                {activeService.summary}
-              </p>
+          {/* 3. Kartu Paket Langsung Muncul Tepat di Bawah Tab */}
+          <div
+            className={
+              activeTab === 'ghostwriting'
+                ? 'mx-auto max-w-lg'
+                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch'
+            }
+          >
+            {visiblePackages.map((pkg) => {
+              const isFeatured = Boolean(pkg.featured);
+              return (
+                <article
+                  key={pkg.id}
+                  className={`relative flex flex-col h-full rounded-2xl bg-[#FFFFFF] p-6 transition-all duration-200 ${
+                    isFeatured
+                      ? 'border-2 border-[#6B1D2A] shadow-[0_12px_36px_rgba(107,29,42,0.12)]'
+                      : 'border border-black/[0.06] shadow-[0_4px_24px_rgba(20,20,20,0.05)] hover:shadow-[0_10px_30px_rgba(20,20,20,0.08)]'
+                  }`}
+                >
+                  {pkg.badge && (
+                    <span className="absolute -top-3 right-5 inline-flex items-center rounded-full bg-[#6B1D2A] px-3 py-0.5 text-[11px] font-semibold text-[#F7F5F0] shadow-sm whitespace-nowrap">
+                      {pkg.badge}
+                    </span>
+                  )}
 
-              <div className="pt-4 flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="type-tech-label">Investasi Mulai Dari</p>
-                  <p className="font-mono text-2xl font-semibold text-[#141414] tabular-nums mt-1">
-                    {formatIdr(activeService.basePriceIdr)}
+                  {/* Header paket */}
+                  <div className="space-y-1.5 pb-5 border-b border-[#EFEAE1]">
+                    <h2 className="font-display text-2xl font-medium text-[#141414] leading-tight">
+                      {pkg.name}
+                    </h2>
+                    <p className="text-sm text-[#5C5855] leading-snug">
+                      {pkg.subtitle}
+                    </p>
+                    <p className="pt-2.5 text-2xl sm:text-[1.75rem] font-semibold text-[#141414] tabular-nums tracking-[-0.02em]">
+                      {formatIdr(pkg.priceIdr)}
+                    </p>
+                  </div>
+
+                  {/* Checklist fasilitas lengkap */}
+                  <ul className="flex-1 py-5 space-y-2.5">
+                    {pkg.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start gap-2.5 text-sm text-[#141414]/85 leading-snug"
+                      >
+                        <Check
+                          className="h-4 w-4 text-[#6B1D2A] shrink-0 mt-0.5"
+                          strokeWidth={2.25}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {/* Footer kartu: estimasi + tombol pill solid */}
+                  <div className="pt-4 border-t border-[#EFEAE1] space-y-3 mt-auto">
+                    <div className="flex items-center gap-1.5 text-xs text-[#5C5855]">
+                      <Clock className="h-3.5 w-3.5 shrink-0" />
+                      <span>Estimasi {pkg.estimatedDays}</span>
+                    </div>
+                    <Button
+                      type="button"
+                      size="lg"
+                      onClick={() => handleOpenPackage(pkg)}
+                      className={`w-full rounded-full font-semibold ${
+                        isFeatured
+                          ? 'bg-[#6B1D2A] text-[#F7F5F0] hover:bg-[#521420]'
+                          : 'bg-[#141414] text-[#F7F5F0] hover:bg-[#2A2A2A]'
+                      }`}
+                    >
+                      {activeTab === 'ghostwriting' ? 'Pilih Layanan' : 'Pilih Paket'}
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. Satu Alur Pengerjaan Ringkas — Vertical Timeline Tanpa Kotak Berlapis */}
+        <section className="mx-auto max-w-2xl space-y-6 pt-2">
+          <h2 className="font-display text-2xl sm:text-3xl font-medium text-[#141414] text-center">
+            Alur pengerjaan
+          </h2>
+
+          <ol className="relative space-y-0">
+            {PROCESS_TIMELINE.map((item, idx) => {
+              const isLast = idx === PROCESS_TIMELINE.length - 1;
+              return (
+                <li key={item.step} className="relative flex gap-5 pb-7 last:pb-0">
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-[15px] top-8 bottom-0 w-px bg-[#D8D2C8]"
+                    />
+                  )}
+                  <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F7F5F0] font-display text-base font-medium text-[#6B1D2A] tabular-nums ring-1 ring-[#6B1D2A]/25">
+                    {item.step}
+                  </span>
+                  <div className="space-y-1 pt-0.5">
+                    <h3 className="text-[15px] font-semibold text-[#141414]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-[#5C5855] leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* 5. Accordion Informasi Tambahan — Tertutup secara Default */}
+        <section className="mx-auto max-w-3xl space-y-4">
+          <h2 className="font-display text-xl sm:text-2xl font-medium text-[#141414] text-center">
+            Informasi tambahan
+          </h2>
+
+          <div className="rounded-2xl bg-[#FFFFFF] shadow-[0_4px_24px_rgba(20,20,20,0.05)] divide-y divide-[#EFEAE1] overflow-hidden">
+            {/* Accordion 1 */}
+            <div>
+              <button
+                type="button"
+                aria-expanded={openAccordion === 'requirements'}
+                onClick={() => toggleAccordion('requirements')}
+                className="w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F7F5F0]/50 transition-colors cursor-pointer"
+              >
+                <span className="text-[15px] font-semibold text-[#141414]">
+                  Persyaratan Naskah &amp; Dokumen
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#5C5855] shrink-0 transition-transform duration-200 ${
+                    openAccordion === 'requirements' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {openAccordion === 'requirements' && (
+                <div className="px-5 sm:px-6 pb-5 text-sm text-[#5C5855] leading-relaxed space-y-2">
+                  <ul className="space-y-2 list-disc pl-5">
+                    <li>
+                      Naskah dalam format dokumen yang dapat disunting (DOCX) atau ringkasan gagasan bagi jasa Ghostwriting.
+                    </li>
+                    <li>
+                      Judul buku, sinopsis singkat, serta profil penulis untuk keperluan katalog dan sampul belakang.
+                    </li>
+                    <li>
+                      Salinan identitas penulis untuk keperluan administrasi pendaftaran ISBN dan HKI.
+                    </li>
+                    <li>
+                      Referensi visual atau catatan khusus terkait konsep sampul jika sudah dimiliki.
+                    </li>
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* Accordion 2 */}
+            <div>
+              <button
+                type="button"
+                aria-expanded={openAccordion === 'addons'}
+                onClick={() => toggleAccordion('addons')}
+                className="w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F7F5F0]/50 transition-colors cursor-pointer"
+              >
+                <span className="text-[15px] font-semibold text-[#141414]">
+                  Ketentuan Penambahan Halaman &amp; Eksemplar Cetak
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#5C5855] shrink-0 transition-transform duration-200 ${
+                    openAccordion === 'addons' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {openAccordion === 'addons' && (
+                <div className="px-5 sm:px-6 pb-5 text-sm text-[#5C5855] leading-relaxed space-y-4">
+                  <p>
+                    Setiap paket mencakup standar hingga 100 halaman. Apabila naskah melebihi batas tersebut, penyesuaian biaya dihitung per kelipatan 100 halaman berikutnya (khusus Ghostwriting dihitung Rp1.000 per halaman tambahan).
+                  </p>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-sm">
+                      <thead>
+                        <tr className="border-b border-[#E2DDD3] text-xs font-semibold text-[#141414]">
+                          <th className="py-2 pr-4">Paket</th>
+                          <th className="py-2 text-right">Penyesuaian per 100 halaman</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EFEAE1] tabular-nums">
+                        <tr>
+                          <td className="py-2 pr-4">Narasi</td>
+                          <td className="py-2 text-right">Rp5.000</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-4">Aksara</td>
+                          <td className="py-2 text-right">Rp14.000</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-4">Terbit</td>
+                          <td className="py-2 text-right">Rp23.000</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-4">Maestro</td>
+                          <td className="py-2 text-right">Rp32.000</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-xs text-[#5C5855]">
+                    Eksemplar cetak tambahan tersedia mulai Rp49.000 per eksemplar (menyesuaikan ketebalan buku). Sertifikat fisik penerbitan (Rp15.000) dan sertifikat fisik HKI (Rp10.000) juga dapat ditambahkan saat pemesanan.
                   </p>
                 </div>
-                <Button
-                  variant="default"
-                  size="lg"
-                  onClick={() => {
-                    const el = document.getElementById('form-pengajuan-layanan');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      navigate(`/pelanggan?serviceId=${activeService.id}`);
-                    }
-                  }}
-                >
-                  Ajukan Layanan {activeService.name}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </header>
+              )}
+            </div>
 
-            {/* 2. Cakupan Pekerjaan */}
-            {(activeService.scopeItems?.length ?? 0) > 0 && (
-              <section className="space-y-4">
-                <div className="flex items-center gap-2 type-tech-label text-[#141414]">
-                  <Layers className="h-4 w-4 text-[#6B1D2A]" />
-                  <h3>Cakupan Pekerjaan</h3>
+            {/* Accordion 3 */}
+            <div>
+              <button
+                type="button"
+                aria-expanded={openAccordion === 'imprint'}
+                onClick={() => toggleAccordion('imprint')}
+                className="w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 hover:bg-[#F7F5F0]/50 transition-colors cursor-pointer"
+              >
+                <span className="text-[15px] font-semibold text-[#141414]">
+                  Penempatan Imprint (Limena Pustaka &amp; Limena Karya) &amp; Pertanyaan Umum
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#5C5855] shrink-0 transition-transform duration-200 ${
+                    openAccordion === 'imprint' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {openAccordion === 'imprint' && (
+                <div className="px-5 sm:px-6 pb-5 text-sm text-[#5C5855] leading-relaxed space-y-4">
+                  <div className="space-y-1">
+                    <p className="font-semibold text-[#141414]">
+                      Bagaimana penempatan antara Limena Pustaka dan Limena Karya ditentukan?
+                    </p>
+                    <p>
+                      Naskah yang masuk dalam layanan penerbitan Limena ditinjau oleh redaksi; karya yang memenuhi standar kurasi unggulan ditempatkan di Limena Pustaka, sedangkan karya lainnya diterbitkan secara profesional di bawah Limena Karya. Penulis dengan karya yang dinilai potensial secara komersial berkesempatan dihubungi tim scouting untuk kerja sama penerbitan lanjutan.
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-semibold text-[#141414]">
+                      Apakah Limena Pustaka membuka jalur pengajuan terpisah?
+                    </p>
+                    <p>
+                      Limena Pustaka adalah lini unggulan untuk karya-karya pilihan redaksi. Limena Pustaka tidak membuka jalur pengajuan terpisah—penempatan di lini ini ditentukan melalui kurasi internal terhadap naskah di ekosistem penerbitan Limena.
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-semibold text-[#141414]">
+                      Apakah buku dapat dipasarkan melalui katalog resmi LIMENA?
+                    </p>
+                    <p>
+                      Ya, mulai dari paket Terbit dan Maestro buku Anda akan ditampilkan di katalog penerbit serta dipersiapkan untuk kanal penjualan resmi dengan laporan transaksi dan royalti yang transparan melalui Portal Mitra.
+                    </p>
+                  </div>
                 </div>
-                <ul className="space-y-2.5">
-                  {activeService.scopeItems!.map((item, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2.5 text-sm text-[#141414]/85 leading-relaxed"
-                    >
-                      <CheckCircle2 className="h-4 w-4 text-[#6B1D2A] shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
 
-            {/* 3. Hasil yang Diterima Pelanggan */}
-            <section className="border border-[#D8D2C8] bg-[#F7F5F0] p-6 space-y-2.5">
-              <div className="flex items-center gap-2 type-tech-label text-[#141414]">
-                <FileCheck2 className="h-4 w-4 text-[#6B1D2A]" />
-                <h3>Hasil yang Diterima Pelanggan (Deliverables)</h3>
-              </div>
-              <p className="font-editorial text-sm sm:text-base text-[#141414]/85 leading-relaxed">
-                {activeService.deliverables}
-              </p>
-            </section>
-
-            {/* 4. Proses Pengerjaan */}
-            {(activeService.processSteps?.length ?? 0) > 0 && (
-              <section className="space-y-4">
-                <h3 className="type-tech-label text-[#141414]">
-                  Proses Pengerjaan
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#D8D2C8] border border-[#D8D2C8]">
-                  {activeService.processSteps!.map((p, idx) => (
-                    <div key={idx} className="bg-[#FFFFFF] p-5 space-y-1.5">
-                      <p className="font-editorial text-base font-normal text-[#141414]">
-                        {p.step}
-                      </p>
-                      <p className="text-xs text-[#5C5855] leading-relaxed">
-                        {p.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 5. Persyaratan */}
-            {(activeService.requirementsList?.length ?? 0) > 0 && (
-              <section className="space-y-3 pt-6 border-t border-[#D8D2C8]">
-                <div className="flex items-center gap-2 type-tech-label text-[#141414]">
-                  <ListChecks className="h-4 w-4 text-[#6B1D2A]" />
-                  <h3>Persyaratan Dokumen &amp; Materi</h3>
-                </div>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#5C5855]">
-                  {activeService.requirementsList!.map((req, idx) => (
-                    <li key={idx}>{req}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {/* Packages */}
-            {activeService.packages && activeService.packages.length > 0 && (
-              <section className="space-y-3 pt-6 border-t border-[#D8D2C8]">
-                <h3 className="type-tech-label text-[#141414]">
-                  Pilihan Paket Tersedia
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {activeService.packages.map((pkg) => (
-                    <div
-                      key={pkg.id}
-                      className="border border-[#D8D2C8] bg-[#F7F5F0] p-5 space-y-2"
-                    >
-                      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5855]">
-                        <span>{pkg.tier}</span>
-                        <span className="tabular-nums">
-                          {pkg.turnaroundDays} hari
-                        </span>
-                      </div>
-                      <p className="font-editorial text-lg font-normal text-[#141414]">
-                        {pkg.name}
-                      </p>
-                      <p className="text-xs text-[#5C5855] leading-relaxed">
-                        {pkg.featuresSummary}
-                      </p>
-                      <p className="font-mono text-sm font-semibold text-[#6B1D2A] tabular-nums pt-2 border-t border-[#D8D2C8]">
-                        {formatIdr(pkg.priceIdr)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Add-ons */}
-            {activeService.addons && activeService.addons.length > 0 && (
-              <section className="space-y-3 pt-6 border-t border-[#D8D2C8]">
-                <h3 className="type-tech-label text-[#141414]">
-                  Layanan Tambahan (Add-on)
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {activeService.addons.map((addon) => (
-                    <div
-                      key={addon.id}
-                      className="border border-[#D8D2C8] bg-[#FFFFFF] p-4 space-y-1.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold text-[#141414]">
-                          {addon.name}
-                        </p>
-                        <span className="font-mono text-xs font-semibold text-[#6B1D2A] whitespace-nowrap tabular-nums">
-                          +{formatIdr(addon.priceIdr)}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#5C5855]">
-                        {addon.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 6. FAQ Accordion */}
-            {(activeService.faqs?.length ?? 0) > 0 && (
-              <section className="space-y-3 pt-6 border-t border-[#D8D2C8]">
-                <h3 className="type-tech-label text-[#141414]">
-                  Pertanyaan yang Sering Diajukan (FAQ)
-                </h3>
-                <div className="divide-y divide-[#D8D2C8] border border-[#D8D2C8]">
-                  {activeService.faqs!.map((faq, idx) => {
-                    const isOpen = openFaqIdx === idx;
-                    return (
-                      <div key={idx} className="bg-[#FFFFFF]">
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                          className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 text-sm font-medium text-[#141414] hover:bg-[#F7F5F0] cursor-pointer transition-colors"
-                        >
-                          <span>{faq.question}</span>
-                          <ChevronDown
-                            className={`h-4 w-4 text-[#5C5855] shrink-0 transition-transform ${
-                              isOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                        {isOpen && (
-                          <div className="px-5 pb-4 text-sm text-[#5C5855] leading-relaxed">
-                            {faq.answer}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {/* 7. Embedded Service Request Form */}
-            <section
-              id="form-pengajuan-layanan"
-              className="scroll-mt-24 pt-8 border-t border-[#141414] space-y-5"
-            >
+      {/* Modal Pemesanan & Simulasi Ringkas saat klik Pilih Paket */}
+      {selectedPkg && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Pesan ${selectedPkg.name}`}
+        >
+          <button
+            type="button"
+            aria-label="Tutup form pemesanan"
+            onClick={() => setSelectedPkg(null)}
+            className="absolute inset-0 bg-[#141414]/50 backdrop-blur-[2px] cursor-pointer"
+          />
+          <div className="relative z-10 w-full sm:max-w-2xl max-h-[92dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[#FFFFFF] shadow-[0_24px_60px_rgba(20,20,20,0.28)]">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#EFEAE1] px-5 sm:px-6 py-4">
               <div>
-                <p className="type-eyebrow">Form Permintaan Penawaran</p>
-                <h3 className="font-editorial text-2xl font-normal text-[#141414] mt-1">
-                  Ajukan Proyek {activeService.name}
-                </h3>
-                <p className="text-xs text-[#5C5855] mt-1">
-                  Harga final akan dirinci melalui quotation resmi setelah tim
-                  Limena Karya meninjau kebutuhan proyek Anda.
+                <h2 className="font-display text-xl font-medium text-[#141414]">
+                  {selectedPkg.name}
+                </h2>
+                <p className="text-xs text-[#5C5855] tabular-nums">
+                  Mulai {formatIdr(selectedPkg.priceIdr)} · Estimasi {selectedPkg.estimatedDays}
                 </p>
               </div>
-              <ServiceRequestForm
-                services={services}
-                selectedServiceId={activeService.id}
-                prefill={formPrefill}
-                onSuccess={() => navigate('/pelanggan')}
-              />
-            </section>
-          </article>
+              <button
+                type="button"
+                aria-label="Tutup"
+                onClick={() => setSelectedPkg(null)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F7F5F0] text-[#141414] hover:bg-[#ECE8E0] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-6">
+              {/* Mini Estimator */}
+              <div className="rounded-2xl bg-[#F7F5F0] p-4 sm:p-5 space-y-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#141414]">
+                  <Calculator className="h-4 w-4 text-[#6B1D2A]" />
+                  <span>Simulasi estimasi biaya</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="modal-pages" className="text-xs">
+                      Jumlah halaman
+                    </Label>
+                    <Input
+                      id="modal-pages"
+                      type="number"
+                      min={1}
+                      max={2000}
+                      value={calcPages}
+                      onChange={(e) => setCalcPages(e.target.value)}
+                      className="rounded-xl bg-[#FFFFFF] mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="modal-copies" className="text-xs">
+                      Eksemplar tambahan
+                    </Label>
+                    <Input
+                      id="modal-copies"
+                      type="number"
+                      min={0}
+                      max={500}
+                      value={calcExtraCopies}
+                      onChange={(e) => setCalcExtraCopies(e.target.value)}
+                      className="rounded-xl bg-[#FFFFFF] mt-1"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-3 text-xs text-[#141414]">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={calcCertPub}
+                      onChange={(e) => setCalcCertPub(e.target.checked)}
+                      className="accent-[#6B1D2A]"
+                    />
+                    <span>Sertifikat penerbitan fisik (+Rp15.000)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={calcCertHki}
+                      onChange={(e) => setCalcCertHki(e.target.checked)}
+                      className="accent-[#6B1D2A]"
+                    />
+                    <span>Sertifikat HKI fisik (+Rp10.000)</span>
+                  </label>
+                </div>
+                <div className="flex items-baseline justify-between pt-3 border-t border-[#E2DDD3]">
+                  <span className="text-xs text-[#5C5855]">
+                    Total estimasi ({calcResult.totalCopies} eks cetak)
+                  </span>
+                  <span className="text-xl font-semibold text-[#6B1D2A] tabular-nums">
+                    {formatIdr(calcResult.total)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Form Permintaan Layanan */}
+              {services.length > 0 ? (
+                <ServiceRequestForm
+                  services={services}
+                  selectedServiceId={modalPrefill?.serviceId}
+                  prefill={modalPrefill}
+                  compact
+                  onSuccess={() => {
+                    setSelectedPkg(null);
+                    navigate('/pelanggan');
+                  }}
+                />
+              ) : (
+                <div className="text-center py-4 space-y-3">
+                  <p className="text-sm text-[#5C5855]">
+                    Silakan lanjutkan pemesanan melalui Portal Pelanggan.
+                  </p>
+                  <Button
+                    className="rounded-full"
+                    onClick={() => navigate('/pelanggan')}
+                  >
+                    Buka Portal Pelanggan
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
-
-      {/* Kalkulator Estimasi Pemesanan & Tabel Add-on Halaman v5 */}
-      <section id="kalkulator-v5" className="border border-[#141414] bg-[#FFFFFF] p-7 sm:p-10 space-y-8">
-        <div className="border-b border-[#D8D2C8] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <p className="type-eyebrow flex items-center gap-2 text-[#6B1D2A]">
-              <Calculator className="h-3.5 w-3.5" />
-              Kalkulator Pemesanan Resmi
-            </p>
-            <h2 className="type-section-heading text-[#141414]">
-              Simulasi Estimasi Paket, Halaman &amp; Add-on
-            </h2>
-            <p className="text-sm text-[#5C5855] max-w-2xl">
-              Batas standar paket adalah 100 halaman. Kelebihan halaman dihitung per blok 100 halaman (pembulatan ke atas), ditambah tarif Rp1.000/halaman untuk layanan Narakarya.
-            </p>
-          </div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#5C5855]">
-            9 Produk Resmi · IDR
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-4">
-            <div>
-              <Label htmlFor="calc-v5-product">Pilih Paket / Layanan / Kombinasi</Label>
-              <SelectInput
-                id="calc-v5-product"
-                value={calcProductId}
-                onChange={(e) => setCalcProductId(e.target.value)}
-              >
-                {LIMENA_V5_PRODUCTS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.subtitle}) — {formatIdr(p.price)} · {p.copies} eks
-                  </option>
-                ))}
-              </SelectInput>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="calc-v5-pages">Jumlah Halaman Final Naskah</Label>
-                <Input
-                  id="calc-v5-pages"
-                  type="number"
-                  min={1}
-                  max={2000}
-                  value={calcPages}
-                  onChange={(e) => setCalcPages(e.target.value)}
-                />
-                <p className="text-[11px] text-[#5C5855] mt-1 font-mono">
-                  {calcResult.product.pricingModel === 'per_extra_page'
-                    ? `Kelebihan: ${calcResult.extraPages} hal × Rp1.000`
-                    : `Ditagihkan: ${calcResult.billedPages} hal (${calcResult.blocks} blok tambahan)`}
-                </p>
-              </div>
-              <div>
-                <Label htmlFor="calc-v5-copies">Tambah Eksemplar Cetak (Opsional)</Label>
-                <Input
-                  id="calc-v5-copies"
-                  type="number"
-                  min={0}
-                  max={500}
-                  value={calcExtraCopies}
-                  onChange={(e) => setCalcExtraCopies(e.target.value)}
-                />
-                <p className="text-[11px] text-[#5C5855] mt-1 font-mono">
-                  Tarif saat ini: {formatIdr(calcResult.extraCopyUnitPrice)}/eks
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-2">
-              <p className="type-tech-label text-[#141414]">Add-on Sertifikat Fisik (Opsional)</p>
-              <label
-                htmlFor="calc-cert-pub"
-                className="flex items-center justify-between gap-3 border border-[#D8D2C8] bg-[#F7F5F0] p-3 text-xs cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <input
-                    id="calc-cert-pub"
-                    type="checkbox"
-                    checked={calcCertPub}
-                    onChange={(e) => setCalcCertPub(e.target.checked)}
-                    className="accent-[#6B1D2A]"
-                  />
-                  <span>Cetak fisik Sertifikat Penerbitan Limena</span>
-                </span>
-                <span className="font-mono font-semibold text-[#6B1D2A]">+Rp 15.000</span>
-              </label>
-              <label
-                htmlFor="calc-cert-hki"
-                className="flex items-center justify-between gap-3 border border-[#D8D2C8] bg-[#F7F5F0] p-3 text-xs cursor-pointer"
-              >
-                <span className="flex items-center gap-2.5">
-                  <input
-                    id="calc-cert-hki"
-                    type="checkbox"
-                    checked={calcCertHki}
-                    onChange={(e) => setCalcCertHki(e.target.checked)}
-                    className="accent-[#6B1D2A]"
-                  />
-                  <span>Cetak fisik Sertifikat HKI</span>
-                </span>
-                <span className="font-mono font-semibold text-[#6B1D2A]">+Rp 10.000</span>
-              </label>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 border border-[#141414] bg-[#F7F5F0] p-6 space-y-3 text-sm">
-            <div className="flex items-center justify-between pb-3 border-b border-[#141414]">
-              <span className="font-editorial text-lg text-[#141414]">Ringkasan Estimasi</span>
-              <span className="font-mono text-xs text-[#6B1D2A] font-semibold">{calcResult.product.sku}</span>
-            </div>
-            <div className="flex justify-between text-xs py-1 border-b border-[#D8D2C8]">
-              <span className="text-[#5C5855]">Harga Dasar ({calcResult.product.name})</span>
-              <span className="font-mono tabular-nums font-medium">{formatIdr(calcResult.product.price)}</span>
-            </div>
-            <div className="flex justify-between text-xs py-1 border-b border-[#D8D2C8]">
-              <span className="text-[#5C5855]">Eksemplar Cetak</span>
-              <span className="font-mono tabular-nums">
-                {calcResult.product.copies} bawaan + {calcResult.extraCopies} tambahan ({calcResult.totalCopies} eks)
-              </span>
-            </div>
-            <div className="flex justify-between text-xs py-1 border-b border-[#D8D2C8]">
-              <span className="text-[#5C5855]">Biaya Tambahan Eksemplar</span>
-              <span className="font-mono tabular-nums">{formatIdr(calcResult.extraCopiesCost)}</span>
-            </div>
-            <div className="flex justify-between text-xs py-1 border-b border-[#D8D2C8]">
-              <span className="text-[#5C5855]">Add-on Halaman ({calcResult.blocks} blok)</span>
-              <span className="font-mono tabular-nums">{formatIdr(calcResult.addonPagesCost)}</span>
-            </div>
-            <div className="flex justify-between text-xs py-1 border-b border-[#D8D2C8]">
-              <span className="text-[#5C5855]">Halaman Narakarya (&gt;100 hal)</span>
-              <span className="font-mono tabular-nums">{formatIdr(calcResult.narakaryaPagesCost)}</span>
-            </div>
-            <div className="flex justify-between text-xs py-1 border-b border-[#D8D2C8]">
-              <span className="text-[#5C5855]">Add-on Sertifikat Fisik</span>
-              <span className="font-mono tabular-nums">{formatIdr(calcResult.certsCost)}</span>
-            </div>
-            <div className="flex justify-between items-baseline pt-2">
-              <span className="font-semibold text-[#141414]">Total Estimasi</span>
-              <span className="font-mono text-2xl font-semibold text-[#6B1D2A] tabular-nums">
-                {formatIdr(calcResult.total)}
-              </span>
-            </div>
-            <Button
-              type="button"
-              variant="default"
-              className="w-full mt-2"
-              onClick={applyCalculatorToForm}
-            >
-              Terapkan ke Form Pengajuan
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Add-on Table */}
-        <div className="pt-4 border-t border-[#D8D2C8] space-y-3">
-          <p className="type-tech-label text-[#141414]">
-            Tabel Tarif Add-on Halaman (Per Blok 100 Halaman · Sudah Termasuk Fee Operasional Rp5.000/Order)
-          </p>
-          <div className="overflow-x-auto border border-[#D8D2C8]">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#141414] text-[#F7F5F0] font-mono text-[10px] uppercase tracking-[0.08em]">
-                  <th className="py-2.5 px-3">Halaman Final</th>
-                  <th className="py-2.5 px-3 text-right">Blok Tambahan</th>
-                  <th className="py-2.5 px-3 text-right">Narasi (0 eks)</th>
-                  <th className="py-2.5 px-3 text-right">Aksara (1 eks)</th>
-                  <th className="py-2.5 px-3 text-right">Terbit (2 eks)</th>
-                  <th className="py-2.5 px-3 text-right">Maestro (3 eks)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D8D2C8]">
-                {[
-                  ['1–100', 0],
-                  ['101–200', 1],
-                  ['201–300', 2],
-                  ['301–400', 3],
-                  ['401–500', 4],
-                ].map(([range, blk]) => {
-                  const b = Number(blk);
-                  return (
-                    <tr key={String(range)} className="hover:bg-[#F7F5F0]">
-                      <td className="py-2 px-3 font-mono font-medium">{range} hal</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums">{b} blok</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums">{formatIdr(b * 5000)}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums">{formatIdr(b * 14000)}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums">{formatIdr(b * 23000)}</td>
-                      <td className="py-2 px-3 text-right font-mono tabular-nums">{formatIdr(b * 32000)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
-  Mail,
-  MessageSquare,
-  PenTool,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '../components/ui/button';
@@ -14,18 +12,13 @@ import { Input } from '../components/ui/primitives';
 import { ErrorState, LoadingState } from '../components/StateViews';
 import { useCart } from '../components/CartContext';
 import { SeoHead } from '../components/SeoHead';
-import { LimenaLogo, LimenaMark } from '../components/LimenaLogo';
+import { LimenaMark } from '../components/LimenaLogo';
+import { BookCover } from '../components/BookCover';
 import { LIMENA_BRAND } from '../design-system/tokens';
 import { buildOrganizationJsonLd } from '../lib/seo';
-import { formatKaryaCategoryLabel } from '../lib/karyaScheme';
-import {
-  ArticleCard,
-  BookGrid,
-  CategoryCard,
-  ServiceCard,
-  type BookCardData,
-} from '../components/ds/CatalogCards';
-import { SectionHeading } from '../components/ds/EditorialSections';
+import { formatIdr } from '../lib/domain';
+import { humanizeServiceCopy } from '../lib/karyaScheme';
+import { BookCard, type BookCardData } from '../components/ds/CatalogCards';
 
 interface OverviewResponse {
   featuredBooks: BookCardData[];
@@ -69,56 +62,157 @@ interface OverviewResponse {
 const PUBLISHING_FLOW = [
   {
     step: '01',
-    title: 'Kirim Naskah atau Konsultasi',
-    description:
-      'Ajukan manuskrip lengkap ke dewan redaksi Limena Pustaka atau konsultasikan kerangka gagasan Anda bersama editor Limena Karya.',
+    title: 'Pilih paket & daftar mitra',
+    description: 'Pilih paket penerbitan (Narasi, Aksara, Terbit, Maestro), atau jasa Ghostwriting di Limena Karya.',
   },
   {
     step: '02',
-    title: 'Kurasi Editorial & Evaluasi Grade',
-    description:
-      'Setiap naskah mendapat laporan evaluasi tertulis. Grade A ditawarkan terbit penuh oleh Limena Pustaka; Grade B memiliki opsi pengembangan sukarela.',
+    title: 'Produksi & penyuntingan',
+    description: 'Tata letak, desain sampul, penyuntingan, dan pengurusan ISBN sesuai paket yang Anda pilih.',
   },
   {
     step: '03',
-    title: 'Penyuntingan, Sampul & Layout',
-    description:
-      'Tim editorial dan desain merawat struktur bahasa, tata letak tipografi bookpaper, identitas sampul, serta pengurusan ISBN resmi.',
+    title: 'Terbit & distribusi',
+    description: 'Buku rilis resmi dengan pelaporan transaksi dan royalti yang transparan.',
   },
   {
     step: '04',
-    title: 'Cetak, Distribusi & Royalti',
-    description:
-      'Terbitan diproduksi dengan kontrol mutu ketat, dipasarkan di toko buku resmi LIMENA, serta dilaporkan royaltinya secara transparan.',
+    title: 'Peluang scouting',
+    description: 'Karya mitra Limena Karya yang menonjol berpeluang dihubungi tim scouting untuk naik ke lini Limena Pustaka.',
   },
 ];
 
-const AUTHOR_PILLARS = [
-  {
-    code: '01',
-    title: 'Kurasi Transparan',
-    detail:
-      'Laporan penilaian editorial tertulis pada skala Grade A, B, C, dan D tanpa konversi otomatis ke layanan berbayar.',
+const IMPRINT_DATA = {
+  pustaka: {
+    id: 'pustaka' as const,
+    name: 'Limena Pustaka',
+    tagline: LIMENA_BRAND.tagline,
+    description:
+      'Lini unggulan untuk karya-karya pilihan redaksi. Limena Pustaka tidak membuka jalur pengajuan terpisah—penempatan di lini ini ditentukan melalui kurasi internal terhadap naskah di ekosistem penerbitan Limena.',
+    primaryLabel: 'Jelajahi Katalog',
+    primaryTo: '/buku?imprint=PUSTAKA',
+    secondaryLabel: 'Layanan Limena Karya',
+    secondaryTo: '/layanan',
+    dark: true,
+    markMode: 'solid' as const,
   },
-  {
-    code: '02',
-    title: 'Kontrak & Royalti Jelas',
-    detail:
-      'Persentase royalti mengikuti kontrak masing-masing penulis dan dapat dipantau per periode langsung dari Portal Penulis.',
+  karya: {
+    id: 'karya' as const,
+    name: 'Limena Karya',
+    tagline: 'Pendampingan profesional dari draf hingga siap edar.',
+    description:
+      'Layanan penulisan dan penerbitan terukur untuk penulis mandiri, akademisi, dan institusi—mulai dari jasa Ghostwriting hingga paket penerbitan lengkap.',
+    primaryLabel: 'Lihat layanan',
+    primaryTo: '/layanan',
+    secondaryLabel: 'Cara kerja',
+    secondaryTo: '/karya',
+    dark: false,
+    markMode: 'outline' as const,
   },
-  {
-    code: '03',
-    title: 'Pendampingan Penuh',
-    detail:
-      'Setiap tahapan produksi—dari penyuntingan substantif hingga persetujuan cetak akhir—terdokumentasi secara terstruktur.',
-  },
-];
+};
+
+type ImprintKey = keyof typeof IMPRINT_DATA;
+
+function ImprintCard({
+  imprint,
+}: {
+  imprint: (typeof IMPRINT_DATA)[ImprintKey];
+}) {
+  const isDark = imprint.dark;
+  return (
+    <div
+      className={
+        isDark
+          ? 'relative overflow-hidden rounded-2xl bg-[#141414] bg-gradient-to-br from-[#141414] via-[#191516] to-[#3B141D] text-[#F7F5F0] p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-[0_12px_36px_rgba(20,20,20,0.16)] transition-all duration-200 hover:-translate-y-0.5'
+          : 'relative overflow-hidden rounded-2xl bg-[#FFFFFF] text-[#141414] p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-[0_4px_24px_rgba(20,20,20,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_32px_rgba(20,20,20,0.09)]'
+      }
+    >
+      {isDark && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full bg-[#6B1D2A]/25 blur-3xl"
+        />
+      )}
+
+      <div className="relative z-10 space-y-4">
+        <div className="flex items-center gap-3">
+          <div
+            className={
+              isDark
+                ? 'h-10 w-10 rounded-xl bg-[#F7F5F0]/10 flex items-center justify-center shrink-0'
+                : 'h-10 w-10 rounded-xl bg-[#F7F5F0] flex items-center justify-center shrink-0'
+            }
+          >
+            <LimenaMark
+              mode={imprint.markMode}
+              size={22}
+              inkColor={isDark ? '#F7F5F0' : '#141414'}
+              accentColor="#6B1D2A"
+            />
+          </div>
+          <h3 className="font-display text-2xl font-medium leading-tight">
+            {imprint.name}
+          </h3>
+        </div>
+
+        <p
+          className={
+            isDark
+              ? 'font-display italic text-[15px] text-[#F7F5F0]/80'
+              : 'font-display italic text-[15px] text-[#6B1D2A]'
+          }
+        >
+          &ldquo;{imprint.tagline}&rdquo;
+        </p>
+
+        <p
+          className={
+            isDark
+              ? 'text-[15px] text-[#F7F5F0]/80 leading-relaxed'
+              : 'text-[15px] text-[#5C5855] leading-relaxed'
+          }
+        >
+          {imprint.description}
+        </p>
+      </div>
+
+      <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+        <Button
+          size="default"
+          className={
+            isDark
+              ? 'bg-[#F7F5F0] text-[#141414] hover:bg-[#ECE8E0]'
+              : 'bg-[#141414] text-[#F7F5F0] hover:bg-[#6B1D2A]'
+          }
+          asChild
+        >
+          <Link to={imprint.primaryTo}>{imprint.primaryLabel}</Link>
+        </Button>
+        <Button
+          variant="outline"
+          size="default"
+          className={
+            isDark
+              ? 'bg-transparent border-[#F7F5F0]/30 text-[#F7F5F0] hover:bg-[#F7F5F0]/12 hover:text-[#F7F5F0] hover:border-[#F7F5F0]/50'
+              : ''
+          }
+          asChild
+        >
+          <Link to={imprint.secondaryTo}>{imprint.secondaryLabel}</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function HomePage() {
-  const navigate = useNavigate();
   const { addItem } = useCart();
+
+  const [catalogTab, setCatalogTab] = useState<'featured' | 'newest'>('featured');
+  const [selectedCategorySlug, setSelectedCategorySlug] = useState<string | null>(null);
+  const [activeImprint, setActiveImprint] = useState<ImprintKey>('pustaka');
+
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterName, setNewsletterName] = useState('');
   const [submittingNewsletter, setSubmittingNewsletter] = useState(false);
   const [subscribedMessage, setSubscribedMessage] = useState<string | null>(null);
 
@@ -131,16 +225,23 @@ export function HomePage() {
     },
   });
 
+  const activeBooks = useMemo(() => {
+    if (!data) return [];
+    return catalogTab === 'featured' ? data.featuredBooks : data.newestBooks;
+  }, [data, catalogTab]);
+
+  const heroPrimaryBook = data?.featuredBooks?.[0] ?? null;
+  const heroSecondaryBook = data?.featuredBooks?.[1] ?? null;
+
+  const selectedCategory = useMemo(() => {
+    if (!data?.categories || !selectedCategorySlug) return null;
+    return data.categories.find((c) => c.slug === selectedCategorySlug) ?? null;
+  }, [data, selectedCategorySlug]);
+
   const featuredAuthors = useMemo(() => {
     const source = [...(data?.featuredBooks ?? []), ...(data?.newestBooks ?? [])];
     const seen = new Set<string>();
-    const list: Array<{
-      name: string;
-      slug: string;
-      imprint: string;
-      sampleTitle: string;
-      category: string;
-    }> = [];
+    const list: Array<{ name: string; slug: string }> = [];
     for (const book of source) {
       const key = book.authorSlug || book.authorName;
       if (!key || seen.has(key)) continue;
@@ -148,11 +249,8 @@ export function HomePage() {
       list.push({
         name: book.authorName,
         slug: book.authorSlug || '',
-        imprint: book.imprint,
-        sampleTitle: book.title,
-        category: book.category,
       });
-      if (list.length >= 4) break;
+      if (list.length >= 6) break;
     }
     return list;
   }, [data]);
@@ -180,7 +278,6 @@ export function HomePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: newsletterEmail.trim(),
-          name: newsletterName.trim() || undefined,
           source: 'HOMEPAGE',
         }),
       });
@@ -190,7 +287,6 @@ export function HomePage() {
       }
       setSubscribedMessage(payload.message);
       setNewsletterEmail('');
-      setNewsletterName('');
       toast.success(payload.message);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal mendaftar newsletter.');
@@ -199,632 +295,572 @@ export function HomePage() {
     }
   };
 
+  const totalServices = data?.stats?.totalServices ?? 3;
+  const totalBooks = data?.totalBooks ?? 9;
+
   return (
     <div className="bg-[#F7F5F0] text-[#141414]">
       <SeoHead
         title="LIMENA — Penerbitan Buku & Layanan Editorial PT Lintas Menara Nalar"
-        description="Setiap gagasan punya ruang untuk tumbuh. LIMENA memadukan penerbit kurasi Limena Pustaka dan layanan penerbitan profesional Limena Karya dalam satu ekosistem."
+        description="Setiap gagasan punya ruang untuk tumbuh. Terbitkan buku melalui layanan profesional Limena Karya dan jelajahi koleksi eksklusif Limena Pustaka."
         canonicalPath="/"
         jsonLd={buildOrganizationJsonLd(window.location.origin)}
       />
 
-      {/* 1. Hero Section — Swiss-Editorial Monograf */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-10 py-1">
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#D8D2C8]">
-                <LimenaLogo variant="master-horizontal" width={132} />
-                <span className="type-tech-label text-[#5C5855]">
-                  {LIMENA_BRAND.edition}
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                <p className="type-eyebrow">
-                  {LIMENA_BRAND.legalEntity} · Surabaya
-                </p>
-                <h1 className="type-display text-[#141414]">
-                  Setiap gagasan punya ruang untuk tumbuh.
-                </h1>
-                <p className="font-editorial text-lg text-[#5C5855] leading-relaxed max-w-xl">
-                  LIMENA memadukan penerbitan kurasi bermutu melalui{' '}
-                  <strong className="font-semibold text-[#141414]">
-                    Limena Pustaka
-                  </strong>{' '}
-                  dan layanan pengembangan naskah serta produksi profesional
-                  melalui{' '}
-                  <strong className="font-semibold text-[#141414]">
-                    Limena Karya
-                  </strong>{' '}
-                  dalam satu ekosistem editorial terpadu.
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-7">
-              <div className="flex flex-wrap items-center gap-3">
-                <Button variant="default" size="lg" asChild>
-                  <Link to="/buku">
-                    Jelajahi Katalog
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <Link to="/program-penulis">Terbitkan Buku</Link>
-                </Button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-[#141414]">
-                <div>
-                  <p className="font-editorial text-xl sm:text-2xl font-normal text-[#141414] tabular-nums whitespace-nowrap">
-                    02
-                  </p>
-                  <p className="type-metadata mt-1">Imprint Resmi</p>
-                </div>
-                <div>
-                  <p className="font-editorial text-xl sm:text-2xl font-normal text-[#141414] tabular-nums whitespace-nowrap">
-                    {String(data?.stats?.totalServices ?? 8).padStart(2, '0')}
-                  </p>
-                  <p className="type-metadata mt-1">Layanan Karya</p>
-                </div>
-                <div>
-                  <p className="font-editorial text-xl sm:text-2xl font-normal text-[#141414] tabular-nums whitespace-nowrap">
-                    {String(data?.totalBooks ?? 9).padStart(2, '0')}
-                  </p>
-                  <p className="type-metadata mt-1">Judul Katalog</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 flex flex-col">
-            <div className="relative flex-1 min-h-[340px] lg:min-h-[480px] border border-[#141414] bg-[#E8E3DA] overflow-hidden">
-              <img
-                src="/src/assets/images/hero_limena_atelier_1797762632483.jpg"
-                alt="Ruang kerja editorial LIMENA dengan tumpukan buku dan naskah cetak"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-              {/* Minimal Swiss-Editorial geometric plate footer */}
-              <div className="absolute inset-x-0 bottom-0 border-t border-[#141414] bg-[#F7F5F0]/95 px-5 py-3 flex items-center justify-between gap-4">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#141414]">
-                  MONOGRAF &amp; RUANG KERJA REDAKSI
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6B1D2A] shrink-0">
-                  PLATE 01
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Buku Unggulan */}
-      <section className="border-t border-[#D8D2C8] bg-[#FFFFFF] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Buku Unggulan"
-            title="Pilihan Dewan Redaksi LIMENA"
-            description="Karya nonfiksi, sastra, dan referensi strategis pilihan yang hadir dalam edisi cetak serta digital."
-            actionLabel="Lihat Semua Katalog"
-            actionTo="/buku"
-            accent="pustaka"
-          />
-
-          {isLoading && <LoadingState label="Memuat buku unggulan..." />}
-          {isError && (
-            <ErrorState
-              message={
-                error instanceof Error ? error.message : 'Gagal memuat katalog.'
-              }
-              onRetry={() => refetch()}
-            />
-          )}
-          {data && (
-            <BookGrid
-              books={data.featuredBooks}
-              columns={4}
-              onAddToCart={handleAddBookToCart}
-            />
-          )}
-        </div>
-      </section>
-
-      {/* 3. Kategori Buku (Strictly 8 Canonical Categories) */}
-      <section className="border-t border-[#D8D2C8] bg-[#F7F5F0] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Delapan Kategori Utama"
-            title="Jelajahi Berdasarkan Bidang Pengetahuan"
-            description="Katalog LIMENA dikurasi secara terstruktur ke dalam delapan bidang pengetahuan, sastra, dan pemikiran."
-            actionLabel="Telusuri Katalog"
-            actionTo="/buku"
-          />
-
-          {data?.categories && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D8D2C8] border border-[#D8D2C8]">
-              {data.categories.map((cat) => (
-                <div key={cat.slug} className="bg-[#FFFFFF]">
-                  <CategoryCard
-                    name={cat.name}
-                    description={cat.description}
-                    count={cat.bookCount}
-                    to={`/buku?category=${encodeURIComponent(cat.name)}`}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 4. Limena Pustaka & Limena Karya (60/30/10 Imprint Separation) */}
-      <section className="border-y border-[#D8D2C8] bg-[#FFFFFF] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Dua Imprint Terpadu"
-            title="Satu Ekosistem, Dua Jalur Penerbitan"
-            description="Setiap naskah ditangani sesuai kebutuhan melalui dua imprint berkarakter visual dan editorial yang tegas."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {/* Limena Pustaka — 60% Obsidian / 30% Paper Ivory / 10% Maroon */}
-            <div className="border border-[#141414] border-t-2 border-t-[#6B1D2A] bg-[#141414] text-[#F7F5F0] p-8 sm:p-10 flex flex-col justify-between space-y-8">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#F7F5F0]/15">
-                  <LimenaLogo variant="master-reverse" width={136} />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F7F5F0]/65">
-                    IMPRINT 01
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-editorial text-3xl font-normal text-[#F7F5F0]">
-                    Limena Pustaka
-                  </h3>
-                  <p className="font-editorial italic text-sm text-[#F7F5F0]/75">
-                    &ldquo;{LIMENA_BRAND.tagline}&rdquo;
-                  </p>
-                </div>
-                <p className="font-editorial text-base text-[#F7F5F0]/85 leading-relaxed">
-                  Menerbitkan karya pilihan berdasarkan kurasi editorial ketat,
-                  orisinalitas pemikiran, dan relevansi pembaca. Naskah Grade A
-                  diterbitkan penuh dengan skema royalti transparan.
-                </p>
-                <ul className="space-y-2.5 text-sm text-[#F7F5F0]/80 pt-4 border-t border-[#F7F5F0]/15">
-                  <li>
-                    <strong className="text-[#F7F5F0]">Kurasi Terbuka:</strong>{' '}
-                    Evaluasi tertulis jelas pada skala Grade A, B, C, dan D.
-                  </li>
-                  <li>
-                    <strong className="text-[#F7F5F0]">Perlindungan Penulis:</strong>{' '}
-                    Naskah Grade B tidak pernah dikonversi otomatis ke layanan
-                    berbayar tanpa persetujuan eksplisit.
-                  </li>
-                </ul>
-              </div>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Button
-                  size="default"
-                  className="bg-[#F7F5F0] text-[#141414] border-[#F7F5F0] hover:bg-[#E8E3DA]"
-                  asChild
+      {/* 1. Modern Editorial Hero */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-12 lg:pt-14 lg:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="space-y-4">
+              <h1 className="font-display text-[2.25rem] sm:text-[3rem] lg:text-[3.5rem] font-medium leading-[1.1] tracking-[-0.025em] text-[#141414]">
+                Setiap gagasan punya ruang untuk tumbuh.
+              </h1>
+              <p className="text-[15px] sm:text-[17px] text-[#5C5855] leading-relaxed max-w-xl">
+                Mulai perjalanan penerbitan Anda bersama{' '}
+                <Link
+                  to="/karya"
+                  className="font-semibold text-[#6B1D2A] hover:underline underline-offset-4 transition-all duration-200"
                 >
-                  <Link to="/pustaka">
-                    Profil Limena Pustaka
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="border-[#F7F5F0]/35 bg-transparent text-[#F7F5F0] hover:bg-[#F7F5F0]/10 hover:text-[#F7F5F0]"
-                  asChild
+                  Limena Karya
+                </Link>{' '}
+                dan jelajahi karya pilihan redaksi dari{' '}
+                <Link
+                  to="/pustaka"
+                  className="font-semibold text-[#6B1D2A] hover:underline underline-offset-4 transition-all duration-200"
                 >
-                  <Link to="/program-penulis">Program Penulis</Link>
-                </Button>
-              </div>
+                  Limena Pustaka
+                </Link>
+                .
+              </p>
             </div>
 
-            {/* Limena Karya — 60% Paper Ivory / 30% Obsidian / 10% Maroon */}
-            <div className="border border-[#141414] border-t-2 border-t-[#141414] bg-[#F7F5F0] text-[#141414] p-8 sm:p-10 flex flex-col justify-between space-y-8">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between gap-4 pb-5 border-b border-[#D8D2C8]">
-                  <LimenaLogo variant="karya-horizontal" width={136} />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5C5855]">
-                    IMPRINT 02
-                  </span>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-editorial text-3xl font-normal text-[#141414]">
-                    Limena Karya
-                  </h3>
-                  <p className="font-editorial italic text-sm text-[#6B1D2A]">
-                    Pendampingan editorial, desain, ISBN, hingga percetakan.
-                  </p>
-                </div>
-                <p className="font-editorial text-base text-[#5C5855] leading-relaxed">
-                  Jasa pengembangan naskah dan produksi buku profesional untuk
-                  penulis mandiri, akademisi, dan korporasi—mulai dari penulisan
-                  Narakarya, paket penerbitan Narasi hingga Maestro, desain
-                  sampul, tata letak, e-ISBN/ISBN, hingga fasilitasi HKI.
-                </p>
-                <ul className="space-y-2.5 text-sm text-[#141414]/85 pt-4 border-t border-[#D8D2C8]">
-                  <li>
-                    <strong className="text-[#141414]">Quotation Transparan:</strong>{' '}
-                    Penawaran harga resmi, kontrak kerja, dan invoice terukur.
-                  </li>
-                  <li>
-                    <strong className="text-[#141414]">Pantau Produksi:</strong>{' '}
-                    Progres penyuntingan hingga cetak terpantau langsung di
-                    portal pelanggan.
-                  </li>
-                </ul>
-              </div>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Button variant="default" asChild>
-                  <Link to="/layanan">
-                    Lihat Katalog Layanan Karya
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" asChild>
-                  <Link to="/karya">Alur Layanan</Link>
-                </Button>
-              </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="default" size="lg" asChild>
+                <Link to="/buku">
+                  Jelajahi katalog
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link to="/layanan">Terbitkan buku</Link>
+              </Button>
             </div>
+
+            {/* Quiet borderless summary line */}
+            <p className="text-[13px] text-[#5C5855] tabular-nums pt-1">
+              2 imprint resmi · {totalServices} layanan penerbitan · {totalBooks} judul katalog
+            </p>
           </div>
-        </div>
-      </section>
 
-      {/* 5. Terbitan Terbaru */}
-      <section className="bg-[#F7F5F0] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Terbitan Terbaru"
-            title="Rilisan Mutakhir dari Meja Redaksi"
-            description="Judul-judul terbaru dari kedua imprint yang baru saja memasuki toko buku resmi LIMENA."
-            actionLabel="Semua Terbitan Terbaru"
-            actionTo="/buku?sort=newest"
-          />
-
-          {data?.newestBooks && (
-            <BookGrid
-              books={data.newestBooks}
-              columns={4}
-              onAddToCart={handleAddBookToCart}
-            />
-          )}
-        </div>
-      </section>
-
-      {/* 6. Layanan Unggulan Limena Karya */}
-      <section className="border-y border-[#D8D2C8] bg-[#FFFFFF] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Limena Karya · Jasa Penerbitan"
-            title="Paket Penerbitan & Layanan Penulisan Resmi"
-            description="Pilih paket penerbitan terstandar, layanan penulisan Narakarya, atau bundel kombinasi sesuai kebutuhan naskah Anda."
-            actionLabel="Buka Halaman Layanan"
-            actionTo="/layanan"
-            accent="karya"
-          />
-
-          {data?.services && (
-            <div
-              className={
-                data.services.length === 3
-                  ? 'grid grid-cols-1 md:grid-cols-3 gap-5'
-                  : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5'
-              }
-            >
-              {data.services.map((svc, idx) => (
-                <ServiceCard
-                  key={svc.id}
-                  index={idx}
-                  name={svc.name}
-                  category={formatKaryaCategoryLabel(svc.category)}
-                  summary={svc.summary}
-                  basePriceIdr={svc.basePriceIdr}
-                  estimatedDays={svc.estimatedDays}
-                  actionLabel="Detail Layanan"
-                  onSelect={() => navigate(`/layanan/${svc.slug}`)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 7. Alur Penerbitan */}
-      <section className="bg-[#F7F5F0] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Alur Penerbitan"
-            title="Bagaimana Naskah Anda Menjadi Buku Bermutu"
-            description="Empat tahapan kerja terstandar PT Lintas Menara Nalar yang menjaga mutu isi maupun ketepatan jadwal cetak."
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D8D2C8] border border-[#D8D2C8]">
-            {PUBLISHING_FLOW.map((item) => (
-              <div
-                key={item.step}
-                className="bg-[#FFFFFF] p-7 space-y-3 flex flex-col justify-between"
+          {/* Larger, well-proportioned portrait 2:3 featured book showcase */}
+          <div className="lg:col-span-6">
+            <div className="relative flex items-center justify-center lg:justify-end">
+              <Link
+                to={heroPrimaryBook ? `/buku/${heroPrimaryBook.slug}` : '/buku'}
+                className="group relative z-10 block w-full max-w-[270px] sm:max-w-[310px] lg:max-w-[320px] rounded-2xl overflow-hidden bg-[#FFFFFF] border border-black/5 shadow-[0_20px_50px_rgba(20,20,20,0.14)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_60px_rgba(20,20,20,0.18)]"
               >
-                <div className="space-y-3">
-                  <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#6B1D2A] tabular-nums block">
-                    TAHAP {item.step}
-                  </span>
-                  <h3 className="font-editorial text-xl font-normal text-[#141414] leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="font-editorial text-sm text-[#5C5855] leading-relaxed">
-                    {item.description}
-                  </p>
+                <div className="aspect-[2/3] overflow-hidden bg-[#ECE8E0]">
+                  {heroPrimaryBook ? (
+                    <BookCover
+                      coverUrl={heroPrimaryBook.coverUrl}
+                      title={heroPrimaryBook.title}
+                      authorName={heroPrimaryBook.authorName}
+                      imprint={heroPrimaryBook.imprint}
+                      aspect="portrait"
+                      showTitleOnFallback
+                      className="h-full w-full"
+                    />
+                  ) : (
+                    <img
+                      src="/src/assets/images/cover_pustaka_1_1797762634146.jpg"
+                      alt="Buku unggulan Limena Pustaka"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Fitur & Profil Penulis */}
-      <section className="border-t border-[#D8D2C8] bg-[#E8E3DA]/45 py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Program & Penulis LIMENA"
-            title="Ruang Kerja bagi Penulis & Pemikir"
-            description="Setiap penulis memperoleh sistem kurasi, produksi, dan pelaporan royalti yang tertata rapi dalam satu portal."
-            actionLabel="Pelajari Program Penulis"
-            actionTo="/program-penulis"
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 grid grid-cols-1 gap-px bg-[#D8D2C8] border border-[#D8D2C8]">
-              {AUTHOR_PILLARS.map((pillar) => (
-                <div key={pillar.code} className="bg-[#FFFFFF] p-6 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-editorial text-lg font-normal text-[#141414]">
-                      {pillar.title}
-                    </h3>
-                    <span className="font-mono text-[11px] text-[#6B1D2A] tabular-nums">
-                      {pillar.code}
+                {heroPrimaryBook && (
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-3 bg-[#FFFFFF]">
+                    <div className="min-w-0">
+                      <p className="font-display text-[15px] font-semibold text-[#141414] truncate group-hover:text-[#6B1D2A] transition-colors">
+                        {heroPrimaryBook.title}
+                      </p>
+                      <p className="text-xs text-neutral-500 truncate">
+                        {heroPrimaryBook.authorName}
+                      </p>
+                    </div>
+                    <span className="text-sm font-bold text-[#141414] tabular-nums shrink-0">
+                      {formatIdr(heroPrimaryBook.priceIdr)}
                     </span>
                   </div>
-                  <p className="text-sm text-[#5C5855] leading-relaxed">
-                    {pillar.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
+                )}
+              </Link>
 
-            <div className="lg:col-span-7">
-              {featuredAuthors.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {featuredAuthors.map((author) => {
-                    const initials = author.name
-                      .split(' ')
-                      .filter(Boolean)
-                      .slice(0, 2)
-                      .map((part) => part[0]?.toUpperCase())
-                      .join('');
-                    return (
-                      <Link
-                        key={author.slug || author.name}
-                        to={author.slug ? `/penulis/${author.slug}` : '/buku'}
-                        className="group border border-[#D8D2C8] bg-[#FFFFFF] p-6 hover:border-[#141414] transition-colors flex flex-col justify-between space-y-5"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="h-11 w-11 border border-[#141414] bg-[#141414] text-[#F7F5F0] font-editorial text-base flex items-center justify-center shrink-0">
-                            {initials}
-                          </div>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#5C5855]">
-                            {author.imprint === 'KARYA' ? 'KARYA' : 'PUSTAKA'}
-                          </span>
-                        </div>
-                        <div className="space-y-1.5">
-                          <h3 className="font-editorial text-xl font-normal text-[#141414] group-hover:text-[#6B1D2A] transition-colors">
-                            {author.name}
-                          </h3>
-                          <p className="font-mono text-[11px] text-[#5C5855]">
-                            {author.category}
-                          </p>
-                          <p className="font-editorial text-sm italic text-[#5C5855] line-clamp-1 pt-1">
-                            &ldquo;{author.sampleTitle}&rdquo;
-                          </p>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-8 flex items-center gap-5">
-                  <LimenaMark mode="outline" size={40} inkColor="#141414" accentColor="#6B1D2A" />
-                  <div className="space-y-1">
-                    <p className="font-editorial text-xl text-[#141414]">
-                      Daftar penulis sedang dimuat
-                    </p>
-                    <p className="text-sm text-[#5C5855]">
-                      Kunjungi katalog untuk menelusuri seluruh penulis LIMENA.
-                    </p>
-                  </div>
-                </div>
+              {/* Subtle offset secondary cover card on desktop */}
+              {heroSecondaryBook && (
+                <Link
+                  to={`/buku/${heroSecondaryBook.slug}`}
+                  aria-label={heroSecondaryBook.title}
+                  className="hidden sm:block absolute left-4 lg:left-2 xl:left-8 bottom-6 z-0 w-36 lg:w-44 rounded-2xl overflow-hidden shadow-[0_14px_34px_rgba(20,20,20,0.14)] -rotate-3 transition-all duration-300 hover:rotate-0 hover:-translate-y-1 hover:z-20"
+                >
+                  <BookCover
+                    coverUrl={heroSecondaryBook.coverUrl}
+                    title={heroSecondaryBook.title}
+                    authorName={heroSecondaryBook.authorName}
+                    imprint={heroSecondaryBook.imprint}
+                    aspect="portrait"
+                    compact
+                    showTitleOnFallback
+                  />
+                </Link>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 9. Artikel Terbaru */}
-      <section className="border-t border-[#D8D2C8] bg-[#FFFFFF] py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <SectionHeading
-            eyebrow="Jurnal & Esai Redaksi"
-            title="Artikel Terbaru Seputar Dunia Perbukuan"
-            description="Catatan editorial, panduan penulisan, dan pemikiran di balik kerajinan menerbitkan buku."
-            actionLabel="Semua Artikel"
-            actionTo="/artikel"
-          />
+      {/* 2. Katalog Buku — Modern Pill Segmented Control + Proportional Carousel / Grid */}
+      <section className="py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-medium leading-tight tracking-[-0.015em] text-[#141414]">
+              Pilihan dewan redaksi
+            </h2>
 
-          {data?.latestArticles && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {data.latestArticles.map((art) => (
-                <ArticleCard
-                  key={art.id}
-                  title={art.title}
-                  excerpt={art.excerpt}
-                  category={art.category}
-                  imprintCode={art.imprintCode}
-                  readMinutes={art.readMinutes}
-                  publishedLabel={
-                    art.publishedAt
-                      ? new Date(art.publishedAt).toLocaleDateString('id-ID', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })
-                      : 'Terbaru'
-                  }
-                  to={`/artikel/${art.slug}`}
+            <div className="flex items-center justify-between sm:justify-end gap-3">
+              {/* Pill segmented control */}
+              <div
+                role="tablist"
+                aria-label="Filter tampilan buku"
+                className="inline-flex rounded-full bg-[#ECE8E0] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogTab === 'featured'}
+                  onClick={() => setCatalogTab('featured')}
+                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                    catalogTab === 'featured'
+                      ? 'bg-[#141414] text-[#F7F5F0] shadow-[0_2px_8px_rgba(20,20,20,0.16)]'
+                      : 'text-[#5C5855] hover:text-[#141414]'
+                  }`}
+                >
+                  Pilihan
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={catalogTab === 'newest'}
+                  onClick={() => setCatalogTab('newest')}
+                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                    catalogTab === 'newest'
+                      ? 'bg-[#141414] text-[#F7F5F0] shadow-[0_2px_8px_rgba(20,20,20,0.16)]'
+                      : 'text-[#5C5855] hover:text-[#141414]'
+                  }`}
+                >
+                  Terbaru
+                </button>
+              </div>
+
+              <Link
+                to={catalogTab === 'newest' ? '/buku?sort=newest' : '/buku'}
+                className="hidden sm:inline-flex items-center gap-1 text-[13px] font-semibold text-[#6B1D2A] hover:text-[#141414] whitespace-nowrap transition-colors ml-1"
+              >
+                Lihat semua
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          {isLoading && <LoadingState label="Memuat buku unggulan..." />}
+          {isError && (
+            <ErrorState
+              message={error instanceof Error ? error.message : 'Gagal memuat katalog.'}
+              onRetry={() => refetch()}
+            />
+          )}
+
+          {data && (
+            <div
+              data-testid="book-rail"
+              className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-5 items-stretch"
+            >
+              {activeBooks.slice(0, 4).map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  onAddToCart={handleAddBookToCart}
                 />
               ))}
+            </div>
+          )}
+
+          <div className="flex sm:hidden justify-end">
+            <Link
+              to={catalogTab === 'newest' ? '/buku?sort=newest' : '/buku'}
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#6B1D2A]"
+            >
+              Lihat semua katalog
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Bidang Pengetahuan — Lightweight Pill Chips */}
+      <section className="py-8 lg:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="font-display text-[1.65rem] sm:text-[1.9rem] font-medium leading-tight text-[#141414]">
+              Bidang pengetahuan
+            </h2>
+            <Link
+              to="/buku"
+              className="text-[13px] font-semibold text-[#6B1D2A] hover:text-[#141414] whitespace-nowrap transition-colors"
+            >
+              Telusuri →
+            </Link>
+          </div>
+
+          {data?.categories && (
+            <>
+              <div
+                data-testid="category-grid"
+                className="flex flex-wrap gap-2.5"
+              >
+                {data.categories.map((cat) => {
+                  const isActive = selectedCategorySlug === cat.slug;
+                  return (
+                    <button
+                      key={cat.slug}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() =>
+                        setSelectedCategorySlug((prev) =>
+                          prev === cat.slug ? null : cat.slug,
+                        )
+                      }
+                      className={`rounded-full px-4 py-2 text-[13px] sm:text-[14px] font-medium transition-all duration-200 active:scale-[0.97] cursor-pointer ${
+                        isActive
+                          ? 'bg-[#6B1D2A] text-[#F7F5F0] shadow-[0_4px_14px_rgba(107,29,42,0.22)]'
+                          : 'bg-[#FFFFFF] text-[#141414] shadow-[0_2px_10px_rgba(20,20,20,0.04)] hover:bg-[#ECE8E0]'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedCategory && (
+                <div className="rounded-2xl bg-[#FFFFFF] p-5 sm:p-6 shadow-[0_6px_24px_rgba(20,20,20,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200">
+                  <div className="space-y-1 max-w-2xl">
+                    <p className="font-display text-lg font-medium text-[#141414]">
+                      {selectedCategory.name}
+                    </p>
+                    <p className="text-[14px] sm:text-[15px] text-[#5C5855] leading-relaxed">
+                      {selectedCategory.description}
+                    </p>
+                  </div>
+                  <Button size="sm" variant="default" className="self-start sm:self-center" asChild>
+                    <Link to={`/buku?category=${encodeURIComponent(selectedCategory.name)}`}>
+                      Lihat buku
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Dua Imprint Terpadu — Modern Pill Switch Mobile & 2 Cards Desktop */}
+      <section className="py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-medium leading-tight text-[#141414]">
+            Dua imprint, satu ekosistem
+          </h2>
+
+          {/* Mobile Pill Segmented Control */}
+          <div className="md:hidden space-y-4">
+            <div
+              role="tablist"
+              aria-label="Pilih imprint LIMENA"
+              className="grid grid-cols-2 rounded-full bg-[#ECE8E0] p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeImprint === 'pustaka'}
+                onClick={() => setActiveImprint('pustaka')}
+                className={`py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  activeImprint === 'pustaka'
+                    ? 'bg-[#141414] text-[#F7F5F0] shadow-[0_2px_8px_rgba(20,20,20,0.16)]'
+                    : 'text-[#5C5855] hover:text-[#141414]'
+                }`}
+              >
+                Limena Pustaka
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeImprint === 'karya'}
+                onClick={() => setActiveImprint('karya')}
+                className={`py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                  activeImprint === 'karya'
+                    ? 'bg-[#6B1D2A] text-[#F7F5F0] shadow-[0_2px_8px_rgba(107,29,42,0.22)]'
+                    : 'text-[#5C5855] hover:text-[#141414]'
+                }`}
+              >
+                Limena Karya
+              </button>
+            </div>
+            <ImprintCard imprint={IMPRINT_DATA[activeImprint]} />
+          </div>
+
+          {/* Desktop Side-by-Side */}
+          <div className="hidden md:grid md:grid-cols-2 gap-6 items-stretch">
+            <ImprintCard imprint={IMPRINT_DATA.pustaka} />
+            <ImprintCard imprint={IMPRINT_DATA.karya} />
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Dari Naskah Menjadi Buku — Foto Studio + Vertical 1-Col Timeline (Tanpa Kotak Grid) */}
+      <section className="py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl overflow-hidden bg-[#ECE8E0] aspect-[16/10] lg:aspect-[4/3] shadow-[0_10px_30px_rgba(20,20,20,0.08)]">
+              <img
+                src="/src/assets/images/hero_limena_atelier_1797762632483.jpg"
+                alt="Meja editorial Limena dengan buku dan naskah cetak"
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-6">
+            <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-medium leading-tight text-[#141414]">
+              Dari naskah menjadi buku bermutu
+            </h2>
+
+            <ol className="relative space-y-5 pl-1">
+              {PUBLISHING_FLOW.map((item, index) => (
+                <li key={item.step} className="relative flex items-start gap-4">
+                  {/* Vertical connecting line */}
+                  {index < PUBLISHING_FLOW.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-[15px] top-9 bottom-[-18px] w-px bg-[#6B1D2A]/20"
+                    />
+                  )}
+                  <span className="font-display text-lg font-medium text-[#6B1D2A] tabular-nums w-8 shrink-0 leading-7 text-center bg-[#F7F5F0] relative z-10">
+                    {item.step}
+                  </span>
+                  <div className="space-y-0.5 pt-0.5">
+                    <h3 className="font-display text-[17px] sm:text-[18px] font-medium text-[#141414] leading-snug">
+                      {item.title}
+                    </h3>
+                    <p className="text-[14px] sm:text-[15px] text-[#5C5855] leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Layanan Limena Karya — 1 Kolom Penuh di Mobile (Tanpa Ellipsis) */}
+      {data?.services && data.services.length > 0 && (
+        <section className="py-10 lg:py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-medium leading-tight text-[#141414]">
+                Paket penerbitan &amp; penulisan
+              </h2>
+              <Link
+                to="/layanan"
+                className="text-[13px] font-semibold text-[#6B1D2A] hover:text-[#141414] whitespace-nowrap transition-colors"
+              >
+                Semua layanan →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              {data.services.map((svc) => (
+                <article
+                  key={svc.id}
+                  className="rounded-2xl bg-[#FFFFFF] p-6 shadow-[0_4px_20px_rgba(20,20,20,0.05)] hover:shadow-[0_12px_32px_rgba(20,20,20,0.09)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-6"
+                >
+                  <div className="space-y-2.5">
+                    <h3 className="font-display text-xl font-medium text-[#141414] leading-snug">
+                      {humanizeServiceCopy(svc.name)}
+                    </h3>
+                    <p className="text-[14px] sm:text-[15px] text-[#5C5855] leading-relaxed">
+                      {humanizeServiceCopy(svc.summary)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#E2DDD3]/70">
+                    <div>
+                      <p className="text-[12px] text-[#5C5855]">Mulai dari</p>
+                      <p className="text-[18px] font-semibold text-[#141414] tabular-nums">
+                        {formatIdr(svc.basePriceIdr)}
+                      </p>
+                    </div>
+                    <Button variant="karya" size="sm" asChild>
+                      <Link to={`/layanan/${svc.slug}`}>
+                        Lihat detail
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 7. Catatan Dunia Perbukuan & Penulis Pilihan */}
+      <section className="py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="space-y-6">
+            <div className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-[1.65rem] sm:text-[2rem] font-medium leading-tight text-[#141414]">
+                Catatan dunia perbukuan
+              </h2>
+              <Link
+                to="/artikel"
+                className="text-[13px] font-semibold text-[#6B1D2A] hover:text-[#141414] whitespace-nowrap transition-colors"
+              >
+                Semua artikel →
+              </Link>
+            </div>
+
+            {data?.latestArticles && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {data.latestArticles.map((art) => (
+                  <article
+                    key={art.id}
+                    className="group rounded-2xl bg-[#FFFFFF] p-6 shadow-[0_4px_20px_rgba(20,20,20,0.05)] hover:shadow-[0_12px_32px_rgba(20,20,20,0.09)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-5"
+                  >
+                    <div className="space-y-2.5">
+                      <p className="text-[12px] font-medium text-[#6B1D2A]">
+                        {art.category} · {art.readMinutes} menit baca
+                      </p>
+                      <h3 className="font-display text-[19px] font-medium leading-snug text-[#141414] group-hover:text-[#6B1D2A] transition-colors">
+                        {art.title}
+                      </h3>
+                      <p className="text-[14px] text-[#5C5855] leading-relaxed line-clamp-3">
+                        {art.excerpt}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/artikel/${art.slug}`}
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#141414] hover:text-[#6B1D2A] transition-colors"
+                    >
+                      Baca selengkapnya
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {featuredAuthors.length > 0 && (
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
+              <span className="text-[13px] font-medium text-[#5C5855] shrink-0">
+                Penulis pilihan
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {featuredAuthors.map((author) => (
+                  <Link
+                    key={author.slug || author.name}
+                    to={author.slug ? `/penulis/${author.slug}` : '/buku'}
+                    className="rounded-full bg-[#FFFFFF] px-3.5 py-1.5 text-[13px] font-medium text-[#141414] shadow-[0_2px_8px_rgba(20,20,20,0.04)] hover:bg-[#ECE8E0] hover:text-[#6B1D2A] transition-all duration-200 whitespace-nowrap"
+                  >
+                    {author.name}
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* 10. CTA Pengajuan Naskah & CTA Konsultasi */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="border border-[#141414] border-t-2 border-t-[#6B1D2A] bg-[#141414] text-[#F7F5F0] p-8 sm:p-10 flex flex-col justify-between space-y-7">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F7F5F0]/75">
-                <PenTool className="h-3.5 w-3.5" />
-                <span>Pengajuan Naskah</span>
-              </div>
-              <h2 className="font-editorial text-3xl font-normal text-[#F7F5F0] leading-tight">
-                Punya naskah siap terbit untuk Limena Pustaka?
+      {/* 8. Penutup Terpadu: CTA Redaksi & Buletin */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-6 rounded-2xl bg-[#141414] bg-gradient-to-br from-[#141414] via-[#1A1617] to-[#3A141C] text-[#F7F5F0] p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_10px_32px_rgba(20,20,20,0.14)]">
+            <div className="space-y-2">
+              <h2 className="font-display text-2xl sm:text-[1.75rem] font-medium leading-tight">
+                Wujudkan buku Anda bersama Limena Karya
               </h2>
-              <p className="font-editorial text-sm sm:text-base text-[#F7F5F0]/80 leading-relaxed">
-                Kirimkan sinopsis, daftar isi, dan manuskrip Anda melalui Portal
-                Penulis. Dewan redaksi kami meninjau setiap karya dengan laporan
-                evaluasi terbuka.
+              <p className="text-[14px] text-[#F7F5F0]/75 leading-relaxed">
+                Pilih paket penerbitan Narasi, Aksara, Terbit, Maestro, atau jasa Ghostwriting.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button
-                size="lg"
-                className="bg-[#F7F5F0] text-[#141414] border-[#F7F5F0] hover:bg-[#E8E3DA]"
+                size="default"
+                className="bg-[#F7F5F0] text-[#141414] hover:bg-[#ECE8E0]"
                 asChild
               >
-                <Link to="/penulis">
-                  Ajukan Naskah Sekarang
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+                <Link to="/layanan">Lihat paket layanan</Link>
               </Button>
               <Button
                 variant="outline"
-                size="lg"
-                className="border-[#F7F5F0]/35 bg-transparent text-[#F7F5F0] hover:bg-[#F7F5F0]/10 hover:text-[#F7F5F0]"
+                size="default"
+                className="bg-transparent border-[#F7F5F0]/30 text-[#F7F5F0] hover:bg-[#F7F5F0]/12 hover:text-[#F7F5F0] hover:border-[#F7F5F0]/50"
                 asChild
               >
-                <Link to="/program-penulis">Syarat Kurasi</Link>
+                <Link to="/kontak">Konsultasi Karya</Link>
               </Button>
             </div>
           </div>
 
-          <div className="border border-[#141414] bg-[#FFFFFF] text-[#141414] p-8 sm:p-10 flex flex-col justify-between space-y-7">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B1D2A]">
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>Konsultasi Penerbitan</span>
-              </div>
-              <h2 className="font-editorial text-3xl font-normal text-[#141414] leading-tight">
-                Butuh pendampingan penulisan, desain, atau cetak buku?
+          <div className="lg:col-span-6 rounded-2xl bg-[#FFFFFF] p-6 sm:p-8 flex flex-col justify-between gap-5 shadow-[0_4px_24px_rgba(20,20,20,0.05)]">
+            <div className="space-y-1.5">
+              <h2 className="font-display text-xl sm:text-2xl font-medium text-[#141414]">
+                Kabar terbitan baru &amp; catatan redaksi
               </h2>
-              <p className="font-editorial text-sm sm:text-base text-[#5C5855] leading-relaxed">
-                Diskusikan rencana buku perorangan maupun terbitan institusi
-                bersama editor senior Limena Karya untuk memperoleh estimasi
-                jadwal serta penawaran resmi.
+              <p className="text-[14px] text-[#5C5855]">
+                Dapatkan ringkasan judul terbaru langsung ke email Anda.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Button variant="default" size="lg" asChild>
-                <Link to="/layanan">
-                  Ajukan Layanan Karya
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button variant="outline" size="lg" asChild>
-                <Link to="/kontak">Hubungi Redaksi</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 11. Newsletter Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-8">
-        <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-2.5">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B1D2A]">
-              <Mail className="h-3.5 w-3.5" />
-              <span>Buletin Redaksi LIMENA</span>
-            </div>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-normal text-[#141414]">
-              Kabar buku baru, panggilan naskah, dan esai pilihan.
-            </h2>
-            <p className="text-sm text-[#5C5855] leading-relaxed">
-              Dikirim berkala sebulan dua kali tanpa spam. Dapatkan info
-              terbitan perdana dan agenda diskusi penulis {LIMENA_BRAND.legalEntity}.
-            </p>
-          </div>
-
-          <div className="lg:col-span-6">
             {subscribedMessage ? (
-              <div className="border border-[#1E4D3B]/40 bg-[#1E4D3B]/5 p-5 flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-[#1E4D3B] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-semibold text-[#141414]">
-                    Langganan Newsletter Aktif
-                  </p>
-                  <p className="text-sm text-[#5C5855] mt-0.5">
-                    {subscribedMessage}
-                  </p>
-                </div>
+              <div className="rounded-xl bg-[#1E563F]/8 px-4 py-3 flex items-center gap-2.5 text-[14px] text-[#141414]">
+                <CheckCircle2 className="h-4 w-4 text-[#1E563F] shrink-0" />
+                <span>{subscribedMessage}</span>
               </div>
             ) : (
-              <form
-                onSubmit={handleNewsletterSubmit}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-3"
-              >
-                <div className="sm:col-span-4">
-                  <Input
-                    type="text"
-                    aria-label="Nama Anda (opsional)"
-                    placeholder="Nama (opsional)"
-                    value={newsletterName}
-                    onChange={(e) => setNewsletterName(e.target.value)}
-                  />
-                </div>
-                <div className="sm:col-span-5">
-                  <Input
-                    type="email"
-                    required
-                    aria-label="Alamat email newsletter"
-                    placeholder="nama@email.com"
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                  />
-                </div>
-                <div className="sm:col-span-3">
-                  <Button
-                    type="submit"
-                    variant="default"
-                    className="w-full"
-                    disabled={submittingNewsletter}
-                  >
-                    {submittingNewsletter ? 'Mengirim...' : 'Langganan'}
-                  </Button>
-                </div>
+              <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-2.5">
+                <Input
+                  type="email"
+                  required
+                  aria-label="Alamat email newsletter"
+                  placeholder="nama@email.com"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  className="flex-1 rounded-full px-5"
+                />
+                <Button
+                  type="submit"
+                  variant="default"
+                  size="default"
+                  className="h-11 px-6 shrink-0"
+                  disabled={submittingNewsletter}
+                >
+                  {submittingNewsletter ? 'Mendaftar...' : 'Daftar'}
+                </Button>
               </form>
             )}
           </div>

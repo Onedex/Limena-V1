@@ -20,7 +20,6 @@ import { ServicesPage } from './pages/ServicesPage';
 import { ArticlesPage } from './pages/ArticlesPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
 import { AboutPage } from './pages/AboutPage';
-import { AuthorProgramPage } from './pages/AuthorProgramPage';
 import { ContactPage } from './pages/ContactPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -146,11 +145,7 @@ export default function App() {
                 />
                 <Route
                   path="/program-penulis"
-                  element={
-                    <PublicLayout>
-                      <AuthorProgramPage />
-                    </PublicLayout>
-                  }
+                  element={<Navigate to="/layanan" replace />}
                 />
                 <Route
                   path="/kontak"

@@ -1111,7 +1111,7 @@ export function DesignSystemPage() {
                 title="Setiap gagasan punya ruang untuk tumbuh."
                 description="Penerbitan berbasis seleksi kualitas gagasan, ketajaman penyuntingan substantif, serta pendampingan produksi buku hingga distribusi nasional."
                 primaryAction={{
-                  label: 'Ajukan Naskah',
+                  label: 'Lihat Paket Layanan',
                   onClick: () => toast.info('Aksi primer HeroSection diklik'),
                 }}
                 secondaryAction={{
@@ -1309,7 +1309,7 @@ export function DesignSystemPage() {
           {tableViewState === 'empty' && (
             <EmptyState
               title="Belum ada manuskrip pada antrean ini"
-              description="Naskah yang diajukan melalui Portal Penulis akan muncul di sini untuk ditinjau oleh dewan redaksi."
+              description="Draf yang diunggah melalui Portal Mitra akan muncul di sini untuk ditinjau oleh dewan redaksi."
               actionLabel="Tampilkan Data Contoh"
               onAction={() => setTableViewState('populated')}
             />
@@ -1396,7 +1396,7 @@ export function DesignSystemPage() {
                     </span>
                     <span>Limena Karya</span>
                     <span>Toko Buku</span>
-                    <span>Portal Penulis</span>
+                    <span>Portal Mitra</span>
                   </div>
                   <span className="rounded-none bg-[#141414] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#F7F5F0]">
                     Masuk
@@ -1427,7 +1427,7 @@ export function DesignSystemPage() {
                     layoutPreview === 'admin'
                       ? 'Dashboard Redaksi'
                       : layoutPreview === 'author'
-                        ? 'Portal Penulis'
+                        ? 'Portal Mitra'
                         : 'Portal Layanan'
                   }
                   portalSubtitle={
@@ -1465,7 +1465,7 @@ export function DesignSystemPage() {
                           layoutPreview === 'admin'
                             ? 'Dashboard Admin'
                             : layoutPreview === 'author'
-                              ? 'Portal Penulis'
+                              ? 'Portal Mitra'
                               : 'Portal Pelanggan',
                       },
                       {

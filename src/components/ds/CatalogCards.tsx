@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock, ShoppingBag, UserCheck } from 'lucide-react';
+import { ArrowUpRight, Clock, UserCheck } from 'lucide-react';
 import { formatIdr } from '../../lib/domain';
 import { cn } from '../../lib/utils';
 import { BookCover } from '../BookCover';
@@ -20,91 +20,110 @@ export interface BookCardData {
   coverUrl?: string | null;
 }
 
+/**
+ * Satu komponen <BookCard /> reusable untuk Katalog, Beranda, Profil Penulis,
+ * Halaman Pustaka, dan Buku Terkait.
+ * Rasio sampul potret buku asli 2:3, tanpa micro-label berlebih, tinggi rata.
+ */
 export function BookCard({
   book,
   onAddToCart,
+  showImprintBadge = true,
   className,
 }: {
   book: BookCardData;
   onAddToCart?: (book: BookCardData) => void;
+  showImprintBadge?: boolean;
+  /** Dipertahankan opsional demi kompatibilitas pemanggil lama */
+  compact?: boolean;
+  /** Dipertahankan opsional demi kompatibilitas pemanggil lama */
+  showStock?: boolean;
   className?: string;
 }) {
   const isKarya = book.imprint === 'KARYA';
+  const outOfStock = book.stock <= 0;
 
   return (
     <article
       className={cn(
-        'group flex flex-col justify-between rounded-none border border-[#D8D2C8] bg-[#FFFFFF] overflow-hidden transition-colors duration-150 hover:border-[#141414]',
+        'group rounded-2xl bg-[#FFFFFF] overflow-hidden shadow-sm border border-black/5 flex flex-col h-full transition-all duration-200 hover:shadow-md hover:-translate-y-0.5',
         className,
       )}
     >
-      <div>
-        <Link to={`/buku/${book.slug}`} className="block border-b border-[#D8D2C8]">
-          <BookCover
-            coverUrl={book.coverUrl}
-            title={book.title}
-            authorName={book.authorName}
-            imprint={book.imprint}
-          />
+      {/* Area sampul 2:3 */}
+      <Link
+        to={`/buku/${book.slug}`}
+        className="relative block overflow-hidden bg-[#ECE8E0] shrink-0"
+      >
+        <BookCover
+          coverUrl={book.coverUrl}
+          title={book.title}
+          authorName={book.authorName}
+          imprint={book.imprint}
+          aspect="portrait"
+          compact
+          showTitleOnFallback
+        />
+        {showImprintBadge && (
+          <span
+            className={cn(
+              'pointer-events-none absolute top-2.5 left-2.5 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.02em] backdrop-blur-sm shadow-sm',
+              isKarya
+                ? 'bg-[#FFFFFF]/90 text-[#141414]'
+                : 'bg-[#141414]/80 text-[#F7F5F0]',
+            )}
+          >
+            {isKarya ? 'Karya' : 'Pustaka'}
+          </span>
+        )}
+      </Link>
+
+      {/* Area teks */}
+      <div className="p-3 flex flex-col flex-1">
+        <Link to={`/buku/${book.slug}`} className="block">
+          <h3 className="font-display text-sm md:text-base font-semibold leading-snug line-clamp-2 text-[#141414] group-hover:text-[#6B1D2A] transition-colors duration-200">
+            {book.title}
+          </h3>
         </Link>
 
-        <div className="p-5 space-y-2.5">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5855]">
-            <span
-              className={cn(
-                'font-semibold',
-                isKarya ? 'text-[#141414]' : 'text-[#6B1D2A]',
-              )}
-            >
-              {isKarya ? 'Limena Karya' : 'Limena Pustaka'}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="truncate">{book.category}</span>
-          </div>
-
-          <Link to={`/buku/${book.slug}`} className="block">
-            <h3 className="font-display text-lg font-normal leading-snug text-[#141414] group-hover:text-[#6B1D2A] transition-colors line-clamp-2">
-              {book.title}
-            </h3>
+        {book.authorSlug ? (
+          <Link
+            to={`/penulis/${book.authorSlug}`}
+            className="block font-sans text-xs text-neutral-500 hover:text-[#141414] truncate mt-1 transition-colors"
+          >
+            {book.authorName}
           </Link>
+        ) : (
+          <p className="font-sans text-xs text-neutral-500 truncate mt-1">
+            {book.authorName}
+          </p>
+        )}
 
-          {book.authorSlug ? (
-            <Link
-              to={`/penulis/${book.authorSlug}`}
-              className="block text-xs text-[#5C5855] hover:text-[#141414] hover:underline underline-offset-4"
-            >
-              {book.authorName}
-            </Link>
-          ) : (
-            <p className="text-xs text-[#5C5855]">{book.authorName}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="px-5 pb-5 pt-3.5 border-t border-[#D8D2C8] flex items-center justify-between gap-3">
-        <div>
-          <p className="font-mono text-sm font-semibold text-[#141414] tabular-nums">
+        {/* Baris harga & tombol — stacked rapi di mobile sempit (360px), sejajar di >=640px */}
+        <div className="mt-auto pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <p className="text-sm font-bold text-[#141414] tabular-nums whitespace-nowrap">
             {formatIdr(book.priceIdr)}
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#5C5855] tabular-nums">
-            {book.stock > 0 ? `Stok ${book.stock} eks` : 'Habis terjual'}
-          </p>
+
+          {onAddToCart ? (
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={() => onAddToCart(book)}
+              aria-label={`Beli ${book.title}`}
+              className="w-full sm:w-auto inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-[#141414] text-[#FFFFFF] hover:bg-[#6B1D2A] disabled:opacity-40 disabled:hover:bg-[#141414] text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.97] cursor-pointer"
+            >
+              {outOfStock ? 'Habis' : 'Beli'}
+            </button>
+          ) : (
+            <Link
+              to={`/buku/${book.slug}`}
+              className="w-full sm:w-auto inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-[#141414] text-[#FFFFFF] hover:bg-[#6B1D2A] text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200"
+            >
+              Lihat
+            </Link>
+          )}
         </div>
-        {onAddToCart ? (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={book.stock <= 0}
-            onClick={() => onAddToCart(book)}
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            Beli
-          </Button>
-        ) : (
-          <Button size="sm" variant="outline" asChild>
-            <Link to={`/buku/${book.slug}`}>Detail</Link>
-          </Button>
-        )}
       </div>
     </article>
   );
@@ -123,13 +142,13 @@ export function BookGrid({
 }) {
   const gridCols =
     columns === 2
-      ? 'grid-cols-1 sm:grid-cols-2'
+      ? 'grid-cols-2 gap-3 md:gap-5'
       : columns === 3
-        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+        ? 'grid-cols-2 gap-3 md:grid-cols-3 md:gap-5'
+        : 'grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 md:gap-5';
 
   return (
-    <div className={cn('grid gap-6', gridCols, className)}>
+    <div className={cn('grid items-stretch', gridCols, className)}>
       {books.map((book) => (
         <BookCard key={book.id} book={book} onAddToCart={onAddToCart} />
       ))}
@@ -165,17 +184,17 @@ export function AuthorCard({
   return (
     <article
       className={cn(
-        'rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 flex flex-col justify-between gap-5',
+        'rounded-2xl border border-black/5 bg-[#FFFFFF] p-6 shadow-sm flex flex-col justify-between gap-5',
         className,
       )}
     >
       <div className="space-y-4">
         <div className="flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-none bg-[#141414] text-[#F7F5F0] font-display text-lg font-normal flex items-center justify-center shrink-0">
+          <div className="h-11 w-11 rounded-full bg-[#141414] text-[#F7F5F0] font-display text-base font-medium flex items-center justify-center shrink-0">
             {initials || 'LN'}
           </div>
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-normal text-[#141414] truncate">
+            <h3 className="font-display text-lg font-medium text-[#141414] truncate">
               {display}
             </h3>
             <p className="text-xs text-[#5C5855] truncate">
@@ -185,13 +204,13 @@ export function AuthorCard({
         </div>
 
         {biography && (
-          <p className="font-editorial text-sm text-[#5C5855] leading-relaxed line-clamp-3">
+          <p className="text-sm text-[#5C5855] leading-relaxed line-clamp-3">
             {biography}
           </p>
         )}
       </div>
 
-      <div className="pt-3.5 border-t border-[#D8D2C8] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-[#5C5855]">
+      <div className="pt-3.5 border-t border-[#E2DDD3] flex items-center justify-between text-xs text-[#5C5855]">
         <span className="inline-flex items-center gap-1.5 tabular-nums">
           <UserCheck className="h-3.5 w-3.5 text-[#6B1D2A]" />
           {publishedCount ?? 1} karya terbit
@@ -238,44 +257,38 @@ export function ServiceCard({
   return (
     <article
       className={cn(
-        'rounded-none border border-[#D8D2C8] bg-[#F7F5F0] p-6 flex flex-col justify-between gap-5 transition-colors hover:border-[#141414]',
+        'rounded-2xl border border-black/5 bg-[#FFFFFF] p-6 shadow-sm flex flex-col justify-between gap-5 transition-all duration-200 hover:shadow-md',
         className,
       )}
     >
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#5C5855]">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#5C5855]">
           <span className="font-semibold text-[#6B1D2A]">{category}</span>
           <span className="inline-flex items-center gap-1 tabular-nums">
-            <Clock className="h-3 w-3" />
+            <Clock className="h-3.5 w-3.5" />
             ±{estimatedDays} hari kerja
           </span>
         </div>
 
-        <h3 className="font-display text-xl font-normal text-[#141414]">
+        <h3 className="font-display text-xl font-medium text-[#141414]">
           {formattedIndex}
           {name}
         </h3>
 
-        <p className="font-editorial text-sm text-[#5C5855] leading-relaxed">
-          {summary}
-        </p>
+        <p className="text-sm text-[#5C5855] leading-relaxed">{summary}</p>
 
         {deliverables && (
-          <p className="text-xs text-[#5C5855] leading-relaxed pt-3 border-t border-[#D8D2C8]">
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] font-semibold text-[#141414]">
-              Luaran:{' '}
-            </span>
+          <p className="text-xs text-[#5C5855] leading-relaxed pt-3 border-t border-[#E2DDD3]">
+            <span className="font-semibold text-[#141414]">Luaran: </span>
             {deliverables}
           </p>
         )}
       </div>
 
-      <div className="pt-4 border-t border-[#D8D2C8] flex items-center justify-between gap-3">
+      <div className="pt-4 border-t border-[#E2DDD3] flex items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#5C5855]">
-            Mulai dari
-          </p>
-          <p className="font-mono text-sm font-semibold text-[#141414] tabular-nums">
+          <p className="text-xs text-[#5C5855]">Mulai dari</p>
+          <p className="text-base font-bold text-[#141414] tabular-nums">
             {formatIdr(basePriceIdr)}
           </p>
         </div>
@@ -315,12 +328,12 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        'rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 flex flex-col justify-between gap-5 transition-colors hover:border-[#141414]',
+        'rounded-2xl border border-black/5 bg-[#FFFFFF] p-6 shadow-sm flex flex-col justify-between gap-5 transition-all duration-200 hover:shadow-md',
         className,
       )}
     >
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#5C5855]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#5C5855]">
           <span
             className={cn(
               'font-semibold',
@@ -332,35 +345,35 @@ export function ArticleCard({
           <span aria-hidden="true">·</span>
           <span>{publishedLabel}</span>
           <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{readMinutes} mnt</span>
+          <span className="tabular-nums">{readMinutes} menit</span>
         </div>
 
-        <h3 className="font-display text-xl font-normal leading-snug text-[#141414]">
+        <h3 className="font-display text-xl font-medium leading-snug text-[#141414]">
           {title}
         </h3>
 
-        <p className="font-editorial text-sm text-[#5C5855] leading-relaxed line-clamp-3">
+        <p className="text-sm text-[#5C5855] leading-relaxed line-clamp-3">
           {excerpt}
         </p>
       </div>
 
-      <div className="pt-3.5 border-t border-[#D8D2C8]">
+      <div className="pt-3.5 border-t border-[#E2DDD3]">
         {to ? (
           <Link
             to={to}
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141414] hover:text-[#6B1D2A] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#141414] hover:text-[#6B1D2A] transition-colors"
           >
-            <span>Baca Selengkapnya</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <span>Baca selengkapnya</span>
+            <ArrowUpRight className="h-4 w-4" />
           </Link>
         ) : (
           <button
             type="button"
             onClick={onClick}
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141414] hover:text-[#6B1D2A] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#141414] hover:text-[#6B1D2A] transition-colors cursor-pointer"
           >
-            <span>Baca Selengkapnya</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <span>Baca selengkapnya</span>
+            <ArrowUpRight className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -390,7 +403,7 @@ export function CategoryCard({
       <div className="flex items-start justify-between gap-2">
         <h3
           className={cn(
-            'font-display text-lg font-normal',
+            'font-display text-lg font-medium',
             active ? 'text-[#F7F5F0]' : 'text-[#141414]',
           )}
         >
@@ -399,7 +412,7 @@ export function CategoryCard({
         {count !== undefined && (
           <span
             className={cn(
-              'font-mono text-[11px] uppercase tracking-[0.06em] tabular-nums shrink-0',
+              'text-xs tabular-nums shrink-0',
               active ? 'text-[#F7F5F0]/75' : 'text-[#5C5855]',
             )}
           >
@@ -421,10 +434,10 @@ export function CategoryCard({
   );
 
   const sharedClasses = cn(
-    'block w-full text-left rounded-none border p-5 transition-colors',
+    'block w-full text-left rounded-2xl border p-5 transition-all duration-200',
     active
       ? 'border-[#141414] bg-[#141414] text-[#F7F5F0]'
-      : 'border-[#D8D2C8] bg-[#FFFFFF] hover:border-[#141414]',
+      : 'border-black/5 bg-[#FFFFFF] shadow-sm hover:shadow-md',
     className,
   );
 

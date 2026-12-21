@@ -493,8 +493,8 @@ export function AuthorHistorySection({
     onSuccess: (_d, vars) => {
       toast.success(
         vars.decision === 'ACCEPT'
-          ? 'Penawaran pengembangan Limena Karya disetujui.'
-          : 'Penawaran Grade B telah ditolak.',
+          ? 'Penawaran layanan Limena Karya disetujui.'
+          : 'Penawaran Limena Karya telah ditolak.',
       );
       queryClient.invalidateQueries({ queryKey: ['author-portal-submissions'] });
       queryClient.invalidateQueries({ queryKey: ['author-portal-dashboard'] });
@@ -660,10 +660,10 @@ export function AuthorHistorySection({
                   ms.authorConsentStatus === 'PENDING' && (
                     <div className="rounded-none border border-[#4A121C]/50 bg-[#4A121C]/10 p-4 space-y-3">
                       <p className="text-sm font-semibold text-[#141414]">
-                        Penawaran Jalur Pengembangan Limena Karya
+                        Penawaran Paket Penerbitan Limena Karya
                       </p>
                       <p className="text-xs text-[#141414] leading-relaxed">
-                        Naskah Anda mendapatkan Grade B. Anda tidak otomatis menjadi pelanggan berbayar; keputusan sepenuhnya di tangan Anda melalui persetujuan terpisah ini.
+                        Tim redaksi menawarkan pendampingan penerbitan melalui Limena Karya. Keputusan sepenuhnya di tangan Anda melalui persetujuan terpisah ini.
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <Button
