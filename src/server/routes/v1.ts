@@ -10,6 +10,7 @@ import {
   rolesController,
   servicesController,
   submissionsController,
+  superadminOpsController,
   userManagementController,
   usersController,
 } from '../controllers/v1.controllers.ts';
@@ -50,6 +51,7 @@ v1Router.post('/auth/invitations/accept', authRateLimiter, authController.accept
 
 v1Router.get('/auth/me', requireV1Auth, authController.me);
 v1Router.post('/auth/reauthenticate', requireV1Auth, authController.reauthenticate);
+v1Router.post('/auth/change-password', requireV1Auth, authController.changePassword);
 v1Router.post(
   '/auth/2fa/setup',
   requireV1Auth,
@@ -141,6 +143,38 @@ v1Router.post(
   requireV1Auth,
   requireV1AccountType(['SUPERADMIN']),
   userManagementController.resolveMigrationReview,
+);
+v1Router.get(
+  '/superadmin/overview',
+  requireV1Auth,
+  requireV1AccountType(['SUPERADMIN']),
+  superadminOpsController.executiveOverview,
+);
+v1Router.get(
+  '/superadmin/config',
+  requireV1Auth,
+  requireV1AccountType(['SUPERADMIN']),
+  superadminOpsController.getConfig,
+);
+v1Router.patch(
+  '/superadmin/config',
+  requireV1Auth,
+  requireV1AccountType(['SUPERADMIN']),
+  requireV1Reauth(),
+  superadminOpsController.updateConfig,
+);
+v1Router.get(
+  '/superadmin/monitoring',
+  requireV1Auth,
+  requireV1AccountType(['SUPERADMIN']),
+  superadminOpsController.monitoring,
+);
+v1Router.get(
+  '/superadmin/backup',
+  requireV1Auth,
+  requireV1AccountType(['SUPERADMIN']),
+  requireV1Reauth(),
+  superadminOpsController.backup,
 );
 
 // 3. User Management (Admin + Self profile access)
@@ -357,6 +391,7 @@ v1Router.delete(
 );
 v1Router.get('/notifications', requireV1Auth, cmsController.listNotifications);
 v1Router.patch('/notifications/:id/read', requireV1Auth, cmsController.markNotificationRead);
+v1Router.post('/notifications/read-all', requireV1Auth, cmsController.markAllNotificationsRead);
 v1Router.get(
   '/audit-logs',
   requireV1Auth,

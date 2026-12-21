@@ -2,19 +2,22 @@ import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import {
   getProjectProgressStageMeta,
-  PROJECT_PROGRESS_STAGES,
+  resolveTenStageTimeline,
 } from '../../lib/customerPortalDomain';
 
 export function ProjectProgressTimeline({
   stage,
   progressPct,
+  paymentPaid,
   compact = false,
 }: {
   stage: string;
   progressPct?: number;
+  paymentPaid?: boolean;
   compact?: boolean;
 }) {
   const activeMeta = getProjectProgressStageMeta(stage);
+  const steps = resolveTenStageTimeline(stage, paymentPaid);
   const pct =
     typeof progressPct === 'number'
       ? Math.max(0, Math.min(100, progressPct))
@@ -39,18 +42,16 @@ export function ProjectProgressTimeline({
       </div>
 
       <ol
-        aria-label="Timeline progres pekerjaan 7 tahap"
+        aria-label="Timeline progres pekerjaan 10 tahap"
         className={
           compact
-            ? 'flex flex-wrap gap-1.5'
-            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-px bg-[#D8D2C8] border border-[#D8D2C8]'
+            ? 'grid grid-cols-2 sm:grid-cols-5 gap-1.5'
+            : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-px bg-[#D8D2C8] border border-[#D8D2C8]'
         }
       >
-        {PROJECT_PROGRESS_STAGES.map((step) => {
-          const isDone =
-            step.order < activeMeta.order ||
-            (stage === 'HANDOVER' && step.order === 7 && pct >= 100);
-          const isCurrent = step.order === activeMeta.order && !isDone;
+        {steps.map((step) => {
+          const isDone = step.status === 'COMPLETED';
+          const isCurrent = step.status === 'CURRENT';
 
           return (
             <li
@@ -68,16 +69,14 @@ export function ProjectProgressTimeline({
               <div className="flex items-center gap-1 text-[11px] font-semibold">
                 {isDone && <CheckCircle2 className="h-3 w-3 shrink-0 text-[#1E4D3B]" />}
                 <span className="font-mono shrink-0">{step.order}.</span>
-                <span className={compact ? 'whitespace-nowrap' : 'truncate'}>{step.label}</span>
+                <span className={compact ? 'whitespace-nowrap truncate' : 'truncate'}>
+                  {step.label}
+                </span>
               </div>
               {!compact && (
                 <p
                   className={`text-[10px] leading-snug mt-1 ${
-                    isCurrent
-                      ? 'text-[#F7F5F0]/75'
-                      : isDone
-                        ? 'text-[#5C5855]'
-                        : 'text-[#5C5855]'
+                    isCurrent ? 'text-[#F7F5F0]/80' : 'text-[#5C5855]'
                   }`}
                 >
                   {step.description}

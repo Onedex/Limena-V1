@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+  Award,
   Bell,
+  BookOpenCheck,
   Briefcase,
   Check,
   CheckCheck,
@@ -11,14 +13,17 @@ import {
   Download,
   FileCheck2,
   FileSignature,
+  FileUp,
   FolderKanban,
+  HelpCircle,
   History,
   LayoutDashboard,
+  MessageSquare,
   MessageSquarePlus,
   Package,
-  ReceiptText,
   RotateCcw,
   ShieldCheck,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -48,7 +53,7 @@ import {
 } from '../components/StateViews';
 import { AccountSecuritySection } from '../components/auth/AccountSecuritySection';
 import { CustomerLayout, PublicLayout } from '../layouts/Layouts';
-import { StatusBadge, type SidebarNavItem } from '../components/ds';
+import { FormField, StatusBadge, type SidebarNavItem } from '../components/ds';
 import {
   ServiceRequestForm,
   type KaryaServiceOption,
@@ -59,15 +64,27 @@ import {
 } from '../components/karya/WorkflowAndContract';
 import { ProjectProgressTimeline } from '../components/customer/ProjectProgressTimeline';
 import { CustomerProjectDetailPanel } from '../components/customer/CustomerProjectDetailPanel';
+import {
+  CustomerCatalogSection,
+  CustomerCertificatesSection,
+  CustomerConsultationsSection,
+  CustomerProfileSection,
+  CustomerSupportSection,
+} from '../components/customer/CustomerPortalSections';
 
 type PortalTab =
   | 'dashboard'
-  | 'requests'
-  | 'projects'
-  | 'quotations'
-  | 'contracts'
-  | 'deliverables'
+  | 'profile'
+  | 'catalog'
+  | 'consultations'
   | 'orders'
+  | 'documents'
+  | 'progress'
+  | 'revisions'
+  | 'deliverables'
+  | 'certificates'
+  | 'payments'
+  | 'support'
   | 'security';
 
 export function CustomerPortalPage() {
@@ -78,9 +95,24 @@ export function CustomerPortalPage() {
 
   const preselectedServiceId = Number(searchParams.get('serviceId') || 0);
   const [activeTab, setActiveTab] = useState<PortalTab>(
-    preselectedServiceId > 0 ? 'requests' : 'dashboard',
+    preselectedServiceId > 0 ? 'orders' : 'dashboard',
+  );
+  const [ordersSubTab, setOrdersSubTab] = useState<
+    'service-requests' | 'new-request' | 'quotations' | 'contracts' | 'book-orders'
+  >(preselectedServiceId > 0 ? 'new-request' : 'service-requests');
+  const [pickedCatalogServiceId, setPickedCatalogServiceId] = useState<number>(
+    preselectedServiceId || 0,
   );
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+
+  // Quick document upload inside Dokumen & Naskah tab
+  const [docUploadProjectId, setDocUploadProjectId] = useState<string>('');
+  const [docTitle, setDocTitle] = useState('');
+  const [docCategory, setDocCategory] = useState<'BRIEF' | 'DRAFT' | 'REFERENCE' | 'REVISION' | 'OTHER'>('DRAFT');
+  const [docNotes, setDocNotes] = useState('');
+  const [docAssetId, setDocAssetId] = useState<number | null>(null);
+  const [docFileName, setDocFileName] = useState('');
+  const [uploadingDoc, setUploadingDoc] = useState(false);
 
   // Quotation response modal
   const [quoActionTarget, setQuoActionTarget] = useState<{
@@ -128,8 +160,7 @@ export function CustomerPortalPage() {
 
   const requestsQuery = useQuery({
     queryKey: ['customer-karya-requests'],
-    enabled:
-      isCustomer && (activeTab === 'requests' || activeTab === 'quotations'),
+    enabled: isCustomer && (activeTab === 'orders' || activeTab === 'payments'),
     queryFn: async () => {
       const res = await authFetch('/api/karya/requests');
       if (!res.ok) throw new Error('Gagal memuat permintaan layanan.');
@@ -139,7 +170,11 @@ export function CustomerPortalPage() {
 
   const projectsQuery = useQuery({
     queryKey: ['customer-projects'],
-    enabled: isCustomer && activeTab === 'projects',
+    enabled:
+      isCustomer &&
+      (activeTab === 'progress' ||
+        activeTab === 'documents' ||
+        activeTab === 'revisions'),
     queryFn: async () => {
       const res = await authFetch('/api/customer/projects');
       if (!res.ok) throw new Error('Gagal memuat daftar proyek.');
@@ -149,7 +184,7 @@ export function CustomerPortalPage() {
 
   const contractsQuery = useQuery({
     queryKey: ['customer-contracts'],
-    enabled: isCustomer && activeTab === 'contracts',
+    enabled: isCustomer && (activeTab === 'orders' || activeTab === 'payments'),
     queryFn: async () => {
       const res = await authFetch('/api/customer/contracts');
       if (!res.ok) throw new Error('Gagal memuat kontrak.');
@@ -159,7 +194,7 @@ export function CustomerPortalPage() {
 
   const invoicesQuery = useQuery({
     queryKey: ['customer-invoices-payments'],
-    enabled: isCustomer && activeTab === 'contracts',
+    enabled: isCustomer && (activeTab === 'payments' || activeTab === 'orders'),
     queryFn: async () => {
       const res = await authFetch('/api/customer/invoices');
       if (!res.ok) throw new Error('Gagal memuat daftar invoice & pembayaran.');
@@ -169,7 +204,8 @@ export function CustomerPortalPage() {
 
   const deliverablesQuery = useQuery({
     queryKey: ['customer-deliverables'],
-    enabled: isCustomer && activeTab === 'deliverables',
+    enabled:
+      isCustomer && (activeTab === 'deliverables' || activeTab === 'revisions'),
     queryFn: async () => {
       const res = await authFetch('/api/customer/deliverables');
       if (!res.ok) throw new Error('Gagal memuat deliverables.');
@@ -177,12 +213,12 @@ export function CustomerPortalPage() {
     },
   });
 
-  const ordersQuery = useQuery({
-    queryKey: ['customer-orders'],
+  const bookOrdersQuery = useQuery({
+    queryKey: ['customer-book-orders'],
     enabled: isCustomer && activeTab === 'orders',
     queryFn: async () => {
-      const res = await authFetch('/api/orders');
-      if (!res.ok) throw new Error('Gagal memuat riwayat pesanan.');
+      const res = await authFetch('/api/customer/book-orders');
+      if (!res.ok) throw new Error('Gagal memuat pesanan buku.');
       return res.json();
     },
   });
@@ -194,7 +230,7 @@ export function CustomerPortalPage() {
     queryClient.invalidateQueries({ queryKey: ['customer-contracts'] });
     queryClient.invalidateQueries({ queryKey: ['customer-invoices-payments'] });
     queryClient.invalidateQueries({ queryKey: ['customer-deliverables'] });
-    queryClient.invalidateQueries({ queryKey: ['customer-orders'] });
+    queryClient.invalidateQueries({ queryKey: ['customer-book-orders'] });
   };
 
   const respondQuotationMutation = useMutation({
@@ -324,6 +360,35 @@ export function CustomerPortalPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const uploadDocToProjectMutation = useMutation({
+    mutationFn: async () => {
+      if (!docUploadProjectId || !docAssetId) {
+        throw new Error('Pilih proyek dan unggah berkas terlebih dahulu.');
+      }
+      const res = await authFetch(`/api/customer/projects/${docUploadProjectId}/documents`, {
+        method: 'POST',
+        body: JSON.stringify({
+          fileAssetId: docAssetId,
+          category: docCategory,
+          title: docTitle.trim(),
+          notes: docNotes.trim() || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal mengaitkan dokumen ke proyek.');
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('Dokumen / naskah berhasil disimpan ke ruang proyek.');
+      setDocTitle('');
+      setDocNotes('');
+      setDocAssetId(null);
+      setDocFileName('');
+      invalidateAll();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
   const markNotifReadMutation = useMutation({
     mutationFn: async (notifId: string) => {
       await authFetch(`/api/customer/notifications/${notifId}/read`, {
@@ -363,6 +428,29 @@ export function CustomerPortalPage() {
     }
   };
 
+  const handleUploadProjectDocFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingDoc(true);
+    try {
+      const uploaded = await uploadSecureProjectFile({
+        file,
+        entityType: 'PROJECT_DOCUMENT',
+      });
+      setDocAssetId(uploaded.id);
+      setDocFileName(uploaded.originalName);
+      if (!docTitle.trim()) {
+        setDocTitle(uploaded.originalName.replace(/\.[^.]+$/, ''));
+      }
+      toast.success(`Berkas "${uploaded.originalName}" terunggah secara aman.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengunggah dokumen.');
+    } finally {
+      setUploadingDoc(false);
+    }
+  };
+
   if (authLoading) {
     return (
       <PublicLayout>
@@ -380,7 +468,7 @@ export function CustomerPortalPage() {
           <AuthGate
             accent="karya"
             title="Portal Pelanggan Limena Karya"
-            description="Portal khusus akun Pelanggan (Customer). Masuk untuk memantau proyek aktif, quotation, kontrak, deliverables, invoice, dan pesanan buku."
+            description="Portal khusus akun Pelanggan (Customer). Masuk untuk memantau proyek aktif, konsultasi, quotation, kontrak, deliverables, sertifikat, tagihan, dan pesanan buku."
           />
         </div>
       </PublicLayout>
@@ -405,6 +493,7 @@ export function CustomerPortalPage() {
   const navItems: SidebarNavItem[] = [
     {
       id: 'dashboard',
+      group: 'Ringkasan',
       label: 'Dashboard',
       icon: <LayoutDashboard className="h-4 w-4 shrink-0" />,
       badge:
@@ -413,42 +502,79 @@ export function CustomerPortalPage() {
           : undefined,
     },
     {
-      id: 'projects',
-      label: 'Proyek Saya',
+      id: 'profile',
+      group: 'Ringkasan',
+      label: 'Profil Saya',
+      icon: <UserCircle2 className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'catalog',
+      group: 'Layanan & Pesanan',
+      label: 'Katalog Layanan',
+      icon: <BookOpenCheck className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'consultations',
+      group: 'Layanan & Pesanan',
+      label: 'Konsultasi',
+      icon: <MessageSquare className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'orders',
+      group: 'Layanan & Pesanan',
+      label: 'Pesanan Saya',
+      icon: <Package className="h-4 w-4 shrink-0" />,
+      badge:
+        metrics?.quotationsPending > 0 ? metrics.quotationsPending : undefined,
+    },
+    {
+      id: 'documents',
+      group: 'Pengerjaan & Hasil',
+      label: 'Dokumen & Naskah',
+      icon: <FileUp className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'progress',
+      group: 'Pengerjaan & Hasil',
+      label: 'Progres Pengerjaan',
       icon: <FolderKanban className="h-4 w-4 shrink-0" />,
       badge:
         metrics?.activeProjectsTotal > 0 ? metrics.activeProjectsTotal : undefined,
     },
     {
-      id: 'quotations',
-      label: 'Quotation',
-      icon: <ReceiptText className="h-4 w-4 shrink-0" />,
-      badge:
-        metrics?.quotationsPending > 0 ? metrics.quotationsPending : undefined,
+      id: 'revisions',
+      group: 'Pengerjaan & Hasil',
+      label: 'Revisi',
+      icon: <RotateCcw className="h-4 w-4 shrink-0" />,
     },
     {
-      id: 'contracts',
-      label: 'Kontrak & Invoice',
+      id: 'deliverables',
+      group: 'Pengerjaan & Hasil',
+      label: 'Hasil Pekerjaan',
+      icon: <FileCheck2 className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'certificates',
+      group: 'Sertifikat & Tagihan',
+      label: 'Sertifikat',
+      icon: <Award className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'payments',
+      group: 'Sertifikat & Tagihan',
+      label: 'Pembayaran',
       icon: <CreditCard className="h-4 w-4 shrink-0" />,
       badge: metrics?.invoicesUnpaid > 0 ? metrics.invoicesUnpaid : undefined,
     },
     {
-      id: 'deliverables',
-      label: 'Deliverables',
-      icon: <FileCheck2 className="h-4 w-4 shrink-0" />,
-    },
-    {
-      id: 'requests',
-      label: 'Pengajuan Layanan',
-      icon: <Briefcase className="h-4 w-4 shrink-0" />,
-    },
-    {
-      id: 'orders',
-      label: 'Pesanan Buku',
-      icon: <Package className="h-4 w-4 shrink-0" />,
+      id: 'support',
+      group: 'Bantuan & Akun',
+      label: 'Bantuan',
+      icon: <HelpCircle className="h-4 w-4 shrink-0" />,
     },
     {
       id: 'security',
+      group: 'Bantuan & Akun',
       label: 'Keamanan & Sesi',
       icon: <ShieldCheck className="h-4 w-4 shrink-0" />,
     },
@@ -457,31 +583,52 @@ export function CustomerPortalPage() {
   const tabMeta: Record<PortalTab, { title: string; subtitle: string }> = {
     dashboard: {
       title: `Selamat datang, ${dbUser?.name || 'Pelanggan'}`,
-      subtitle: 'Ringkasan layanan, quotation, proyek aktif, tagihan, dan persetujuan Anda.',
+      subtitle:
+        'Ringkasan pesanan layanan & buku, status pekerjaan, tagihan, sertifikat, dan notifikasi Anda.',
     },
-    projects: {
-      title: 'Manajemen Proyek & Progres',
-      subtitle: 'Pantau timeline 7 tahap, unggah dokumen aman, kirim brief, komentar, dan revisi.',
+    profile: {
+      title: 'Profil Saya',
+      subtitle: 'Kelola nama, WhatsApp, alamat pengiriman, instansi, dan kata sandi akun.',
     },
-    quotations: {
-      title: 'Penawaran Resmi (Quotation)',
-      subtitle: 'Tinjau rincian biaya serta setujui, tolak, atau ajukan penyesuaian penawaran.',
+    catalog: {
+      title: 'Katalog Layanan Limena Karya',
+      subtitle: 'Paket penerbitan, harga resmi, fasilitas, dan add-on dari skema Limena Karya.',
     },
-    contracts: {
-      title: 'Kontrak Digital & Invoice',
-      subtitle: 'Periksa versi kontrak, tanda tangan digital, tagihan, dan riwayat pembayaran.',
-    },
-    deliverables: {
-      title: 'Deliverables & Hasil Pekerjaan',
-      subtitle: 'Unduh berkas hasil kerja secara aman, setujui, atau ajukan revisi sesuai kontrak.',
-    },
-    requests: {
-      title: 'Pengajuan Layanan Limena Karya',
-      subtitle: 'Request → Review → Quotation → Approval → Contract → Invoice → Payment → Production',
+    consultations: {
+      title: 'Konsultasi Penerbitan',
+      subtitle: 'Kirim kebutuhan naskah Anda dan pantau balasan konsultan editorial.',
     },
     orders: {
-      title: 'Pesanan Toko Buku LIMENA',
-      subtitle: 'Riwayat pembelian buku dan status pengiriman pesanan Anda.',
+      title: 'Pesanan Saya',
+      subtitle: 'Kelola pesanan layanan, quotation, kontrak digital, serta pesanan buku toko online.',
+    },
+    documents: {
+      title: 'Dokumen & Naskah',
+      subtitle: 'Unggah naskah atau dokumen pendukung ke proyek Anda dengan akses terlindungi.',
+    },
+    progress: {
+      title: 'Progres Pengerjaan (10 Tahap)',
+      subtitle: 'Pantau perkembangan produksi dari Pesanan diterima hingga Selesai beserta ruang diskusi.',
+    },
+    revisions: {
+      title: 'Revisi Hasil Pekerjaan',
+      subtitle: 'Ajukan catatan revisi sesuai kuota kontrak dan pantau putaran revisi proyek.',
+    },
+    deliverables: {
+      title: 'Hasil Pekerjaan (Deliverables)',
+      subtitle: 'Unduh berkas hasil kerja secara terlindungi, setujui, atau minta penyempurnaan.',
+    },
+    certificates: {
+      title: 'Sertifikat Penerbitan & HKI',
+      subtitle: 'Akses sertifikat digital, status pengiriman sertifikat fisik, dan bukti HKI.',
+    },
+    payments: {
+      title: 'Tagihan & Pembayaran',
+      subtitle: 'Lihat rincian invoice, unggah bukti transfer, dan pantau status verifikasi Admin.',
+    },
+    support: {
+      title: 'Bantuan Pelanggan',
+      subtitle: 'Sampaikan kendala atau pertanyaan langsung kepada tim Admin LIMENA.',
     },
     security: {
       title: 'Keamanan Akun & Sesi',
@@ -489,7 +636,6 @@ export function CustomerPortalPage() {
     },
   };
 
-  // Flatten quotations for dedicated Quotation tab
   const allQuotations = (requestsQuery.data?.serviceRequests ?? []).flatMap((sr: any) =>
     (sr.quotations ?? []).map((q: any) => ({
       ...q,
@@ -499,13 +645,27 @@ export function CustomerPortalPage() {
     })),
   );
 
+  const navigateDashboardShortcut = (linkTab: string) => {
+    if (linkTab === 'quotations') {
+      setActiveTab('orders');
+      setOrdersSubTab('quotations');
+    } else if (linkTab === 'contracts') {
+      setActiveTab('orders');
+      setOrdersSubTab('contracts');
+    } else if (linkTab === 'deliverables') {
+      setActiveTab('deliverables');
+    } else {
+      setActiveTab('progress');
+    }
+  };
+
   return (
     <CustomerLayout
       navItems={navItems}
       activeNavId={activeTab}
       onNavSelect={(id) => {
         setActiveTab(id as PortalTab);
-        if (id !== 'projects') setSelectedProjectId(null);
+        if (id !== 'progress') setSelectedProjectId(null);
       }}
       title={tabMeta[activeTab].title}
       subtitle={tabMeta[activeTab].subtitle}
@@ -516,7 +676,14 @@ export function CustomerPortalPage() {
         { label: tabMeta[activeTab].title },
       ]}
       actions={
-        <Button size="sm" variant="default" onClick={() => setActiveTab('requests')}>
+        <Button
+          size="sm"
+          variant="default"
+          onClick={() => {
+            setActiveTab('orders');
+            setOrdersSubTab('new-request');
+          }}
+        >
           <Briefcase className="h-3.5 w-3.5" />
           Ajukan Layanan
         </Button>
@@ -540,43 +707,40 @@ export function CustomerPortalPage() {
                 <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
                   {[
                     {
-                      label: 'Permintaan Layanan',
+                      label: 'Pesanan Layanan',
                       value: metrics.serviceRequestsTotal,
-                      sub: 'Total pengajuan',
-                      tab: 'requests' as PortalTab,
+                      sub: `${metrics.bookOrdersTotal ?? 0} pesanan buku`,
+                      tab: 'orders' as PortalTab,
                     },
                     {
-                      label: 'Quotation',
-                      value: metrics.quotationsTotal,
-                      sub: `${metrics.quotationsPending} menunggu`,
-                      tab: 'quotations' as PortalTab,
-                    },
-                    {
-                      label: 'Proyek Aktif',
+                      label: 'Pekerjaan Aktif',
                       value: metrics.activeProjectsTotal,
                       sub: `Dari ${metrics.projectsTotal} proyek`,
-                      tab: 'projects' as PortalTab,
+                      tab: 'progress' as PortalTab,
                     },
                     {
-                      label: 'Invoice',
-                      value: metrics.invoicesTotal,
-                      sub:
-                        metrics.invoicesUnpaid > 0
-                          ? `${metrics.invoicesUnpaid} belum lunas`
-                          : 'Semua terbayar',
-                      tab: 'contracts' as PortalTab,
-                    },
-                    {
-                      label: 'Pembayaran',
-                      value: metrics.paymentsVerifiedTotal,
-                      sub: `${metrics.paymentsAwaitingVerification} verifikasi`,
-                      tab: 'contracts' as PortalTab,
+                      label: 'Tagihan Belum Lunas',
+                      value: metrics.invoicesUnpaid,
+                      sub: formatIdr(metrics.invoicesUnpaidAmountIdr ?? 0),
+                      tab: 'payments' as PortalTab,
                     },
                     {
                       label: 'Perlu Persetujuan',
                       value: metrics.pendingApprovalsTotal,
-                      sub: 'Aksi pelanggan',
+                      sub: 'Quotation / kontrak / hasil',
                       tab: 'deliverables' as PortalTab,
+                    },
+                    {
+                      label: 'Konsultasi',
+                      value: metrics.consultationsTotal ?? 0,
+                      sub: 'Riwayat konsultasi',
+                      tab: 'consultations' as PortalTab,
+                    },
+                    {
+                      label: 'Sertifikat',
+                      value: metrics.certificatesTotal ?? 0,
+                      sub: 'Digital & HKI',
+                      tab: 'certificates' as PortalTab,
                     },
                   ].map((kpi) => (
                     <button
@@ -591,20 +755,21 @@ export function CustomerPortalPage() {
                       <p className="font-editorial text-3xl font-normal text-[#141414] tabular-nums">
                         {kpi.value}
                       </p>
-                      <p className="text-[11px] text-[#6B1D2A]">{kpi.sub}</p>
+                      <p className="text-[11px] text-[#6B1D2A] tabular-nums truncate">
+                        {kpi.sub}
+                      </p>
                     </button>
                   ))}
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  {/* Pending Approvals + Active Projects */}
                   <div className="lg:col-span-7 space-y-6">
                     <section className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <h2 className="font-editorial text-xl font-normal text-[#141414]">
                           Pekerjaan Menunggu Persetujuan
                         </h2>
-                        <span className="font-mono text-xs text-[#5C5855]">
+                        <span className="font-mono text-xs text-[#5C5855] tabular-nums shrink-0 whitespace-nowrap">
                           {dashboardQuery.data.pendingApprovals.length} item
                         </span>
                       </div>
@@ -635,9 +800,9 @@ export function CustomerPortalPage() {
                                 onClick={() => {
                                   if (item.projectId) {
                                     setSelectedProjectId(item.projectId);
-                                    setActiveTab('projects');
+                                    setActiveTab('progress');
                                   } else {
-                                    setActiveTab(item.linkTab);
+                                    navigateDashboardShortcut(item.linkTab);
                                   }
                                 }}
                               >
@@ -652,11 +817,11 @@ export function CustomerPortalPage() {
                     <section className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <h2 className="font-editorial text-xl font-normal text-[#141414]">
-                          Proyek Aktif
+                          Proyek & Progres Terbaru
                         </h2>
                         <button
                           type="button"
-                          onClick={() => setActiveTab('projects')}
+                          onClick={() => setActiveTab('progress')}
                           className="text-xs font-semibold text-[#6B1D2A] hover:underline cursor-pointer"
                         >
                           Lihat Semua
@@ -665,7 +830,7 @@ export function CustomerPortalPage() {
 
                       {dashboardQuery.data.activeProjects.length === 0 ? (
                         <p className="text-sm text-[#5C5855]">
-                          Belum ada proyek aktif. Proyek otomatis terbentuk setelah kontrak disetujui dan invoice diterbitkan.
+                          Belum ada proyek aktif. Proyek otomatis terbentuk setelah kontrak disetujui atau pesanan dikonfirmasi.
                         </p>
                       ) : (
                         <div className="space-y-4">
@@ -688,10 +853,10 @@ export function CustomerPortalPage() {
                                   variant="outline"
                                   onClick={() => {
                                     setSelectedProjectId(proj.id);
-                                    setActiveTab('projects');
+                                    setActiveTab('progress');
                                   }}
                                 >
-                                  Buka Ruang Proyek
+                                  Detail Progres
                                 </Button>
                               </div>
                               <ProjectProgressTimeline
@@ -769,8 +934,527 @@ export function CustomerPortalPage() {
           </div>
         )}
 
-        {/* 2. MANAJEMEN PROYEK + 5. TIMELINE 7 TAHAP */}
-        {activeTab === 'projects' &&
+        {/* 2. PROFIL SAYA */}
+        {activeTab === 'profile' && <CustomerProfileSection />}
+
+        {/* 3. KATALOG LAYANAN */}
+        {activeTab === 'catalog' && (
+          <CustomerCatalogSection
+            services={servicesQuery.data?.services ?? []}
+            onSelectService={(serviceId) => {
+              setPickedCatalogServiceId(serviceId);
+              setActiveTab('orders');
+              setOrdersSubTab('new-request');
+            }}
+          />
+        )}
+
+        {/* 4. KONSULTASI */}
+        {activeTab === 'consultations' && <CustomerConsultationsSection />}
+
+        {/* 5. PESANAN SAYA (LAYANAN, QUOTATION, KONTRAK, BUKU) */}
+        {activeTab === 'orders' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap gap-2 border-b border-[#D8D2C8] pb-3">
+              {[
+                { id: 'service-requests', label: 'Pesanan Layanan' },
+                { id: 'new-request', label: '+ Ajukan Layanan' },
+                { id: 'quotations', label: `Quotation (${allQuotations.length})` },
+                {
+                  id: 'contracts',
+                  label: `Kontrak Digital (${contractsQuery.data?.contracts?.length ?? 0})`,
+                },
+                {
+                  id: 'book-orders',
+                  label: `Pesanan Buku (${bookOrdersQuery.data?.orders?.length ?? 0})`,
+                },
+              ].map((t) => (
+                <Button
+                  key={t.id}
+                  size="sm"
+                  variant={ordersSubTab === t.id ? 'default' : 'outline'}
+                  onClick={() => setOrdersSubTab(t.id as any)}
+                >
+                  {t.label}
+                </Button>
+              ))}
+            </div>
+
+            {ordersSubTab === 'new-request' && (
+              <div className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 max-w-3xl space-y-4">
+                <h2 className="font-editorial text-2xl font-normal text-[#141414]">
+                  Ajukan Pesanan Layanan Baru
+                </h2>
+                <ServiceRequestForm
+                  compact
+                  services={servicesQuery.data?.services ?? []}
+                  selectedServiceId={pickedCatalogServiceId || undefined}
+                  onSuccess={() => {
+                    invalidateAll();
+                    setOrdersSubTab('service-requests');
+                  }}
+                />
+              </div>
+            )}
+
+            {ordersSubTab === 'service-requests' && (
+              <div className="space-y-4">
+                {requestsQuery.isLoading && (
+                  <LoadingState label="Memuat pesanan layanan..." />
+                )}
+                {requestsQuery.data?.serviceRequests?.length === 0 && (
+                  <EmptyState
+                    title="Belum ada pesanan layanan"
+                    description="Pilih menu + Ajukan Layanan atau lihat Katalog Layanan untuk memulai pesanan penerbitan."
+                  />
+                )}
+                {(requestsQuery.data?.serviceRequests ?? []).map((sr: any) => {
+                  const statusMeta = getKaryaStatusMeta(sr.status);
+                  return (
+                    <div
+                      key={sr.id}
+                      className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs text-[#5C5855]">
+                            <span className="font-mono font-semibold text-[#141414]">
+                              {sr.code}
+                            </span>{' '}
+                            · <span className="text-[#6B1D2A]">{sr.serviceName}</span>
+                            {' · '}
+                            {new Date(sr.createdAt).toLocaleDateString('id-ID')}
+                          </p>
+                          <h3 className="font-editorial text-2xl font-normal text-[#141414] mt-1">
+                            {sr.projectTitle}
+                          </h3>
+                        </div>
+                        <StatusBadge
+                          status={sr.status}
+                          label={statusMeta.label}
+                          tone={statusMeta.tone}
+                        />
+                      </div>
+                      <KaryaWorkflowStepper status={sr.status} />
+                      {sr.workflowLogs?.length > 0 && (
+                        <div className="border-t border-[#D8D2C8] pt-3 space-y-1">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5C5855] inline-flex items-center gap-1">
+                            <History className="h-3 w-3" />
+                            Riwayat Alur
+                          </p>
+                          {sr.workflowLogs.slice(0, 3).map((log: any) => (
+                            <p key={log.id} className="text-[11px] text-[#5C5855]">
+                              <span className="font-mono text-[#141414]">{log.stage}</span> ·{' '}
+                              {log.note}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {ordersSubTab === 'quotations' && (
+              <div className="space-y-4">
+                {requestsQuery.isLoading && <LoadingState label="Memuat quotation..." />}
+                {!requestsQuery.isLoading && allQuotations.length === 0 && (
+                  <EmptyState
+                    title="Belum ada penawaran (quotation)"
+                    description="Quotation resmi dari Admin akan tampil di sini setelah permintaan Anda ditinjau."
+                  />
+                )}
+                {allQuotations.map((q: any) => (
+                  <div
+                    key={q.id}
+                    className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <p className="text-xs text-[#5C5855]">
+                          <span className="font-mono font-semibold text-[#141414]">
+                            {q.code}
+                          </span>{' '}
+                          (Rev #{q.revisionNumber ?? 1}) · {q.serviceRequestCode} ·{' '}
+                          <span className="text-[#6B1D2A]">{q.serviceName}</span>
+                        </p>
+                        <h3 className="font-editorial text-2xl font-normal text-[#141414] mt-1">
+                          {q.projectTitle}
+                        </h3>
+                      </div>
+                      <div className="text-right">
+                        <StatusBadge
+                          status={q.status}
+                          label={q.status}
+                          tone={
+                            q.status === 'APPROVED'
+                              ? 'karya'
+                              : q.status === 'REJECTED'
+                                ? 'coral'
+                                : q.status === 'SENT'
+                                  ? 'gold'
+                                  : 'neutral'
+                          }
+                        />
+                        <p className="text-2xl font-semibold text-[#6B1D2A] tabular-nums mt-1">
+                          {formatIdr(q.amountIdr)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {q.items?.length > 0 && (
+                      <div className="rounded-none border border-[#D8D2C8] divide-y divide-[#D8D2C8] text-xs">
+                        {q.items.map((it: any) => (
+                          <div
+                            key={it.id}
+                            className="flex items-center justify-between gap-2 px-4 py-2"
+                          >
+                            <span>
+                              <span className="font-mono text-[10px] text-[#5C5855] mr-1.5">
+                                [{it.itemType || 'SERVICE'}]
+                              </span>
+                              {it.description} &times; {it.quantity}
+                            </span>
+                            <span className="font-mono tabular-nums font-medium">
+                              {formatIdr(it.subtotalIdr)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-sm text-[#141414]">{q.scopeSummary}</p>
+                    <p className="text-xs text-[#5C5855] tabular-nums">
+                      Estimasi {q.estimatedDays} hari kerja · Berlaku hingga {q.validUntil}
+                    </p>
+
+                    {q.status === 'SENT' && (
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-[#D8D2C8]">
+                        <Button
+                          size="sm"
+                          variant="default"
+                          disabled={respondQuotationMutation.isPending}
+                          onClick={() =>
+                            respondQuotationMutation.mutate({
+                              quotationId: q.id,
+                              decision: 'APPROVE',
+                            })
+                          }
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          Setujui Penawaran
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setQuoNotes('');
+                            setQuoActionTarget({
+                              quotation: q,
+                              decision: 'REQUEST_ADJUSTMENT',
+                            });
+                          }}
+                        >
+                          <MessageSquarePlus className="h-3.5 w-3.5" />
+                          Minta Perubahan
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setQuoNotes('');
+                            setQuoActionTarget({ quotation: q, decision: 'REJECT' });
+                          }}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Tolak
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {ordersSubTab === 'contracts' && (
+              <div className="space-y-4">
+                {contractsQuery.isLoading && <LoadingState label="Memuat kontrak..." />}
+                {contractsQuery.data?.contracts?.length === 0 && (
+                  <EmptyState
+                    title="Belum ada kontrak digital"
+                    description="Kontrak digital beserta riwayat versinya akan ditampilkan setelah quotation disetujui."
+                  />
+                )}
+                {(contractsQuery.data?.contracts ?? []).map((c: any) => (
+                  <div
+                    key={c.id}
+                    className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="text-xs text-[#5C5855]">
+                          <span className="font-mono font-semibold text-[#141414]">
+                            {c.code}
+                          </span>{' '}
+                          · Versi {c.versionNumber ?? 1}
+                          {c.isGhostwriting ? ' · Ghostwriting' : ''}
+                        </p>
+                        <h3 className="font-editorial text-xl font-normal text-[#141414] mt-1">
+                          {c.title}
+                        </h3>
+                        {c.totalValueIdr && (
+                          <p className="text-sm font-semibold text-[#6B1D2A] tabular-nums mt-1">
+                            Nilai Kontrak: {formatIdr(c.totalValueIdr)}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <StatusBadge
+                          status={c.approvalStatus}
+                          label={
+                            c.approvalStatus === 'SIGNED'
+                              ? 'Disetujui & Ditandatangani'
+                              : c.approvalStatus === 'REVISION_REQUESTED'
+                                ? 'Revisi Diminta'
+                                : 'Menunggu Persetujuan'
+                          }
+                          tone={
+                            c.approvalStatus === 'SIGNED'
+                              ? 'karya'
+                              : c.approvalStatus === 'REVISION_REQUESTED'
+                                ? 'coral'
+                                : 'gold'
+                          }
+                        />
+                        {c.serviceRequestId && (
+                          <Button
+                            size="sm"
+                            variant={c.approvalStatus === 'SIGNED' ? 'outline' : 'pustaka'}
+                            onClick={() => {
+                              setContractTarget(c);
+                              setSignedName(dbUser?.name || '');
+                              setTermsAccepted(false);
+                              setCopyrightAgreed(Boolean(c.copyrightTransferAgreed));
+                              setContractNotes('');
+                            }}
+                          >
+                            <FileSignature className="h-3.5 w-3.5" />
+                            {c.approvalStatus === 'SIGNED'
+                              ? 'Lihat Kontrak'
+                              : 'Tinjau & Tanda Tangan'}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {ordersSubTab === 'book-orders' && (
+              <div className="space-y-4">
+                {bookOrdersQuery.isLoading && (
+                  <LoadingState label="Memuat pesanan buku..." />
+                )}
+                {bookOrdersQuery.data?.orders?.length === 0 && (
+                  <EmptyState
+                    title="Belum ada pesanan buku"
+                    description="Pesanan buku Anda dari Toko Buku LIMENA akan tampil di sini."
+                  />
+                )}
+                {(bookOrdersQuery.data?.orders ?? []).map((order: any) => (
+                  <div
+                    key={order.id}
+                    className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-3"
+                  >
+                    <div className="flex flex-wrap justify-between gap-4">
+                      <div>
+                        <p className="font-mono text-xs text-[#6B1D2A]">
+                          {order.code} · {new Date(order.createdAt).toLocaleDateString('id-ID')}
+                        </p>
+                        <p className="font-semibold text-[#141414] mt-0.5">
+                          Penerima: {order.recipientName} ({order.phone})
+                        </p>
+                        <p className="text-xs text-[#5C5855]">{order.shippingAddress}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-lg font-semibold text-[#141414] tabular-nums">
+                          {formatIdr(order.totalIdr)}
+                        </p>
+                        <StatusBadge
+                          status={order.status}
+                          tone={order.status === 'COMPLETED' ? 'karya' : 'gold'}
+                        />
+                      </div>
+                    </div>
+                    {Array.isArray(order.items) && order.items.length > 0 && (
+                      <div className="border-t border-[#D8D2C8] pt-3 space-y-1 text-xs">
+                        {order.items.map((it: any) => (
+                          <div key={it.id} className="flex justify-between gap-2">
+                            <span className="text-[#141414]">
+                              {it.bookTitle} &times; {it.quantity}
+                            </span>
+                            <span className="font-mono tabular-nums text-[#5C5855]">
+                              {formatIdr(it.subtotalIdr)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {order.shipment && (
+                      <p className="text-xs text-[#5C5855] border-t border-[#D8D2C8] pt-2">
+                        Pengiriman: <strong>{order.shipment.courier}</strong> ·{' '}
+                        Status: {order.shipment.status}
+                        {order.shipment.trackingNumber
+                          ? ` · Resi ${order.shipment.trackingNumber}`
+                          : ''}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 6. DOKUMEN & NASKAH */}
+        {activeTab === 'documents' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-5 rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4">
+                <h2 className="font-editorial text-xl text-[#141414] border-b border-[#D8D2C8] pb-3">
+                  Unggah Naskah / Dokumen Proyek
+                </h2>
+                {projectsQuery.isLoading ? (
+                  <LoadingState label="Memuat proyek..." rows={2} />
+                ) : (projectsQuery.data?.projects ?? []).length === 0 ? (
+                  <p className="text-xs text-[#5C5855]">
+                    Dokumen proyek dapat diunggah setelah Anda memiliki proyek layanan aktif.
+                  </p>
+                ) : (
+                  <>
+                    <FormField label="Pilih Proyek" htmlFor="doc-proj" required>
+                      <select
+                        id="doc-proj"
+                        value={docUploadProjectId || projectsQuery.data.projects[0]?.id || ''}
+                        onChange={(e) => setDocUploadProjectId(e.target.value)}
+                        className="flex h-10 w-full rounded-none border border-[#D8D2C8] bg-[#FFFFFF] px-3 text-sm"
+                      >
+                        {projectsQuery.data.projects.map((p: any) => (
+                          <option key={p.id} value={p.id}>
+                            {p.code} — {p.title}
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+                    <FormField label="Kategori Berkas" htmlFor="doc-cat" required>
+                      <select
+                        id="doc-cat"
+                        value={docCategory}
+                        onChange={(e) => setDocCategory(e.target.value as any)}
+                        className="flex h-10 w-full rounded-none border border-[#D8D2C8] bg-[#FFFFFF] px-3 text-sm"
+                      >
+                        <option value="DRAFT">Draf Naskah</option>
+                        <option value="BRIEF">Brief / Kerangka</option>
+                        <option value="REFERENCE">Dokumen Referensi</option>
+                        <option value="REVISION">Catatan Revisi</option>
+                        <option value="OTHER">Dokumen Lainnya</option>
+                      </select>
+                    </FormField>
+                    <FormField label="Judul Dokumen" htmlFor="doc-title" required>
+                      <Input
+                        id="doc-title"
+                        value={docTitle}
+                        onChange={(e) => setDocTitle(e.target.value)}
+                        placeholder="Misal: Naskah Lengkap Bab 1-8"
+                      />
+                    </FormField>
+                    <div>
+                      <Label htmlFor="doc-file-input">Pilih File (PDF / DOCX / Gambar, maks 4MB)</Label>
+                      <input
+                        id="doc-file-input"
+                        type="file"
+                        disabled={uploadingDoc}
+                        onChange={handleUploadProjectDocFile}
+                        className="mt-1 text-xs text-[#5C5855]"
+                      />
+                      {docFileName && (
+                        <p className="text-xs text-[#1E4D3B] mt-1 font-medium">
+                          Siap dikirim: {docFileName}
+                        </p>
+                      )}
+                    </div>
+                    <FormField label="Catatan Tambahan" htmlFor="doc-notes">
+                      <Textarea
+                        id="doc-notes"
+                        rows={2}
+                        value={docNotes}
+                        onChange={(e) => setDocNotes(e.target.value)}
+                      />
+                    </FormField>
+                    <Button
+                      variant="default"
+                      className="w-full"
+                      disabled={
+                        !docAssetId ||
+                        docTitle.trim().length < 2 ||
+                        uploadingDoc ||
+                        uploadDocToProjectMutation.isPending
+                      }
+                      onClick={() => {
+                        const targetProj =
+                          docUploadProjectId || projectsQuery.data?.projects?.[0]?.id;
+                        if (!docUploadProjectId && targetProj) {
+                          setDocUploadProjectId(targetProj);
+                        }
+                        uploadDocToProjectMutation.mutate();
+                      }}
+                    >
+                      <FileUp className="h-4 w-4" />
+                      {uploadDocToProjectMutation.isPending
+                        ? 'Menyimpan...'
+                        : 'Kirim Dokumen ke Proyek'}
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                <h2 className="font-editorial text-xl text-[#141414]">
+                  Daftar Proyek & Berkas Terkait
+                </h2>
+                {(projectsQuery.data?.projects ?? []).map((p: any) => (
+                  <div
+                    key={p.id}
+                    className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-5 flex flex-wrap items-center justify-between gap-3"
+                  >
+                    <div>
+                      <p className="font-mono text-xs text-[#6B1D2A]">{p.code}</p>
+                      <p className="font-semibold text-[#141414]">{p.title}</p>
+                      <p className="text-xs text-[#5C5855] mt-0.5">
+                        {p.counts.documentsTotal} dokumen tersimpan · {p.counts.messagesTotal} pesan brief
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedProjectId(p.id);
+                        setActiveTab('progress');
+                      }}
+                    >
+                      Buka Riwayat Dokumen
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 7. PROGRES PENGERJAAN (10 TAHAP) */}
+        {activeTab === 'progress' &&
           (selectedProjectId ? (
             <CustomerProjectDetailPanel
               projectId={selectedProjectId}
@@ -834,7 +1518,7 @@ export function CustomerPortalPage() {
                           variant="default"
                           onClick={() => setSelectedProjectId(p.id)}
                         >
-                          Kelola Proyek
+                          Kelola & Diskusi
                         </Button>
                       </div>
                     </div>
@@ -847,14 +1531,9 @@ export function CustomerPortalPage() {
 
                     <div className="flex flex-wrap gap-4 text-xs text-[#5C5855] pt-1 border-t border-[#D8D2C8]">
                       <span>Deliverables: {p.counts.deliverablesTotal}</span>
-                      <span>
-                        Menunggu persetujuan: {p.counts.deliverablesPending}
-                      </span>
+                      <span>Menunggu persetujuan: {p.counts.deliverablesPending}</span>
                       <span>Dokumen: {p.counts.documentsTotal}</span>
-                      <span>Diskusi/Brief: {p.counts.messagesTotal}</span>
-                      <span>
-                        Kuota revisi: {p.revisionsUsed}/{p.revisionLimit}
-                      </span>
+                      <span>Kuota revisi: {p.revisionsUsed}/{p.revisionLimit}</span>
                     </div>
                   </article>
                 ))}
@@ -862,371 +1541,93 @@ export function CustomerPortalPage() {
             </div>
           ))}
 
-        {/* 3. QUOTATION */}
-        {activeTab === 'quotations' && (
+        {/* 8. REVISI */}
+        {activeTab === 'revisions' && (
           <div className="space-y-4">
-            {requestsQuery.isLoading && <LoadingState label="Memuat daftar quotation..." />}
-            {requestsQuery.isError && (
-              <ErrorState
-                message="Gagal memuat quotation."
-                onRetry={() => requestsQuery.refetch()}
-              />
-            )}
-            {!requestsQuery.isLoading && allQuotations.length === 0 && (
+            {deliverablesQuery.isLoading && <LoadingState label="Memuat status revisi..." />}
+            {(deliverablesQuery.data?.deliverables ?? []).length === 0 ? (
               <EmptyState
-                title="Belum ada penawaran (quotation)"
-                description="Setelah Anda mengajukan layanan, tim Limena Karya akan meninjau kebutuhan dan mengirimkan rincian quotation di sini."
+                title="Belum ada putaran revisi"
+                description="Ketika tim Limena Karya mengirimkan draf atau proof hasil pekerjaan, Anda dapat menyetujui atau mengajukan catatan revisi sesuai kuota kontrak di sini."
               />
-            )}
-            <div className="space-y-4">
-              {allQuotations.map((q: any) => (
-                <div
-                  key={q.id}
-                  className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs text-[#5C5855]">
-                        <span className="font-mono font-semibold text-[#141414]">
-                          {q.code}
-                        </span>{' '}
-                        (Rev #{q.revisionNumber ?? 1}) · {q.serviceRequestCode} ·{' '}
-                        <span className="text-[#6B1D2A]">{q.serviceName}</span>
-                      </p>
-                      <h3 className="font-editorial text-2xl font-normal text-[#141414] mt-1">
-                        {q.projectTitle}
-                      </h3>
-                    </div>
-                    <div className="text-right">
-                      <StatusBadge
-                        status={q.status}
-                        label={q.status}
-                        tone={
-                          q.status === 'APPROVED'
-                            ? 'karya'
-                            : q.status === 'REJECTED'
-                              ? 'coral'
-                              : q.status === 'SENT'
-                                ? 'gold'
-                                : 'neutral'
-                        }
-                      />
-                      <p className="text-2xl font-semibold text-[#6B1D2A] tabular-nums mt-1">
-                        {formatIdr(q.amountIdr)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {q.items?.length > 0 && (
-                    <div className="rounded-none border border-[#D8D2C8] divide-y divide-[#D8D2C8] text-xs">
-                      {q.items.map((it: any) => (
-                        <div
-                          key={it.id}
-                          className="flex items-center justify-between gap-2 px-4 py-2"
-                        >
-                          <span>
-                            <span className="font-mono text-[10px] text-[#5C5855] mr-1.5">
-                              [{it.itemType || 'SERVICE'}]
-                            </span>
-                            {it.description} &times; {it.quantity}
-                          </span>
-                          <span className="font-mono tabular-nums font-medium">
-                            {formatIdr(it.subtotalIdr)}
-                          </span>
-                        </div>
-                      ))}
-                      {(q.discountIdr ?? 0) > 0 && (
-                        <div className="flex items-center justify-between gap-2 px-4 py-2 text-[#6B1D2A]">
-                          <span>
-                            Diskon {q.discountNote ? `(${q.discountNote})` : ''}
-                          </span>
-                          <span className="font-mono tabular-nums">
-                            -{formatIdr(q.discountIdr)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <p className="text-sm text-[#141414]">{q.scopeSummary}</p>
-                  {q.adminNotes && (
-                    <p className="text-xs text-[#5C5855] italic">
-                      Catatan Admin: {q.adminNotes}
-                    </p>
-                  )}
-                  <p className="text-xs text-[#5C5855] tabular-nums">
-                    Estimasi {q.estimatedDays} hari kerja · Berlaku hingga {q.validUntil}
-                  </p>
-
-                  {q.status === 'SENT' && (
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-[#D8D2C8]">
-                      <Button
-                        size="sm"
-                        variant="default"
-                        disabled={respondQuotationMutation.isPending}
-                        onClick={() =>
-                          respondQuotationMutation.mutate({
-                            quotationId: q.id,
-                            decision: 'APPROVE',
-                          })
-                        }
-                      >
-                        <Check className="h-3.5 w-3.5" />
-                        Setujui Penawaran
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setQuoNotes('');
-                          setQuoActionTarget({
-                            quotation: q,
-                            decision: 'REQUEST_ADJUSTMENT',
-                          });
-                        }}
-                      >
-                        <MessageSquarePlus className="h-3.5 w-3.5" />
-                        Minta Perubahan
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setQuoNotes('');
-                          setQuoActionTarget({ quotation: q, decision: 'REJECT' });
-                        }}
-                      >
-                        <X className="h-3.5 w-3.5" />
-                        Tolak
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 4. KONTRAK & INVOICE */}
-        {activeTab === 'contracts' && (
-          <div className="space-y-10">
-            <section className="space-y-4">
-              <h2 className="font-editorial text-2xl font-normal text-[#141414]">
-                Kontrak Digital &amp; Versi Kontrak
-              </h2>
-              {contractsQuery.isLoading && <LoadingState label="Memuat kontrak..." />}
-              {contractsQuery.data?.contracts?.length === 0 && (
-                <EmptyState
-                  title="Belum ada kontrak"
-                  description="Kontrak digital beserta riwayat versinya akan ditampilkan setelah quotation Anda disetujui."
-                />
-              )}
-              <div className="space-y-4">
-                {(contractsQuery.data?.contracts ?? []).map((c: any) => (
+            ) : (
+              (deliverablesQuery.data?.deliverables ?? []).map((del: any) => {
+                const meta = getDeliverableStatusMeta(del.status);
+                const remaining = Math.max(0, del.revisionLimit - del.revisionsUsed);
+                return (
                   <div
-                    key={c.id}
-                    className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
+                    key={del.id}
+                    className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-3"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs text-[#5C5855]">
-                          <span className="font-mono font-semibold text-[#141414]">
-                            {c.code}
-                          </span>{' '}
-                          · Versi {c.versionNumber ?? 1}
-                          {c.isGhostwriting ? ' · Ghostwriting' : ''}
+                        <p className="font-mono text-xs text-[#5C5855]">
+                          {del.projectCode} · {del.projectTitle}
                         </p>
-                        <h3 className="font-editorial text-xl font-normal text-[#141414] mt-1">
-                          {c.title}
+                        <h3 className="font-editorial text-xl text-[#141414] mt-0.5">
+                          {del.title} ({del.versionLabel})
                         </h3>
-                        {c.totalValueIdr && (
-                          <p className="text-sm font-semibold text-[#6B1D2A] tabular-nums mt-1">
-                            Nilai Kontrak: {formatIdr(c.totalValueIdr)}
-                          </p>
-                        )}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <StatusBadge
-                          status={c.approvalStatus}
-                          label={
-                            c.approvalStatus === 'SIGNED'
-                              ? 'Disetujui & Ditandatangani'
-                              : c.approvalStatus === 'REVISION_REQUESTED'
-                                ? 'Revisi Diminta'
-                                : 'Menunggu Persetujuan'
-                          }
-                          tone={
-                            c.approvalStatus === 'SIGNED'
-                              ? 'karya'
-                              : c.approvalStatus === 'REVISION_REQUESTED'
-                                ? 'coral'
-                                : 'gold'
-                          }
-                        />
-                        {c.serviceRequestId && (
-                          <Button
-                            size="sm"
-                            variant={c.approvalStatus === 'SIGNED' ? 'outline' : 'pustaka'}
-                            onClick={() => {
-                              setContractTarget(c);
-                              setSignedName(dbUser?.name || '');
-                              setTermsAccepted(false);
-                              setCopyrightAgreed(Boolean(c.copyrightTransferAgreed));
-                              setContractNotes('');
-                            }}
-                          >
-                            <FileSignature className="h-3.5 w-3.5" />
-                            {c.approvalStatus === 'SIGNED'
-                              ? 'Lihat Kontrak'
-                              : 'Tinjau & Tanda Tangan'}
-                          </Button>
-                        )}
-                      </div>
+                      <StatusBadge status={del.status} label={meta.label} tone={meta.tone} />
                     </div>
-
-                    {c.versions?.length > 0 && (
-                      <div className="border-t border-[#D8D2C8] pt-3 space-y-1.5">
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5855]">
-                          Riwayat Versi Kontrak
+                    <p className="text-xs text-[#5C5855] tabular-nums">
+                      Kuota revisi terpakai: {del.revisionsUsed} dari {del.revisionLimit} putaran (tersisa {remaining})
+                    </p>
+                    {del.customerFeedback && (
+                      <div className="border border-[#D8D2C8] bg-[#F7F5F0] p-3 text-xs">
+                        <p className="font-mono text-[10px] uppercase text-[#6B1D2A]">
+                          Catatan Revisi Terakhir Anda
                         </p>
-                        {c.versions.map((v: any) => (
-                          <p key={v.id} className="text-xs text-[#5C5855]">
-                            <span className="font-mono font-semibold text-[#141414]">
-                              v{v.versionNumber}
-                            </span>{' '}
-                            · {v.changeNote || 'Pembaruan kontrak'} ·{' '}
-                            {new Date(v.createdAt).toLocaleString('id-ID')}
-                          </p>
-                        ))}
+                        <p className="text-[#141414] mt-1">{del.customerFeedback}</p>
+                      </div>
+                    )}
+                    {del.status !== 'APPROVED' && (
+                      <div className="pt-2 flex flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={remaining <= 0}
+                          onClick={() => {
+                            setRevDelTarget(del);
+                            setRevDelFeedback('');
+                          }}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Kirim Permintaan Revisi
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="default"
+                          disabled={respondDeliverableMutation.isPending}
+                          onClick={() =>
+                            respondDeliverableMutation.mutate({
+                              deliverableId: del.id,
+                              decision: 'APPROVE',
+                            })
+                          }
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          Setujui Hasil Ini
+                        </Button>
                       </div>
                     )}
                   </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="font-editorial text-2xl font-normal text-[#141414]">
-                Invoice &amp; Riwayat Pembayaran
-              </h2>
-              {invoicesQuery.isLoading && <LoadingState label="Memuat invoice..." />}
-              {invoicesQuery.data?.invoices?.length === 0 && (
-                <EmptyState
-                  title="Belum ada invoice"
-                  description="Invoice akan terbit setelah kontrak ditandatangani atau Anda menyelesaikan checkout buku."
-                />
-              )}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {(invoicesQuery.data?.invoices ?? []).map((inv: any) => {
-                  const sourceLabel =
-                    inv.sourceType === 'KARYA_SERVICE'
-                      ? 'Layanan Limena Karya'
-                      : inv.sourceType === 'BOOK_ORDER'
-                        ? 'Pesanan Buku'
-                        : inv.sourceType;
-                  const paymentStatusLabel = (status: string) =>
-                    status === 'VERIFIED'
-                      ? 'Terverifikasi'
-                      : status === 'AWAITING_VERIFICATION'
-                        ? 'Menunggu Verifikasi'
-                        : status === 'REJECTED'
-                          ? 'Ditolak'
-                          : status === 'PENDING'
-                            ? 'Menunggu'
-                            : status;
-                  const paymentEventLabel = (evType: string) =>
-                    evType === 'VERIFIED'
-                      ? 'Diverifikasi'
-                      : evType === 'PROOF_UPLOADED'
-                        ? 'Bukti Diunggah'
-                        : evType === 'REJECTED'
-                          ? 'Ditolak'
-                          : evType === 'CREATED'
-                            ? 'Tagihan Dibuat'
-                            : evType;
-                  return (
-                    <div
-                      key={inv.id}
-                      className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="font-mono text-xs text-[#5C5855]">
-                            {inv.code} · {sourceLabel}
-                          </p>
-                          <p className="text-2xl font-semibold text-[#141414] tabular-nums mt-1">
-                            {formatIdr(inv.amountIdr)}
-                          </p>
-                        </div>
-                        <StatusBadge status={inv.status} />
-                      </div>
-                      <p className="text-xs text-[#5C5855]">
-                        Jatuh tempo: <strong>{inv.dueDate}</strong>
-                        {inv.paymentReference ? ` · Ref: ${inv.paymentReference}` : ''}
-                      </p>
-                      {(inv.status === 'UNPAID' || inv.status === 'REJECTED') && (
-                        <Button size="sm" variant="default" onClick={() => setPayTarget(inv)}>
-                          <CreditCard className="h-3.5 w-3.5" />
-                          Konfirmasi Pembayaran
-                        </Button>
-                      )}
-
-                      {inv.payments?.length > 0 && (
-                        <div className="border-t border-[#D8D2C8] pt-3 space-y-2">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5855]">
-                            Riwayat Pembayaran ({inv.payments.length})
-                          </p>
-                          {inv.payments.map((pay: any) => (
-                            <div
-                              key={pay.id}
-                              className="rounded-none border border-[#D8D2C8] bg-[#F7F5F0] p-2.5 text-xs space-y-1"
-                            >
-                              <div className="flex justify-between gap-2">
-                                <span className="font-mono font-semibold text-[#141414]">
-                                  {pay.code}
-                                </span>
-                                <span className="font-semibold text-[#6B1D2A]">
-                                  {paymentStatusLabel(pay.status)}
-                                </span>
-                              </div>
-                              <p className="text-[#5C5855]">
-                                {pay.method} · Ref: {pay.referenceCode || '-'} ·{' '}
-                                {formatIdr(pay.amountIdr)}
-                              </p>
-                              {pay.events?.length > 0 && (
-                                <div className="space-y-0.5 pt-1 border-t border-[#D8D2C8]">
-                                  {pay.events.map((ev: any) => (
-                                    <p key={ev.id} className="text-[10px] text-[#5C5855]">
-                                      <strong className="text-[#141414]">
-                                        {paymentEventLabel(ev.eventType)}
-                                      </strong>{' '}
-                                      · {ev.notes}
-                                    </p>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+                );
+              })
+            )}
           </div>
         )}
 
-        {/* 6. DELIVERABLES */}
+        {/* 9. HASIL PEKERJAAN (DELIVERABLES) */}
         {activeTab === 'deliverables' && (
           <div className="space-y-4">
             {deliverablesQuery.isLoading && (
-              <LoadingState label="Memuat deliverables..." />
+              <LoadingState label="Memuat hasil pekerjaan..." />
             )}
             {deliverablesQuery.data?.deliverables?.length === 0 && (
               <EmptyState
-                title="Belum ada deliverables"
-                description="Hasil pekerjaan yang diunggah tim Limena Karya akan tersedia di sini untuk diunduh secara aman, disetujui, atau diajukan revisi."
+                title="Belum ada hasil pekerjaan"
+                description="Hasil pekerjaan (PDF cetak, EPUB, sampul, atau naskah final) yang diunggah tim Limena Karya akan tersedia di sini untuk diunduh secara aman."
               />
             )}
             <div className="space-y-4">
@@ -1326,76 +1727,79 @@ export function CustomerPortalPage() {
           </div>
         )}
 
-        {/* PENGAJUAN LAYANAN */}
-        {activeTab === 'requests' && (
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-            <div className="xl:col-span-5 rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-5">
-              <div className="space-y-1">
-                <h2 className="font-editorial text-2xl font-normal text-[#141414]">
-                  Ajukan Layanan Baru
-                </h2>
-                <p className="text-xs text-[#5C5855]">
-                  Pilih layanan Limena Karya (termasuk brief khusus Ghostwriting bila diperlukan).
-                </p>
-              </div>
-              <ServiceRequestForm
-                compact
-                services={servicesQuery.data?.services ?? []}
-                selectedServiceId={preselectedServiceId || undefined}
-                onSuccess={() => invalidateAll()}
-              />
-            </div>
+        {/* 10. SERTIFIKAT */}
+        {activeTab === 'certificates' && (
+          <CustomerCertificatesSection endpoint="/api/customer/certificates" />
+        )}
 
-            <div className="xl:col-span-7 space-y-4">
-              <h2 className="font-editorial text-2xl font-normal text-[#141414]">
-                Riwayat Permintaan Layanan Saya
-              </h2>
-              {requestsQuery.isLoading && (
-                <LoadingState label="Memuat permintaan layanan..." />
-              )}
-              {requestsQuery.data?.serviceRequests?.length === 0 && (
-                <EmptyState
-                  title="Belum ada permintaan layanan"
-                  description="Gunakan formulir di sebelah kiri untuk mengajukan proyek bersama Limena Karya."
-                />
-              )}
-              {(requestsQuery.data?.serviceRequests ?? []).map((sr: any) => {
-                const statusMeta = getKaryaStatusMeta(sr.status);
+        {/* 11. PEMBAYARAN */}
+        {activeTab === 'payments' && (
+          <div className="space-y-4">
+            {invoicesQuery.isLoading && <LoadingState label="Memuat tagihan & pembayaran..." />}
+            {invoicesQuery.data?.invoices?.length === 0 && (
+              <EmptyState
+                title="Belum ada tagihan (invoice)"
+                description="Invoice layanan maupun pesanan buku akan tampil di sini beserta riwayat bukti transfer dan status verifikasi."
+              />
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(invoicesQuery.data?.invoices ?? []).map((inv: any) => {
+                const sourceLabel =
+                  inv.sourceType === 'KARYA_SERVICE'
+                    ? 'Layanan Limena Karya'
+                    : inv.sourceType === 'BOOK_ORDER'
+                      ? 'Pesanan Buku'
+                      : inv.sourceType;
                 return (
                   <div
-                    key={sr.id}
+                    key={inv.id}
                     className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs text-[#5C5855]">
-                          <span className="font-mono font-semibold text-[#141414]">
-                            {sr.code}
-                          </span>{' '}
-                          · <span className="text-[#6B1D2A]">{sr.serviceName}</span>
+                        <p className="font-mono text-xs text-[#5C5855]">
+                          {inv.code} · {sourceLabel}
                         </p>
-                        <h3 className="font-editorial text-2xl font-normal text-[#141414] mt-1">
-                          {sr.projectTitle}
-                        </h3>
+                        <p className="text-2xl font-semibold text-[#141414] tabular-nums mt-1">
+                          {formatIdr(inv.amountIdr)}
+                        </p>
                       </div>
-                      <StatusBadge
-                        status={sr.status}
-                        label={statusMeta.label}
-                        tone={statusMeta.tone}
-                      />
+                      <StatusBadge status={inv.status} />
                     </div>
-                    <KaryaWorkflowStepper status={sr.status} />
-                    {sr.workflowLogs?.length > 0 && (
-                      <div className="border-t border-[#D8D2C8] pt-3 space-y-1">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#5C5855] inline-flex items-center gap-1">
-                          <History className="h-3 w-3" />
-                          Riwayat Alur
+                    <p className="text-xs text-[#5C5855]">
+                      Jatuh tempo: <strong>{inv.dueDate}</strong>
+                      {inv.paymentReference ? ` · Ref: ${inv.paymentReference}` : ''}
+                    </p>
+                    {(inv.status === 'UNPAID' || inv.status === 'REJECTED') && (
+                      <Button size="sm" variant="default" onClick={() => setPayTarget(inv)}>
+                        <CreditCard className="h-3.5 w-3.5" />
+                        Konfirmasi Pembayaran
+                      </Button>
+                    )}
+
+                    {inv.payments?.length > 0 && (
+                      <div className="border-t border-[#D8D2C8] pt-3 space-y-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5855]">
+                          Riwayat Pembayaran ({inv.payments.length})
                         </p>
-                        {sr.workflowLogs.slice(0, 3).map((log: any) => (
-                          <p key={log.id} className="text-[11px] text-[#5C5855]">
-                            <span className="font-mono text-[#141414]">{log.stage}</span> ·{' '}
-                            {log.note}
-                          </p>
+                        {inv.payments.map((pay: any) => (
+                          <div
+                            key={pay.id}
+                            className="rounded-none border border-[#D8D2C8] bg-[#F7F5F0] p-2.5 text-xs space-y-1"
+                          >
+                            <div className="flex justify-between gap-2">
+                              <span className="font-mono font-semibold text-[#141414]">
+                                {pay.code}
+                              </span>
+                              <span className="font-semibold text-[#6B1D2A]">
+                                {pay.status}
+                              </span>
+                            </div>
+                            <p className="text-[#5C5855]">
+                              {pay.method} · Ref: {pay.referenceCode || '-'} ·{' '}
+                              {formatIdr(pay.amountIdr)}
+                            </p>
+                          </div>
                         ))}
                       </div>
                     )}
@@ -1406,52 +1810,10 @@ export function CustomerPortalPage() {
           </div>
         )}
 
-        {/* ORDERS */}
-        {activeTab === 'orders' && (
-          <div className="space-y-4">
-            {ordersQuery.isLoading && <LoadingState label="Memuat riwayat pesanan..." />}
-            {ordersQuery.data?.orders?.length === 0 && (
-              <EmptyState
-                title="Belum ada pesanan buku"
-                description="Pesanan buku Anda dari Toko Buku LIMENA akan ditampilkan di sini."
-              />
-            )}
-            {ordersQuery.data?.orders?.map((order: any) => (
-              <div
-                key={order.id}
-                className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4"
-              >
-                <div className="flex flex-wrap justify-between gap-4">
-                  <div>
-                    <p className="font-mono text-xs text-[#5C5855]">{order.code}</p>
-                    <p className="font-semibold text-[#141414]">
-                      Penerima: {order.recipientName} ({order.phone})
-                    </p>
-                    <p className="text-xs text-[#5C5855]">{order.shippingAddress}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-semibold text-[#141414] tabular-nums">
-                      {formatIdr(order.totalIdr)}
-                    </p>
-                    <p className="text-xs font-mono text-[#5C5855]">
-                      Status: {order.status}
-                    </p>
-                  </div>
-                </div>
-                {order.invoice && order.invoice.status === 'UNPAID' && (
-                  <Button
-                    size="sm"
-                    variant="default"
-                    onClick={() => setPayTarget(order.invoice)}
-                  >
-                    Bayar Invoice {order.invoice.code}
-                  </Button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        {/* 12. BANTUAN */}
+        {activeTab === 'support' && <CustomerSupportSection />}
 
+        {/* 13. KEAMANAN & SESI */}
         {activeTab === 'security' && <AccountSecuritySection />}
 
         {/* Quotation Adjust/Reject Dialog */}

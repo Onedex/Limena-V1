@@ -72,14 +72,171 @@ export const PROJECT_PROGRESS_STAGE_IDS = PROJECT_PROGRESS_STAGES.map((s) => s.i
   ...ProjectProgressStage[],
 ];
 
-export function getProjectProgressStageMeta(stage: string): ProjectProgressStageMeta {
+export type ServiceTenStageId =
+  | 'ORDER_RECEIVED'
+  | 'PAYMENT'
+  | 'MANUSCRIPT_CHECK'
+  | 'EDITING'
+  | 'PROOFREADING'
+  | 'LAYOUT'
+  | 'COVER_DESIGN'
+  | 'EBOOK_PRODUCTION'
+  | 'PRINTING'
+  | 'COMPLETED';
+
+export type ExtendedProjectStage = ProjectProgressStage | ServiceTenStageId;
+
+export interface ServiceTenStageMeta {
+  id: ServiceTenStageId;
+  label: string;
+  description: string;
+  order: number;
+  progressPct: number;
+}
+
+export const SERVICE_TEN_STAGES: readonly ServiceTenStageMeta[] = [
+  {
+    id: 'ORDER_RECEIVED',
+    label: 'Pesanan diterima',
+    description: 'Pesanan layanan atau penerbitan telah dicatat dan diverifikasi awal.',
+    order: 1,
+    progressPct: 10,
+  },
+  {
+    id: 'PAYMENT',
+    label: 'Pembayaran',
+    description: 'Menunggu atau telah terverifikasi pembayaran invoice layanan.',
+    order: 2,
+    progressPct: 20,
+  },
+  {
+    id: 'MANUSCRIPT_CHECK',
+    label: 'Pemeriksaan naskah',
+    description: 'Pemeriksaan kelengkapan berkas, struktur awal, dan standar editorial.',
+    order: 3,
+    progressPct: 30,
+  },
+  {
+    id: 'EDITING',
+    label: 'Editing',
+    description: 'Penyuntingan substansi, keterbacaan, dan kohesi kalimat oleh editor.',
+    order: 4,
+    progressPct: 45,
+  },
+  {
+    id: 'PROOFREADING',
+    label: 'Proofreading',
+    description: 'Pemeriksaan ejaan, tanda baca, dan konsistensi tipografi naskah.',
+    order: 5,
+    progressPct: 58,
+  },
+  {
+    id: 'LAYOUT',
+    label: 'Layout',
+    description: 'Penataan halaman isi (typesetting), margin, dan hierarki bab buku.',
+    order: 6,
+    progressPct: 70,
+  },
+  {
+    id: 'COVER_DESIGN',
+    label: 'Desain sampul',
+    description: 'Perancangan sampul depan, punggung buku, dan sampul belakang.',
+    order: 7,
+    progressPct: 80,
+  },
+  {
+    id: 'EBOOK_PRODUCTION',
+    label: 'Produksi ebook',
+    description: 'Konversi dan pengujian berkas digital EPUB/PDF siap edar.',
+    order: 8,
+    progressPct: 88,
+  },
+  {
+    id: 'PRINTING',
+    label: 'Cetak',
+    description: 'Proses cetak fisik, penjilidan, dan pemeriksaan mutu eksemplar.',
+    order: 9,
+    progressPct: 95,
+  },
+  {
+    id: 'COMPLETED',
+    label: 'Selesai',
+    description: 'Seluruh hasil akhir pekerjaan, berkas digital, dan sertifikat diserahkan.',
+    order: 10,
+    progressPct: 100,
+  },
+] as const;
+
+export const SERVICE_TEN_STAGE_IDS = SERVICE_TEN_STAGES.map((s) => s.id) as [
+  ServiceTenStageId,
+  ...ServiceTenStageId[],
+];
+
+export const EXTENDED_PROJECT_STAGE_IDS = [
+  ...PROJECT_PROGRESS_STAGE_IDS,
+  ...SERVICE_TEN_STAGE_IDS,
+] as const;
+
+const LEGACY_TO_TEN_STAGE_MAP: Record<ProjectProgressStage, ServiceTenStageId> = {
+  BRIEF: 'ORDER_RECEIVED',
+  PREPARATION: 'MANUSCRIPT_CHECK',
+  EXECUTION: 'EDITING',
+  INTERNAL_REVIEW: 'PROOFREADING',
+  CLIENT_REVISION: 'LAYOUT',
+  FINALIZATION: 'EBOOK_PRODUCTION',
+  HANDOVER: 'COMPLETED',
+};
+
+export function normalizeToTenStageId(stage: string): ServiceTenStageId {
+  const tenMatch = SERVICE_TEN_STAGES.find((s) => s.id === stage);
+  if (tenMatch) return tenMatch.id;
+  if (stage in LEGACY_TO_TEN_STAGE_MAP) {
+    return LEGACY_TO_TEN_STAGE_MAP[stage as ProjectProgressStage];
+  }
+  return 'ORDER_RECEIVED';
+}
+
+export function getProjectProgressStageMeta(stage: string): {
+  id: string;
+  label: string;
+  description: string;
+  order: number;
+  progressPct: number;
+} {
   return (
-    PROJECT_PROGRESS_STAGES.find((s) => s.id === stage) ?? PROJECT_PROGRESS_STAGES[0]
+    SERVICE_TEN_STAGES.find((s) => s.id === stage) ??
+    PROJECT_PROGRESS_STAGES.find((s) => s.id === stage) ??
+    PROJECT_PROGRESS_STAGES[0]
   );
 }
 
 export function getProgressPctForStage(stage: string): number {
   return getProjectProgressStageMeta(stage).progressPct;
+}
+
+export function resolveTenStageTimeline(
+  currentStage: string,
+  paymentPaid?: boolean,
+): Array<ServiceTenStageMeta & { status: 'COMPLETED' | 'CURRENT' | 'PENDING' }> {
+  const normalized = normalizeToTenStageId(currentStage);
+  const currentMeta =
+    SERVICE_TEN_STAGES.find((s) => s.id === normalized) ?? SERVICE_TEN_STAGES[0];
+  return SERVICE_TEN_STAGES.map((stage) => {
+    let status: 'COMPLETED' | 'CURRENT' | 'PENDING' = 'PENDING';
+    if (currentMeta.id === 'COMPLETED') {
+      status = 'COMPLETED';
+    } else if (stage.order < currentMeta.order) {
+      status = 'COMPLETED';
+    } else if (stage.order === currentMeta.order) {
+      status = 'CURRENT';
+    } else if (stage.id === 'PAYMENT' && paymentPaid) {
+      status = 'COMPLETED';
+    }
+    return {
+      ...stage,
+      status,
+    };
+  });
 }
 
 export function getDeliverableStatusMeta(status: string): {

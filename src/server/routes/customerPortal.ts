@@ -8,10 +8,11 @@ import {
 } from '../../middleware/auth.ts';
 import { AppError } from '../../lib/errors.ts';
 import {
-  PROJECT_PROGRESS_STAGE_IDS,
+  EXTENDED_PROJECT_STAGE_IDS,
   sanitizeDownloadFilename,
 } from '../../lib/customerPortalDomain.ts';
 import * as cpSvc from '../services/customerPortal.service.ts';
+import * as opsSvc from '../services/operations.service.ts';
 
 export const customerPortalRouter = Router();
 export const customerAdminRouter = Router();
@@ -259,6 +260,142 @@ customerPortalRouter.post('/notifications/read-all', async (req: AuthRequest, re
   }
 });
 
+// Profil Saya (Customer)
+customerPortalRouter.get('/profile', async (req: AuthRequest, res, next) => {
+  try {
+    const data = await opsSvc.getCustomerProfileData(req.dbUser!.id);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
+
+const customerProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Nama lengkap minimal 2 karakter').max(120),
+  phone: z.string().trim().max(40).optional().nullable(),
+  organizationName: z.string().trim().max(180).optional().nullable(),
+  address: z.string().trim().max(500).optional().nullable(),
+  city: z.string().trim().max(100).optional().nullable(),
+  province: z.string().trim().max(100).optional().nullable(),
+  postalCode: z.string().trim().max(20).optional().nullable(),
+  billingAddress: z.string().trim().max(500).optional().nullable(),
+  taxId: z.string().trim().max(60).optional().nullable(),
+  notes: z.string().trim().max(1000).optional().nullable(),
+});
+
+customerPortalRouter.patch('/profile', async (req: AuthRequest, res, next) => {
+  try {
+    const parsed = customerProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message || 'Data profil tidak valid.',
+        400,
+        'VALIDATION_ERROR',
+      );
+    }
+    const data = await opsSvc.updateCustomerProfileData(req.dbUser!.id, parsed.data, req);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Konsultasi Penerbitan (Customer)
+customerPortalRouter.get('/consultations', async (req: AuthRequest, res, next) => {
+  try {
+    const consultations = await opsSvc.listCustomerConsultations(req.dbUser!.id);
+    res.json({ consultations });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const consultationCreateSchema = z.object({
+  manuscriptType: z.string().trim().min(2, 'Jenis naskah wajib dipilih').max(100),
+  publishingNeed: z.string().trim().min(2, 'Kebutuhan penerbitan wajib dipilih').max(140),
+  pageCountEstimate: z.coerce.number().int().min(1).max(10000).optional().nullable(),
+  message: z.string().trim().min(10, 'Pesan konsultasi minimal 10 karakter').max(4000),
+});
+
+customerPortalRouter.post('/consultations', async (req: AuthRequest, res, next) => {
+  try {
+    const parsed = consultationCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message || 'Formulir konsultasi tidak valid.',
+        400,
+        'VALIDATION_ERROR',
+      );
+    }
+    const consultation = await opsSvc.createCustomerConsultation(
+      req.dbUser!.id,
+      req.dbUser!.name,
+      parsed.data,
+      req,
+    );
+    res.status(201).json({ consultation });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Bantuan / Support (Customer)
+customerPortalRouter.get('/support', async (req: AuthRequest, res, next) => {
+  try {
+    const messages = await opsSvc.listCustomerSupportMessages(req.dbUser!.id);
+    res.json({ messages });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const supportCreateSchema = z.object({
+  category: z.enum(['GENERAL', 'ORDER', 'PAYMENT', 'TECHNICAL']).default('GENERAL'),
+  subject: z.string().trim().min(3, 'Subjek bantuan minimal 3 karakter').max(180),
+  message: z.string().trim().min(8, 'Pesan bantuan minimal 8 karakter').max(4000),
+});
+
+customerPortalRouter.post('/support', async (req: AuthRequest, res, next) => {
+  try {
+    const parsed = supportCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      throw new AppError(
+        parsed.error.issues[0]?.message || 'Tiket bantuan tidak valid.',
+        400,
+        'VALIDATION_ERROR',
+      );
+    }
+    const supportMessage = await opsSvc.createCustomerSupportMessage(
+      req.dbUser!.id,
+      req.dbUser!.name,
+      parsed.data,
+      req,
+    );
+    res.status(201).json({ message: supportMessage });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Pesanan Buku & Sertifikat (Customer)
+customerPortalRouter.get('/book-orders', async (req: AuthRequest, res, next) => {
+  try {
+    const orders = await opsSvc.listCustomerBookOrders(req.dbUser!.id);
+    res.json({ orders });
+  } catch (err) {
+    next(err);
+  }
+});
+
+customerPortalRouter.get('/certificates', async (req: AuthRequest, res, next) => {
+  try {
+    const certificates = await opsSvc.listUserCertificates(req.dbUser!.id);
+    res.json({ certificates });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // ========================
 // ADMIN / STAFF ROUTES (/api/admin/customer-projects)
 // ========================
@@ -293,7 +430,7 @@ customerAdminRouter.get('/:id', async (req: AuthRequest, res, next) => {
 });
 
 const progressSchema = z.object({
-  progressStage: z.enum(PROJECT_PROGRESS_STAGE_IDS),
+  progressStage: z.enum(EXTENDED_PROJECT_STAGE_IDS),
   revisionLimit: z.coerce.number().int().min(0).max(20).optional(),
   note: z.string().trim().max(1000).optional(),
 });
@@ -327,7 +464,7 @@ customerAdminRouter.patch('/:id/progress', async (req: AuthRequest, res, next) =
 const deliverableSchema = z.object({
   title: z.string().trim().min(2, 'Judul deliverable minimal 2 karakter').max(180),
   versionLabel: z.string().trim().min(1).max(32).default('v1.0'),
-  stage: z.enum(PROJECT_PROGRESS_STAGE_IDS).default('INTERNAL_REVIEW'),
+  stage: z.enum(EXTENDED_PROJECT_STAGE_IDS).default('INTERNAL_REVIEW'),
   description: z.string().trim().max(1500).optional().nullable(),
   fileAssetId: z.coerce.number().int().positive().optional().nullable(),
 });

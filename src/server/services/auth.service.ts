@@ -1125,3 +1125,56 @@ export async function logoutAllSessions(
     message: `${revoked.length} sesi aktif berhasil dicabut dari semua perangkat.`,
   };
 }
+
+export async function changeOwnPassword(
+  userId: number,
+  input: { currentPassword: string; newPassword: string },
+  req?: Request,
+) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.id, userId), isNull(users.deletedAt)))
+    .limit(1);
+
+  if (!user || !user.passwordHash) {
+    throw new UnauthorizedError('Akun tidak memiliki kata sandi lokal aktif.');
+  }
+
+  const ok = await verifyPassword(input.currentPassword, user.passwordHash);
+  if (!ok) {
+    await recordAuditLog({
+      actorUserId: userId,
+      action: 'AUTH_CHANGE_PASSWORD_FAILED',
+      entityType: 'USER',
+      entityId: userId,
+      req,
+    });
+    throw new UnauthorizedError('Kata sandi saat ini tidak sesuai.');
+  }
+
+  const pwCheck = validatePasswordStrength(input.newPassword);
+  if (!pwCheck.valid) {
+    throw new AppError(pwCheck.error || 'Kata sandi baru terlalu lemah.', 400, 'WEAK_PASSWORD');
+  }
+
+  const nextHash = await hashPassword(input.newPassword);
+  await db
+    .update(users)
+    .set({
+      passwordHash: nextHash,
+      updatedAt: new Date(),
+    })
+    .where(eq(users.id, userId));
+
+  await recordAuditLog({
+    actorUserId: userId,
+    action: 'AUTH_PASSWORD_CHANGED',
+    entityType: 'USER',
+    entityId: userId,
+    req,
+  });
+
+  return { ok: true, message: 'Kata sandi berhasil diperbarui.' };
+}
+

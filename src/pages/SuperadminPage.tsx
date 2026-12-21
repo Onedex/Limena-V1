@@ -1,8 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
+  Activity,
+  Bell,
+  CheckCheck,
   CheckCircle2,
+  DatabaseBackup,
   ExternalLink,
   History,
   KeyRound,
@@ -10,6 +14,8 @@ import {
   MailCheck,
   Plus,
   RefreshCw,
+  Save,
+  Settings,
   Shield,
   ShieldAlert,
   UserCheck,
@@ -19,6 +25,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { authFetch } from '../lib/firebase';
+import { formatIdr } from '../lib/domain';
 import {
   ACCOUNT_STATUS_LABELS,
   ADMIN_DEPARTMENTS,
@@ -51,6 +58,9 @@ type SuperadminTab =
   | 'writers'
   | 'customers'
   | 'superadmins'
+  | 'config'
+  | 'monitoring'
+  | 'notifications'
   | 'audit';
 
 export function SuperadminPage() {
@@ -116,6 +126,24 @@ export function SuperadminPage() {
   const [supReauthPass, setSupReauthPass] = useState('');
   const [supReauthTotp, setSupReauthTotp] = useState('');
 
+  // System Config state + Reauth
+  const [cfgAllowReg, setCfgAllowReg] = useState(true);
+  const [cfgReqAdmin2fa, setCfgReqAdmin2fa] = useState(true);
+  const [cfgMaintenance, setCfgMaintenance] = useState(false);
+  const [cfgRoyaltyPct, setCfgRoyaltyPct] = useState('15');
+  const [cfgRevisionLimit, setCfgRevisionLimit] = useState('2');
+  const [cfgSupportEmail, setCfgSupportEmail] = useState('');
+  const [cfgSupportWa, setCfgSupportWa] = useState('');
+  const [cfgBanner, setCfgBanner] = useState('');
+  const [cfgReauthOpen, setCfgReauthOpen] = useState(false);
+  const [cfgReauthPass, setCfgReauthPass] = useState('');
+  const [cfgReauthTotp, setCfgReauthTotp] = useState('');
+
+  // Backup Export Reauth Modal
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [backupPass, setBackupPass] = useState('');
+  const [backupTotp, setBackupTotp] = useState('');
+
   const isSuperadmin = Boolean(isAuthenticated && accountType === 'SUPERADMIN');
 
   const usersQuery = useQuery<{ users: any[] }>({
@@ -126,6 +154,62 @@ export function SuperadminPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Gagal memuat direktori akun.');
       return data;
+    },
+  });
+
+  const executiveQuery = useQuery<any>({
+    queryKey: ['superadmin-executive-overview'],
+    enabled: isSuperadmin && activeTab === 'overview',
+    queryFn: async () => {
+      const res = await authFetch('/api/v1/superadmin/overview');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat ringkasan eksekutif.');
+      return data;
+    },
+  });
+
+  const configQuery = useQuery<any>({
+    queryKey: ['superadmin-system-config'],
+    enabled: isSuperadmin && activeTab === 'config',
+    queryFn: async () => {
+      const res = await authFetch('/api/v1/superadmin/config');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat konfigurasi sistem.');
+      return data;
+    },
+  });
+
+  useEffect(() => {
+    const c = configQuery.data?.config;
+    if (!c) return;
+    setCfgAllowReg(Boolean(c.allowCustomerRegistration));
+    setCfgReqAdmin2fa(Boolean(c.requireAdminTwoFactor));
+    setCfgMaintenance(Boolean(c.maintenanceMode));
+    setCfgRoyaltyPct(String(c.defaultPustakaRoyaltyPct ?? 15));
+    setCfgRevisionLimit(String(c.defaultKaryaRevisionLimit ?? 2));
+    setCfgSupportEmail(c.supportEmail || '');
+    setCfgSupportWa(c.supportWhatsapp || '');
+    setCfgBanner(c.announcementBanner || '');
+  }, [configQuery.data]);
+
+  const monitoringQuery = useQuery<any>({
+    queryKey: ['superadmin-monitoring'],
+    enabled: isSuperadmin && activeTab === 'monitoring',
+    queryFn: async () => {
+      const res = await authFetch('/api/v1/superadmin/monitoring');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat monitoring sistem.');
+      return data;
+    },
+  });
+
+  const notificationsQuery = useQuery<any>({
+    queryKey: ['v1-notifications'],
+    enabled: isSuperadmin,
+    queryFn: async () => {
+      const res = await authFetch('/api/v1/notifications');
+      if (!res.ok) return { notifications: [], unreadCount: 0 };
+      return res.json();
     },
   });
 
@@ -163,6 +247,10 @@ export function SuperadminPage() {
     queryClient.invalidateQueries({ queryKey: ['superadmin-managed-users'] });
     queryClient.invalidateQueries({ queryKey: ['superadmin-audit-logs'] });
     queryClient.invalidateQueries({ queryKey: ['superadmin-setup-status'] });
+    queryClient.invalidateQueries({ queryKey: ['superadmin-executive-overview'] });
+    queryClient.invalidateQueries({ queryKey: ['superadmin-system-config'] });
+    queryClient.invalidateQueries({ queryKey: ['superadmin-monitoring'] });
+    queryClient.invalidateQueries({ queryKey: ['v1-notifications'] });
   };
 
   const createAdminMutation = useMutation({
@@ -377,6 +465,88 @@ export function SuperadminPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const saveConfigMutation = useMutation({
+    mutationFn: async (e: React.FormEvent) => {
+      e.preventDefault();
+      const reauthToken = await reauthenticate(
+        cfgReauthPass,
+        cfgReauthTotp.trim() || undefined,
+      );
+      const res = await authFetch('/api/v1/superadmin/config', {
+        method: 'PATCH',
+        headers: { 'X-Reauth-Token': reauthToken },
+        body: JSON.stringify({
+          allowCustomerRegistration: cfgAllowReg,
+          requireAdminTwoFactor: cfgReqAdmin2fa,
+          maintenanceMode: cfgMaintenance,
+          defaultPustakaRoyaltyPct: Number(cfgRoyaltyPct) || 15,
+          defaultKaryaRevisionLimit: Number(cfgRevisionLimit) || 2,
+          supportEmail: cfgSupportEmail,
+          supportWhatsapp: cfgSupportWa,
+          announcementBanner: cfgBanner,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan konfigurasi sistem.');
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('Konfigurasi sistem LIMENA diperbarui & dicatat ke audit log.');
+      setCfgReauthOpen(false);
+      setCfgReauthPass('');
+      setCfgReauthTotp('');
+      invalidateAll();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const exportBackupMutation = useMutation({
+    mutationFn: async (e: React.FormEvent) => {
+      e.preventDefault();
+      const reauthToken = await reauthenticate(
+        backupPass,
+        backupTotp.trim() || undefined,
+      );
+      const res = await authFetch('/api/v1/superadmin/backup', {
+        headers: { 'X-Reauth-Token': reauthToken },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal mengekspor backup database.');
+      return data;
+    },
+    onSuccess: (payload) => {
+      const blob = new Blob([JSON.stringify(payload.backup, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `limena-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success('Snapshot backup JSON berhasil diunduh.');
+      setBackupModalOpen(false);
+      setBackupPass('');
+      setBackupTotp('');
+      invalidateAll();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const markAllNotifReadMutation = useMutation({
+    mutationFn: async () => {
+      const res = await authFetch('/api/v1/notifications/read-all', { method: 'POST' });
+      if (!res.ok) throw new Error('Gagal menandai notifikasi.');
+      return res.json();
+    },
+    onSuccess: () => {
+      toast.success('Semua notifikasi ditandai sudah dibaca.');
+      invalidateAll();
+    },
+  });
+
   const allUsers = usersQuery.data?.users ?? [];
   const counts = useMemo(
     () => ({
@@ -436,11 +606,13 @@ export function SuperadminPage() {
     );
   }
 
+  const unreadNotifCount = Number(notificationsQuery.data?.unreadCount ?? 0);
+
   const navItems: SidebarNavItem[] = [
     {
       id: 'overview',
       group: 'Otoritas Utama',
-      label: 'Ringkasan & Migrasi',
+      label: 'Ringkasan Eksekutif',
       icon: <LayoutDashboard className="h-4 w-4 shrink-0" />,
       badge: counts.REVIEW > 0 ? counts.REVIEW : undefined,
     },
@@ -467,13 +639,32 @@ export function SuperadminPage() {
     },
     {
       id: 'superadmins',
-      group: 'Keamanan',
+      group: 'Sistem & Keamanan',
       label: 'Superadmin & 2FA',
       icon: <Shield className="h-4 w-4 shrink-0" />,
     },
     {
+      id: 'config',
+      group: 'Sistem & Keamanan',
+      label: 'Konfigurasi Sistem',
+      icon: <Settings className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'monitoring',
+      group: 'Sistem & Keamanan',
+      label: 'Monitoring & Backup',
+      icon: <Activity className="h-4 w-4 shrink-0" />,
+    },
+    {
+      id: 'notifications',
+      group: 'Sistem & Keamanan',
+      label: 'Notifikasi Sistem',
+      icon: <Bell className="h-4 w-4 shrink-0" />,
+      badge: unreadNotifCount > 0 ? unreadNotifCount : undefined,
+    },
+    {
       id: 'audit',
-      group: 'Keamanan',
+      group: 'Sistem & Keamanan',
       label: 'Audit Log Sistem',
       icon: <History className="h-4 w-4 shrink-0" />,
     },
@@ -513,7 +704,7 @@ export function SuperadminPage() {
     >
       <div className="space-y-6">
         {invitePreview && (
-          <div className="border border-[#141414] border-l-4 border-l-[#6B1D2A] bg-[#FFFFFF] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="border border-[#6B1D2A] bg-[#FFFFFF] p-5 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B1D2A]">
                 Undangan Aktivasi Terbit ({invitePreview.role})
@@ -545,7 +736,7 @@ export function SuperadminPage() {
           </div>
         )}
 
-        {/* TAB 1: OVERVIEW & MIGRATION */}
+        {/* TAB 1: EXECUTIVE OVERVIEW & MIGRATION */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#D8D2C8] border border-[#141414]">
@@ -566,6 +757,47 @@ export function SuperadminPage() {
                 </div>
               ))}
             </div>
+
+            {executiveQuery.data && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-5">
+                  <p className="text-xs text-[#5C5855]">Pesanan Layanan &amp; Buku</p>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141414]">
+                    {executiveQuery.data.serviceOrdersCount} layanan · {executiveQuery.data.booksOrdersCount} buku
+                  </p>
+                  <p className="mt-1 text-xs text-[#5C5855]">
+                    {executiveQuery.data.activeProjectsCount} proyek aktif · {executiveQuery.data.completedProjectsCount} selesai
+                  </p>
+                </div>
+                <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-5">
+                  <p className="text-xs text-[#5C5855]">Naskah, Produksi &amp; Sertifikat</p>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141414]">
+                    {executiveQuery.data.manuscriptsCount} naskah · {executiveQuery.data.certificatesIssuedCount} sertifikat
+                  </p>
+                  <p className="mt-1 text-xs text-[#5C5855]">
+                    {executiveQuery.data.scoutingCount} scouting · {executiveQuery.data.writerAssignmentsCount} penugasan
+                  </p>
+                </div>
+                <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-5">
+                  <p className="text-xs text-[#5C5855]">Pendapatan Lunas (Bruto)</p>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums text-[#6B1D2A]">
+                    {formatIdr(executiveQuery.data.finance?.paidRevenueIdr ?? 0)}
+                  </p>
+                  <p className="mt-1 text-xs text-[#5C5855] tabular-nums">
+                    Tagihan tertunda: {formatIdr(executiveQuery.data.finance?.unpaidInvoicesIdr ?? 0)}
+                  </p>
+                </div>
+                <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-5">
+                  <p className="text-xs text-[#5C5855]">Arus Kas Bersih &amp; Antrean</p>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141414]">
+                    {formatIdr(executiveQuery.data.finance?.netRevenueIdr ?? 0)}
+                  </p>
+                  <p className="mt-1 text-xs text-[#5C5855]">
+                    {executiveQuery.data.openConsultationsCount} konsultasi baru · {executiveQuery.data.openSupportCount} tiket aktif
+                  </p>
+                </div>
+              </div>
+            )}
 
             <section className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -979,43 +1211,304 @@ export function SuperadminPage() {
           </div>
         )}
 
-        {/* TAB 6: AUDIT LOG */}
+        {/* TAB 6: SYSTEM CONFIGURATION (RE-AUTH PROTECTED) */}
+        {activeTab === 'config' && (
+          <div className="space-y-6">
+            {configQuery.isLoading ? (
+              <LoadingState label="Memuat konfigurasi sistem..." rows={4} />
+            ) : (
+              <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-5 max-w-3xl">
+                <div className="border-b border-[#D8D2C8] pb-3">
+                  <h2 className="font-editorial text-xl text-[#141414]">
+                    Konfigurasi Global Platform LIMENA
+                  </h2>
+                  <p className="text-xs text-[#5C5855]">
+                    Setiap perubahan konfigurasi kritikal memerlukan verifikasi ulang kata sandi Superadmin.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Royalti Default Limena Pustaka (%)</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={80}
+                      value={cfgRoyaltyPct}
+                      onChange={(e) => setCfgRoyaltyPct(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Batas Revisi Default Limena Karya</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={cfgRevisionLimit}
+                      onChange={(e) => setCfgRevisionLimit(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Email Dukungan Resmi</Label>
+                    <Input
+                      type="email"
+                      value={cfgSupportEmail}
+                      onChange={(e) => setCfgSupportEmail(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>WhatsApp Dukungan Resmi</Label>
+                    <Input
+                      value={cfgSupportWa}
+                      onChange={(e) => setCfgSupportWa(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label>Pesan Pengumuman Banner Sistem (Opsional)</Label>
+                  <Input
+                    value={cfgBanner}
+                    placeholder="Kosongkan bila tidak ada pengumuman aktif"
+                    onChange={(e) => setCfgBanner(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-3 border-t border-[#D8D2C8] pt-4 text-sm">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cfgAllowReg}
+                      onChange={(e) => setCfgAllowReg(e.target.checked)}
+                      className="accent-[#6B1D2A]"
+                    />
+                    <span>Izinkan registrasi mandiri akun Customer di halaman publik</span>
+                  </label>
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cfgReqAdmin2fa}
+                      onChange={(e) => setCfgReqAdmin2fa(e.target.checked)}
+                      className="accent-[#6B1D2A]"
+                    />
+                    <span>Wajibkan kebijakan 2FA untuk akun Admin &amp; Superadmin</span>
+                  </label>
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={cfgMaintenance}
+                      onChange={(e) => setCfgMaintenance(e.target.checked)}
+                      className="accent-[#6B1D2A]"
+                    />
+                    <span className="text-[#6B1D2A] font-medium">
+                      Mode Pemeliharaan Sistem (Maintenance Mode)
+                    </span>
+                  </label>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    variant="default"
+                    onClick={() => {
+                      setCfgReauthPass('');
+                      setCfgReauthTotp('');
+                      setCfgReauthOpen(true);
+                    }}
+                  >
+                    <Save className="h-4 w-4" />
+                    Simpan Konfigurasi (Re-Auth)
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 7: MONITORING & BACKUP */}
+        {activeTab === 'monitoring' && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D8D2C8] bg-[#FFFFFF] p-5">
+              <div>
+                <h2 className="font-editorial text-xl text-[#141414]">
+                  Kesehatan Sistem, Sesi Aktif &amp; Backup Data
+                </h2>
+                <p className="text-xs text-[#5C5855]">
+                  Unduh snapshot lengkap seluruh tabel operasional dalam format JSON teraudit.
+                </p>
+              </div>
+              <Button
+                variant="default"
+                onClick={() => {
+                  setBackupPass('');
+                  setBackupTotp('');
+                  setBackupModalOpen(true);
+                }}
+              >
+                <DatabaseBackup className="h-4 w-4" />
+                Ekspor Backup JSON (Re-Auth)
+              </Button>
+            </div>
+
+            {monitoringQuery.isLoading ? (
+              <LoadingState label="Memuat telemetri keamanan & sesi..." rows={4} />
+            ) : monitoringQuery.data ? (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-4">
+                    <p className="text-xs text-[#5C5855]">Status Basis Data</p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-[#1E4D3B]">
+                      {monitoringQuery.data.health.databaseConnected ? 'TERHUBUNG' : 'TERPUTUS'}
+                    </p>
+                  </div>
+                  <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-4">
+                    <p className="text-xs text-[#5C5855]">Penyimpanan Berkas</p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-[#141414]">
+                      {monitoringQuery.data.health.storageMode}
+                    </p>
+                  </div>
+                  <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-4">
+                    <p className="text-xs text-[#5C5855]">Sesi Masuk Aktif</p>
+                    <p className="mt-1 font-editorial text-2xl tabular-nums text-[#141414]">
+                      {monitoringQuery.data.health.activeSessionCount}
+                    </p>
+                  </div>
+                  <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-4">
+                    <p className="text-xs text-[#5C5855]">Peringatan Keamanan Terbaru</p>
+                    <p className="mt-1 font-editorial text-2xl tabular-nums text-[#6B1D2A]">
+                      {monitoringQuery.data.health.recentSecurityAlertsCount}
+                    </p>
+                  </div>
+                </div>
+
+                <DataTable
+                  loading={false}
+                  data={monitoringQuery.data.sessions ?? []}
+                  rowKey={(s: any) => s.id}
+                  emptyTitle="Belum ada sesi login tercatat"
+                  columns={[
+                    {
+                      key: 'user',
+                      header: 'Akun & Jenis',
+                      render: (s: any) => (
+                        <div>
+                          <p className="font-semibold text-[#141414]">
+                            {s.user?.name || `User #${s.userId}`}
+                          </p>
+                          <p className="font-mono text-xs text-[#5C5855]">
+                            {s.user?.email} [{s.user?.accountType}]
+                          </p>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'ip',
+                      header: 'Alamat IP & Agen',
+                      render: (s: any) => (
+                        <div className="text-xs text-[#5C5855]">
+                          <p className="font-mono">{s.ipAddress || '-'}</p>
+                          <p className="truncate max-w-xs">{s.userAgent || '-'}</p>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'status',
+                      header: 'Status Sesi',
+                      render: (s: any) => (
+                        <StatusBadge
+                          status={s.isActive ? 'AKTIF' : 'BERAKHIR'}
+                          tone={s.isActive ? 'karya' : 'neutral'}
+                        />
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            ) : null}
+          </div>
+        )}
+
+        {/* TAB 8: SYSTEM NOTIFICATIONS */}
+        {activeTab === 'notifications' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-medium text-[#141414] tabular-nums">
+                {unreadNotifCount} notifikasi belum dibaca
+              </p>
+              {unreadNotifCount > 0 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => markAllNotifReadMutation.mutate()}
+                >
+                  <CheckCheck className="h-4 w-4" />
+                  Tandai Semua Dibaca
+                </Button>
+              )}
+            </div>
+            {(notificationsQuery.data?.notifications ?? []).length === 0 ? (
+              <div className="border border-[#D8D2C8] bg-[#FFFFFF] p-6 text-center text-xs text-[#5C5855]">
+                Belum ada notifikasi sistem.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#D8D2C8] border border-[#D8D2C8] bg-[#FFFFFF]">
+                {notificationsQuery.data.notifications.map((n: any) => (
+                  <div
+                    key={n.id}
+                    className={`p-4 space-y-1 text-xs ${
+                      n.isRead ? 'bg-[#FFFFFF]' : 'bg-[#6B1D2A]/[0.04]'
+                    }`}
+                  >
+                    <p className="font-semibold text-[#141414]">{n.title}</p>
+                    <p className="text-[#5C5855]">{n.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 9: IMMUTABLE AUDIT LOG */}
         {activeTab === 'audit' && (
-          <DataTable
-            loading={auditQuery.isLoading}
-            data={auditQuery.data?.auditLogs ?? []}
-            rowKey={(l: any) => l.id}
-            emptyTitle="Belum ada catatan audit log"
-            columns={[
-              {
-                key: 'time',
-                header: 'Waktu',
-                render: (l: any) => (
-                  <span className="font-mono text-xs text-[#5C5855]">
-                    {new Date(l.createdAt).toLocaleString('id-ID')}
-                  </span>
-                ),
-              },
-              {
-                key: 'action',
-                header: 'Aksi',
-                render: (l: any) => (
-                  <span className="font-mono text-xs font-semibold text-[#141414]">
-                    {l.action}
-                  </span>
-                ),
-              },
-              {
-                key: 'entity',
-                header: 'Entitas & Aktor',
-                render: (l: any) => (
-                  <span className="text-xs text-[#5C5855]">
-                    {l.entityType} #{l.entityId} · Actor #{l.actorUserId ?? 'System'}
-                  </span>
-                ),
-              },
-            ]}
-          />
+          <div className="space-y-4">
+            <div className="border border-[#D8D2C8] bg-[#F7F5F0] px-4 py-3 text-xs text-[#5C5855]">
+              Catatan Audit Log bersifat <strong>permanen dan tidak dapat dihapus atau dimodifikasi (immutable)</strong> untuk kepatuhan keamanan.
+            </div>
+            <DataTable
+              loading={auditQuery.isLoading}
+              data={auditQuery.data?.auditLogs ?? []}
+              rowKey={(l: any) => l.id}
+              emptyTitle="Belum ada catatan audit log"
+              columns={[
+                {
+                  key: 'time',
+                  header: 'Waktu',
+                  render: (l: any) => (
+                    <span className="font-mono text-xs text-[#5C5855] tabular-nums">
+                      {new Date(l.createdAt).toLocaleString('id-ID')}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'action',
+                  header: 'Aksi',
+                  render: (l: any) => (
+                    <span className="font-mono text-xs font-semibold text-[#141414]">
+                      {l.action}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'entity',
+                  header: 'Entitas & Aktor',
+                  render: (l: any) => (
+                    <span className="text-xs text-[#5C5855]">
+                      {l.entityType} #{l.entityId} · Actor #{l.actorUserId ?? 'System'}
+                    </span>
+                  ),
+                },
+              ]}
+            />
+          </div>
         )}
 
         {/* DIALOG: CREATE ADMIN */}
@@ -1414,6 +1907,92 @@ export function SuperadminPage() {
                 {createSuperadminMutation.isPending
                   ? 'Membuat Superadmin...'
                   : 'Tambahkan Superadmin'}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* DIALOG: REAUTH FOR SYSTEM CONFIG */}
+        <Dialog open={cfgReauthOpen} onOpenChange={setCfgReauthOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Konfirmasi Perubahan Konfigurasi Sistem</DialogTitle>
+              <DialogDescription>
+                Masukkan kata sandi Superadmin Anda untuk menyimpan perubahan kebijakan global.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={(e) => saveConfigMutation.mutate(e)} className="space-y-3">
+              <div>
+                <Label>Kata Sandi Superadmin Anda</Label>
+                <Input
+                  type="password"
+                  required
+                  value={cfgReauthPass}
+                  onChange={(e) => setCfgReauthPass(e.target.value)}
+                />
+              </div>
+              {dbUser?.twoFactorEnabled && (
+                <div>
+                  <Label>Kode 2FA (6 Digit)</Label>
+                  <Input
+                    required
+                    maxLength={6}
+                    value={cfgReauthTotp}
+                    onChange={(e) => setCfgReauthTotp(e.target.value.replace(/\D/g, ''))}
+                  />
+                </div>
+              )}
+              <Button
+                type="submit"
+                variant="default"
+                className="w-full"
+                disabled={saveConfigMutation.isPending}
+              >
+                {saveConfigMutation.isPending ? 'Menyimpan...' : 'Verifikasi & Simpan'}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* DIALOG: REAUTH FOR BACKUP JSON EXPORT */}
+        <Dialog open={backupModalOpen} onOpenChange={setBackupModalOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Ekspor Backup Database (JSON)</DialogTitle>
+              <DialogDescription>
+                Snapshot berisi data pengguna (disanitasi tanpa password hash), pesanan, proyek, naskah, dan transaksi keuangan.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={(e) => exportBackupMutation.mutate(e)} className="space-y-3">
+              <div>
+                <Label>Kata Sandi Superadmin Anda</Label>
+                <Input
+                  type="password"
+                  required
+                  value={backupPass}
+                  onChange={(e) => setBackupPass(e.target.value)}
+                />
+              </div>
+              {dbUser?.twoFactorEnabled && (
+                <div>
+                  <Label>Kode 2FA (6 Digit)</Label>
+                  <Input
+                    required
+                    maxLength={6}
+                    value={backupTotp}
+                    onChange={(e) => setBackupTotp(e.target.value.replace(/\D/g, ''))}
+                  />
+                </div>
+              )}
+              <Button
+                type="submit"
+                variant="default"
+                className="w-full"
+                disabled={exportBackupMutation.isPending}
+              >
+                {exportBackupMutation.isPending
+                  ? 'Menyiapkan Backup...'
+                  : 'Verifikasi & Unduh JSON'}
               </Button>
             </form>
           </DialogContent>

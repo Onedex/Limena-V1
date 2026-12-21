@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
-import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
 import { db } from './src/db/index.ts';
 import {
@@ -223,6 +222,7 @@ const uploadFileSchema = z.object({
     'CMS_BANNER',
     'ARTICLE_COVER',
     'MEDIA',
+    'WRITER_SUBMISSION',
   ]),
   entityId: z.number().int().positive().optional(),
 });
@@ -261,6 +261,7 @@ app.post('/api/files', fileUploadLimiter, requireAuth, async (req: AuthRequest, 
     'MANUSCRIPT_PROPOSAL',
     'MANUSCRIPT_REFERENCE',
     'PRODUCTION_PROOF',
+    'WRITER_SUBMISSION',
   ]);
   if (
     docTypes.has(parsed.data.entityType) &&
@@ -1868,6 +1869,7 @@ async function startServer() {
   const isProd = serverConfig.isProduction;
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

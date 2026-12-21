@@ -4,13 +4,17 @@ import { toast } from 'sonner';
 import {
   ArrowRight,
   Bell,
+  CalendarClock,
   CheckCheck,
   Camera,
+  ClipboardList,
   FilePlus2,
+  KeyRound,
   Mail,
   Save,
 } from 'lucide-react';
 import { authFetch } from '../../lib/firebase';
+import { formatIdr } from '../../lib/domain';
 import { getAuthorFacingStatusMeta } from '../../lib/authorPortalDomain';
 import { Button } from '../ui/button';
 import { Input, Textarea } from '../ui/primitives';
@@ -84,51 +88,59 @@ export function AuthorDashboardSection({
     );
   }
 
-  const { metrics, recentSubmissions, notifications, unreadCount } =
-    dashboardQuery.data;
+  const {
+    metrics,
+    assignmentMetrics,
+    recentAssignments = [],
+    recentSubmissions,
+    notifications,
+    unreadCount,
+  } = dashboardQuery.data;
 
   const kpiCards = [
     {
-      label: 'Total pengajuan',
-      value: metrics.totalSubmissions,
-      hint: 'Seluruh naskah Anda',
-      accent: 'text-[#141414]',
-      tab: 'history',
+      label: 'Penugasan Aktif',
+      value: assignmentMetrics?.activeAssignments ?? 0,
+      hint: assignmentMetrics?.nearestDeadline
+        ? `Deadline terdekat: ${assignmentMetrics.nearestDeadline}`
+        : 'Tidak ada tenggat aktif',
+      accent: 'text-[#6B1D2A]',
+      tab: 'assignments',
     },
     {
-      label: 'Pengajuan dalam review',
+      label: 'Total Honorarium & Komisi',
+      value: formatIdr(assignmentMetrics?.totalHonorariumIdr ?? 0),
+      hint: `Menunggu cair: ${formatIdr(assignmentMetrics?.pendingHonorariumIdr ?? 0)}`,
+      accent: 'text-[#141414]',
+      tab: 'finance',
+    },
+    {
+      label: 'Pengajuan dalam Review',
       value: metrics.inReviewCount,
       hint: 'Terkirim & dikurasi editor',
       accent: 'text-[#6B1D2A]',
-      tab: 'history',
+      tab: 'editorial',
     },
     {
-      label: 'Memerlukan revisi',
+      label: 'Memerlukan Revisi',
       value: metrics.revisionRequiredCount,
       hint: 'Menunggu unggahan versi baru',
       accent: 'text-[#4A121C]',
-      tab: 'revisions',
+      tab: 'editorial',
     },
     {
-      label: 'Pengajuan diterima',
-      value: metrics.acceptedCount,
-      hint: 'Lolos kurasi / jalur terbit',
-      accent: 'text-[#6B1D2A]',
+      label: 'Produksi & Kontrak',
+      value: metrics.inProductionCount + metrics.acceptedCount,
+      hint: `${metrics.acceptedCount} diterima · ${metrics.inProductionCount} produksi`,
+      accent: 'text-[#141414]',
       tab: 'contracts',
     },
     {
-      label: 'Buku sedang diproduksi',
-      value: metrics.inProductionCount,
-      hint: 'Proses edit, layout, cetak',
-      accent: 'text-[#6B1D2A]',
-      tab: 'contracts',
-    },
-    {
-      label: 'Buku telah terbit',
+      label: 'Buku & Karya Terbit',
       value: metrics.publishedBooksCount,
-      hint: 'Tersedia di katalog resmi',
+      hint: `${assignmentMetrics?.completedAssignments ?? 0} penugasan selesai`,
       accent: 'text-[#6B1D2A]',
-      tab: 'royalties',
+      tab: 'portfolio',
     },
   ];
 
@@ -145,11 +157,11 @@ export function AuthorDashboardSection({
           >
             <p className="text-xs font-medium text-[#5C5855]">{card.label}</p>
             <p
-              className={`mt-2 text-3xl font-semibold tabular-nums tracking-tight ${card.accent}`}
+              className={`mt-2 text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight ${card.accent}`}
             >
               {card.value}
             </p>
-            <p className="mt-1 text-xs text-[#5C5855]">{card.hint}</p>
+            <p className="mt-1 text-xs text-[#5C5855] tabular-nums">{card.hint}</p>
           </button>
         ))}
       </div>
@@ -158,17 +170,69 @@ export function AuthorDashboardSection({
       <div className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-editorial text-xl font-normal text-[#141414]">
-            Siap mengirimkan karya berikutnya?
+            Workspace Penulis Resmi LIMENA
           </h2>
           <p className="text-xs text-[#5C5855] mt-0.5">
-            Unggah naskah PDF atau DOCX beserta proposal buku untuk ditinjau dewan redaksi Limena Pustaka.
+            Kelola penugasan redaksi, kirim draf naskah PDF/DOCX, pantau progres editorial, dan cek honorarium Anda.
           </p>
         </div>
-        <Button variant="default" onClick={() => onNavigateTab('submit')}>
-          <FilePlus2 className="h-4 w-4" />
-          Kirim Naskah Baru
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => onNavigateTab('assignments')}>
+            <ClipboardList className="h-4 w-4" />
+            Lihat Penugasan
+          </Button>
+          <Button variant="default" onClick={() => onNavigateTab('submit')}>
+            <FilePlus2 className="h-4 w-4" />
+            Kirim Naskah Baru
+          </Button>
+        </div>
       </div>
+
+      {/* Active Assignments Snapshot */}
+      {recentAssignments.length > 0 && (
+        <div className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF]">
+          <div className="px-5 sm:px-6 py-4 border-b border-[#D8D2C8] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <CalendarClock className="h-4 w-4 text-[#6B1D2A]" />
+              <h2 className="font-editorial text-xl font-normal text-[#141414]">
+                Penugasan Penulisan Terbaru
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('assignments')}
+              className="text-xs font-medium text-[#6B1D2A] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Kelola penugasan</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
+          </div>
+          <div className="divide-y divide-[#D8D2C8]">
+            {recentAssignments.map((a: any) => (
+              <div
+                key={a.id}
+                className="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="font-mono text-xs text-[#5C5855]">
+                    {a.code} · {a.category} · Tenggat {a.deadline || 'Fleksibel'}
+                  </p>
+                  <p className="font-editorial text-lg font-normal text-[#141414] truncate">
+                    {a.title}
+                  </p>
+                  <p className="text-xs text-[#5C5855] tabular-nums">
+                    Honorarium {formatIdr(Number(a.honorariumIdr || 0) + Number(a.commissionAmountIdr || 0))}
+                  </p>
+                </div>
+                <StatusBadge
+                  status={a.status}
+                  tone={a.status === 'COMPLETED' || a.status === 'APPROVED' ? 'karya' : a.status === 'REVISION_REQUESTED' ? 'gold' : 'sky'}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Recent Submissions + Notifications */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -184,7 +248,7 @@ export function AuthorDashboardSection({
             </div>
             <button
               type="button"
-              onClick={() => onNavigateTab('history')}
+              onClick={() => onNavigateTab('editorial')}
               className="text-xs font-medium text-[#6B1D2A] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Lihat semua</span>
@@ -323,6 +387,7 @@ export function AuthorProfileSection() {
     occupation: '',
     affiliation: '',
     expertise: '',
+    genreFocus: '',
     writingExperience: '',
     website: '',
     instagram: '',
@@ -330,6 +395,10 @@ export function AuthorProfileSection() {
     x: '',
     goodreads: '',
   });
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   useEffect(() => {
     const p = profileQuery.data?.profile;
@@ -345,6 +414,7 @@ export function AuthorProfileSection() {
       occupation: p.occupation || '',
       affiliation: p.affiliation || '',
       expertise: p.expertise || '',
+      genreFocus: p.genreFocus || '',
       writingExperience: p.writingExperience || '',
       website: p.socialLinks?.website || '',
       instagram: p.socialLinks?.instagram || '',
@@ -368,6 +438,7 @@ export function AuthorProfileSection() {
           occupation: formState.occupation || null,
           affiliation: formState.affiliation || null,
           expertise: formState.expertise || null,
+          genreFocus: formState.genreFocus || null,
           writingExperience: formState.writingExperience || null,
           socialLinks: {
             website: formState.website,
@@ -385,6 +456,28 @@ export function AuthorProfileSection() {
     onSuccess: () => {
       toast.success('Profil penulis berhasil diperbarui.');
       queryClient.invalidateQueries({ queryKey: ['author-portal-profile'] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const changePasswordMutation = useMutation({
+    mutationFn: async () => {
+      if (newPassword !== confirmPassword) {
+        throw new Error('Konfirmasi kata sandi baru tidak cocok.');
+      }
+      const res = await authFetch('/api/v1/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal mengubah kata sandi.');
+      return data;
+    },
+    onSuccess: () => {
+      toast.success('Kata sandi akun berhasil diperbarui.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -551,16 +644,29 @@ export function AuthorProfileSection() {
           </FormField>
         </div>
 
-        <FormField label="Bidang kepakaran" htmlFor="prof-exp">
-          <Input
-            id="prof-exp"
-            placeholder="Contoh: Sosial Budaya, Humaniora, Literasi Data"
-            value={formState.expertise}
-            onChange={(e) =>
-              setFormState((s) => ({ ...s, expertise: e.target.value }))
-            }
-          />
-        </FormField>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <FormField label="Bidang kepakaran" htmlFor="prof-exp">
+            <Input
+              id="prof-exp"
+              placeholder="Contoh: Sosial Budaya, Humaniora, Literasi Data"
+              value={formState.expertise}
+              onChange={(e) =>
+                setFormState((s) => ({ ...s, expertise: e.target.value }))
+              }
+            />
+          </FormField>
+
+          <FormField label="Bidang penulisan / Genre utama" htmlFor="prof-genre">
+            <Input
+              id="prof-genre"
+              placeholder="Contoh: Nonfiksi Populer, Biografi, Esai Arsitektur"
+              value={formState.genreFocus}
+              onChange={(e) =>
+                setFormState((s) => ({ ...s, genreFocus: e.target.value }))
+              }
+            />
+          </FormField>
+        </div>
 
         <FormField label="Biografi singkat" htmlFor="prof-bio">
           <Textarea
@@ -663,6 +769,57 @@ export function AuthorProfileSection() {
           <Save className="h-4 w-4" />
           {saveMutation.isPending ? 'Menyimpan...' : 'Simpan Profil Penulis'}
         </Button>
+      </div>
+
+      {/* Password Change Section */}
+      <div className="rounded-none border border-[#D8D2C8] bg-[#FFFFFF] p-6 space-y-4">
+        <div className="border-b border-[#D8D2C8] pb-3 flex items-center gap-2">
+          <KeyRound className="h-4 w-4 text-[#6B1D2A]" />
+          <h3 className="font-editorial text-lg font-normal text-[#141414]">
+            Pengaturan Kata Sandi
+          </h3>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <FormField label="Kata Sandi Saat Ini" htmlFor="prof-cur-pw">
+            <Input
+              id="prof-cur-pw"
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Kata Sandi Baru" htmlFor="prof-new-pw">
+            <Input
+              id="prof-new-pw"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Konfirmasi Kata Sandi Baru" htmlFor="prof-conf-pw">
+            <Input
+              id="prof-conf-pw"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+          </FormField>
+        </div>
+        <div className="flex justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={
+              !currentPassword ||
+              newPassword.length < 8 ||
+              changePasswordMutation.isPending
+            }
+            onClick={() => changePasswordMutation.mutate()}
+          >
+            <KeyRound className="h-4 w-4" />
+            {changePasswordMutation.isPending ? 'Memperbarui...' : 'Ubah Kata Sandi'}
+          </Button>
+        </div>
       </div>
     </form>
   );

@@ -21,6 +21,8 @@ import {
   servicesCatalog,
   submissions,
   users,
+  writerAssignments,
+  writerProfiles,
 } from '../../db/schema.ts';
 import {
   buildDefaultMilestones,
@@ -70,7 +72,7 @@ export async function getAuthorDashboard(userId: number) {
   await ensureSeeded();
   await ensureAuthorPortalSeeded();
 
-  const [msRows, prodRows, bookRows, notifRows] = await Promise.all([
+  const [msRows, prodRows, bookRows, notifRows, assignmentRows] = await Promise.all([
     db
       .select({
         id: manuscripts.id,
@@ -117,6 +119,11 @@ export async function getAuthorDashboard(userId: number) {
       .where(eq(notifications.userId, userId))
       .orderBy(desc(notifications.createdAt))
       .limit(10),
+    db
+      .select()
+      .from(writerAssignments)
+      .where(eq(writerAssignments.writerUserId, userId))
+      .orderBy(desc(writerAssignments.updatedAt)),
   ]);
 
   const metrics = computeAuthorDashboardMetrics({
@@ -125,10 +132,41 @@ export async function getAuthorDashboard(userId: number) {
     publishedBooksCount: bookRows.length,
   });
 
+  const activeAssignments = assignmentRows.filter((a) =>
+    ['ASSIGNED', 'IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED'].includes(a.status),
+  );
+  const completedAssignments = assignmentRows.filter((a) =>
+    ['APPROVED', 'COMPLETED'].includes(a.status),
+  );
+  const sortedDeadlines = activeAssignments
+    .map((a) => a.deadline)
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  const totalHonorariumIdr = assignmentRows.reduce(
+    (sum, a) => sum + Number(a.honorariumIdr || 0) + Number(a.commissionAmountIdr || 0),
+    0,
+  );
+  const paidHonorariumIdr = assignmentRows
+    .filter((a) => a.honorariumStatus === 'PAID')
+    .reduce(
+      (sum, a) => sum + Number(a.honorariumIdr || 0) + Number(a.commissionAmountIdr || 0),
+      0,
+    );
+
   const unreadCount = notifRows.filter((n) => !n.isRead).length;
 
   return {
     metrics,
+    assignmentMetrics: {
+      totalAssignments: assignmentRows.length,
+      activeAssignments: activeAssignments.length,
+      completedAssignments: completedAssignments.length,
+      nearestDeadline: sortedDeadlines[0] ?? null,
+      totalHonorariumIdr,
+      paidHonorariumIdr,
+      pendingHonorariumIdr: Math.max(0, totalHonorariumIdr - paidHonorariumIdr),
+    },
+    recentAssignments: assignmentRows.slice(0, 4),
     recentSubmissions: msRows.slice(0, 5),
     notifications: notifRows,
     unreadCount,
@@ -174,26 +212,36 @@ export async function getAuthorProfile(userId: number) {
 
   if (!userRow) return null;
 
-  const [profile] = await db
-    .select()
-    .from(authorProfiles)
-    .where(
-      and(eq(authorProfiles.userId, userId), isNull(authorProfiles.deletedAt)),
-    )
-    .limit(1);
+  const [[profile], [writerProf]] = await Promise.all([
+    db
+      .select()
+      .from(authorProfiles)
+      .where(
+        and(eq(authorProfiles.userId, userId), isNull(authorProfiles.deletedAt)),
+      )
+      .limit(1),
+    db
+      .select()
+      .from(writerProfiles)
+      .where(eq(writerProfiles.userId, userId))
+      .limit(1),
+  ]);
 
   return {
-    fullName: profile?.penName || userRow.name,
+    fullName: profile?.penName || writerProf?.penName || userRow.name,
     email: userRow.email,
     phone: profile?.phone || userRow.phone || '',
     avatarUrl: profile?.avatarUrl || '',
     avatarAssetId: profile?.avatarAssetId ?? null,
-    biography: profile?.biography || userRow.bio || '',
-    expertise: profile?.expertise || '',
-    affiliation: profile?.affiliation || '',
-    education: profile?.education || '',
-    occupation: profile?.occupation || '',
-    writingExperience: profile?.writingExperience || '',
+    biography: profile?.biography || writerProf?.biography || userRow.bio || '',
+    expertise: profile?.expertise || writerProf?.expertise || '',
+    genreFocus: writerProf?.genreFocus || '',
+    affiliation: profile?.affiliation || writerProf?.affiliation || '',
+    education: profile?.education || writerProf?.education || '',
+    occupation: profile?.occupation || writerProf?.occupation || '',
+    writingExperience:
+      profile?.writingExperience || writerProf?.writingExperience || '',
+    cooperationStatus: writerProf?.cooperationStatus || 'ACTIVE',
     socialLinks: (profile?.socialLinks ?? {}) as AuthorSocialLinks,
   };
 }
@@ -207,6 +255,7 @@ export async function updateAuthorProfile(
     avatarAssetId?: number | null;
     biography?: string | null;
     expertise?: string | null;
+    genreFocus?: string | null;
     affiliation?: string | null;
     education?: string | null;
     occupation?: string | null;
@@ -310,6 +359,28 @@ export async function updateAuthorProfile(
         avatarUrl: resolvedAvatarUrl,
         avatarAssetId: resolvedAvatarAssetId,
       });
+    }
+
+    const [existingWriterProf] = await tx
+      .select()
+      .from(writerProfiles)
+      .where(eq(writerProfiles.userId, userId))
+      .limit(1);
+    if (existingWriterProf) {
+      await tx
+        .update(writerProfiles)
+        .set({
+          penName: input.fullName,
+          expertise: input.expertise?.trim() || null,
+          genreFocus: input.genreFocus?.trim() || existingWriterProf.genreFocus,
+          biography: input.biography?.trim() || null,
+          affiliation: input.affiliation?.trim() || null,
+          education: input.education?.trim() || null,
+          occupation: input.occupation?.trim() || null,
+          writingExperience: input.writingExperience?.trim() || null,
+          updatedAt: new Date(),
+        })
+        .where(eq(writerProfiles.userId, userId));
     }
   });
 

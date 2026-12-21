@@ -9,16 +9,19 @@ import {
   serializeCsvRows,
 } from './adminDomain';
 
-test('ADMIN_MENU_SPECS exposes all 26 required operational modules', () => {
-  assert.equal(ADMIN_MENU_SPECS.length, 26);
+test('ADMIN_MENU_SPECS exposes all 31 required operational modules', () => {
+  assert.equal(ADMIN_MENU_SPECS.length, 31);
   const ids = new Set(ADMIN_MENU_SPECS.map((m) => m.id));
-  assert.equal(ids.size, 26);
+  assert.equal(ids.size, 31);
   for (const required of [
     'overview',
+    'customers',
+    'scouting',
     'books',
     'imprints',
     'categories',
     'authors',
+    'writer-assignments',
     'submissions',
     'curation',
     'editorial',
@@ -30,9 +33,11 @@ test('ADMIN_MENU_SPECS exposes all 26 required operational modules', () => {
     'contracts',
     'orders',
     'payments',
+    'finance-ledger',
     'sales',
     'marketplace',
     'royalties',
+    'certificates',
     'articles',
     'media',
     'users',

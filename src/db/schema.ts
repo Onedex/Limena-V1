@@ -1736,6 +1736,212 @@ export const auditLogs = pgTable(
   ],
 );
 
+// ============================================================
+// 9. MASTER PROMPT 2: CONSULTATIONS, SUPPORT, SCOUTING, ASSIGNMENTS, CERTIFICATES & FINANCE
+// ============================================================
+export const customerConsultations = pgTable(
+  'customer_consultations',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    code: text('code').notNull().unique(),
+    customerUserId: integer('customer_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    manuscriptType: text('manuscript_type').notNull(), // Non-fiksi | Fiksi | Akademik | Biografi | Korporat | Lainnya
+    publishingNeed: text('publishing_need').notNull(), // Terbit Penuh | Ghostwriting | Editing & Layout | Cetak & ISBN | Lainnya
+    pageCountEstimate: integer('page_count_estimate'),
+    message: text('message').notNull(),
+    adminReply: text('admin_reply'),
+    repliedByUserId: integer('replied_by_user_id').references(() => users.id),
+    repliedAt: timestamp('replied_at'),
+    status: text('status').notNull().default('NEW'), // NEW | IN_REVIEW | REPLIED | CONVERTED | CLOSED
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('customer_consultations_cust_idx').on(t.customerUserId),
+    index('customer_consultations_status_idx').on(t.status),
+  ],
+);
+
+export const supportMessages = pgTable(
+  'support_messages',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    code: text('code').notNull().unique(),
+    customerUserId: integer('customer_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    category: text('category').notNull().default('GENERAL'), // GENERAL | ORDER | PAYMENT | TECHNICAL
+    subject: text('subject').notNull(),
+    message: text('message').notNull(),
+    adminReply: text('admin_reply'),
+    repliedByUserId: integer('replied_by_user_id').references(() => users.id),
+    repliedAt: timestamp('replied_at'),
+    status: text('status').notNull().default('OPEN'), // OPEN | REPLIED | CLOSED
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('support_messages_cust_idx').on(t.customerUserId),
+    index('support_messages_status_idx').on(t.status),
+  ],
+);
+
+export const writerScouting = pgTable(
+  'writer_scouting',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    code: text('code').notNull().unique(),
+    customerUserId: integer('customer_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    serviceRequestId: integer('service_request_id').references(() => serviceRequests.id),
+    sourceProjectTitle: text('source_project_title').notNull(),
+    writingSampleNotes: text('writing_sample_notes'),
+    evaluationScore: integer('evaluation_score'),
+    evaluationNotes: text('evaluation_notes'),
+    evaluatedByUserId: integer('evaluated_by_user_id').references(() => users.id),
+    offerTitle: text('offer_title'),
+    offerSummary: text('offer_summary'),
+    offeredCompensationIdr: integer('offered_compensation_idr'),
+    offeredByUserId: integer('offered_by_user_id').references(() => users.id),
+    offeredAt: timestamp('offered_at'),
+    customerResponseNote: text('customer_response_note'),
+    respondedAt: timestamp('responded_at'),
+    status: text('status').notNull().default('IDENTIFIED'), // IDENTIFIED | UNDER_REVIEW | EVALUATED | OFFERED | ACCEPTED | REJECTED | ACTIVE_WRITER | INACTIVE_WRITER
+    convertedWriterUserId: integer('converted_writer_user_id').references(() => users.id),
+    createdByUserId: integer('created_by_user_id').references(() => users.id),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('writer_scouting_cust_idx').on(t.customerUserId),
+    index('writer_scouting_status_idx').on(t.status),
+  ],
+);
+
+export const writerAssignments = pgTable(
+  'writer_assignments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    code: text('code').notNull().unique(),
+    writerUserId: integer('writer_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    assignedByUserId: integer('assigned_by_user_id').references(() => users.id),
+    serviceRequestId: integer('service_request_id').references(() => serviceRequests.id),
+    productionJobId: integer('production_job_id').references(() => productionJobs.id),
+    manuscriptId: integer('manuscript_id').references(() => manuscripts.id),
+    title: text('title').notNull(),
+    projectCategory: text('project_category').notNull().default('GHOSTWRITING'), // GHOSTWRITING | EDITING | RESEARCH | BOOK_PROJECT | ARTICLE
+    brief: text('brief').notNull(),
+    targetWordCount: integer('target_word_count'),
+    targetPageCount: integer('target_page_count'),
+    deadline: text('deadline'),
+    honorariumIdr: integer('honorarium_idr').notNull().default(0),
+    commissionPct: integer('commission_pct').notNull().default(0),
+    commissionAmountIdr: integer('commission_amount_idr').notNull().default(0),
+    honorariumStatus: text('honorarium_status').notNull().default('PENDING'), // PENDING | APPROVED | PAID
+    paidAt: timestamp('paid_at'),
+    paymentMethod: text('payment_method'),
+    paymentReference: text('payment_reference'),
+    status: text('status').notNull().default('ASSIGNED'), // ASSIGNED | IN_PROGRESS | SUBMITTED | REVISION_REQUESTED | APPROVED | COMPLETED | CANCELLED
+    writerNotes: text('writer_notes'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('writer_assignments_writer_idx').on(t.writerUserId),
+    index('writer_assignments_status_idx').on(t.status),
+  ],
+);
+
+export const writerSubmissions = pgTable(
+  'writer_submissions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    assignmentId: uuid('assignment_id')
+      .references(() => writerAssignments.id, { onDelete: 'cascade' })
+      .notNull(),
+    writerUserId: integer('writer_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    versionNumber: integer('version_number').notNull().default(1),
+    title: text('title').notNull(),
+    fileAssetId: integer('file_asset_id').references(() => fileAssets.id),
+    writerNote: text('writer_note'),
+    editorUserId: integer('editor_user_id').references(() => users.id),
+    editorFeedback: text('editor_feedback'),
+    status: text('status').notNull().default('SUBMITTED'), // SUBMITTED | UNDER_REVIEW | REVISION_REQUESTED | APPROVED
+    reviewedAt: timestamp('reviewed_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('writer_submissions_assignment_idx').on(t.assignmentId),
+    index('writer_submissions_writer_idx').on(t.writerUserId),
+  ],
+);
+
+export const certificates = pgTable(
+  'certificates',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    certificateNumber: text('certificate_number').notNull().unique(),
+    recipientUserId: integer('recipient_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    recipientName: text('recipient_name').notNull(),
+    certificateType: text('certificate_type').notNull().default('PUBLICATION_DIGITAL'), // PUBLICATION_DIGITAL | PUBLICATION_PHYSICAL | HKI_COPYRIGHT | WRITER_APPRECIATION
+    title: text('title').notNull(),
+    subtitle: text('subtitle'),
+    imprint: text('imprint').notNull().default('KARYA'), // PUSTAKA | KARYA
+    isbnOrHkiNumber: text('isbn_or_hki_number'),
+    serviceRequestId: integer('service_request_id').references(() => serviceRequests.id),
+    bookId: integer('book_id').references(() => books.id),
+    clientProjectId: uuid('client_project_id').references(() => clientProjects.id),
+    templateStyle: text('template_style').notNull().default('CLASSIC_OBSIDIAN'),
+    issueDate: text('issue_date').notNull(),
+    status: text('status').notNull().default('ISSUED'), // DRAFT | ISSUED | SHIPPED | REVOKED
+    shippingAddress: text('shipping_address'),
+    shippingTracking: text('shipping_tracking'),
+    issuedByUserId: integer('issued_by_user_id').references(() => users.id),
+    notes: text('notes'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex('certificates_number_uidx').on(t.certificateNumber),
+    index('certificates_recipient_idx').on(t.recipientUserId),
+  ],
+);
+
+export const financialTransactions = pgTable(
+  'financial_transactions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    code: text('code').notNull().unique(),
+    direction: text('direction').notNull(), // INCOME | EXPENSE
+    category: text('category').notNull(), // ORDER_PAYMENT | SERVICE_PAYMENT | WRITER_HONORARIUM | EDITOR_COMMISSION | PRODUCTION_COST | PRINTING_COST | OPERATIONAL_FEE | OTHER
+    title: text('title').notNull(),
+    amountIdr: integer('amount_idr').notNull(),
+    referenceType: text('reference_type'),
+    referenceId: text('reference_id'),
+    recipientUserId: integer('recipient_user_id').references(() => users.id),
+    recordedByUserId: integer('recorded_by_user_id').references(() => users.id),
+    transactionDate: text('transaction_date').notNull(),
+    status: text('status').notNull().default('RECORDED'), // RECORDED | APPROVED | PAID
+    notes: text('notes'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (t) => [
+    index('financial_transactions_dir_idx').on(t.direction),
+    index('financial_transactions_cat_idx').on(t.category),
+  ],
+);
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   manuscripts: many(manuscripts),

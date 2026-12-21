@@ -10,6 +10,7 @@ import {
 } from '../../middleware/auth.ts';
 import { recordAuditLog } from '../middleware/security.ts';
 import * as adminSvc from '../services/adminModules.service.ts';
+import * as opsSvc from '../services/operations.service.ts';
 import { recordPaymentVerifiedLog } from '../services/karya.service.ts';
 import { recordPaymentVerificationEvent } from '../services/customerPortal.service.ts';
 
@@ -2495,6 +2496,548 @@ adminRouter.get(
     } catch (err) {
       console.error('List audit logs failed:', err);
       res.status(500).json({ error: 'Gagal memuat audit log sistem.' });
+    }
+  },
+);
+
+// ============================================================
+// MASTER PROMPT 2: PELANGGAN, KONSULTASI, BANTUAN & PESANAN MANUAL
+// ============================================================
+adminRouter.get(
+  '/customers',
+  requirePermission('users:manage'),
+  async (_req, res) => {
+    try {
+      const data = await opsSvc.adminListCustomersWithSummary();
+      res.json(data);
+    } catch (err) {
+      console.error('Admin customers list failed:', err);
+      res.status(500).json({ error: 'Gagal memuat daftar pelanggan dan konsultasi.' });
+    }
+  },
+);
+
+adminRouter.get(
+  '/customers/:id',
+  requirePermission('users:manage'),
+  async (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'ID pelanggan tidak valid.' });
+      return;
+    }
+    try {
+      const data = await opsSvc.adminGetCustomerDetail(id);
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.post(
+  '/consultations/:id/reply',
+  requirePermission('users:manage'),
+  async (req: AuthRequest, res, next) => {
+    const idParsed = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      adminReply: z.string().trim().min(3, 'Balasan minimal 3 karakter').max(3000),
+      status: z.enum(['IN_REVIEW', 'REPLIED', 'CONVERTED', 'CLOSED']).default('REPLIED'),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!idParsed.success || !parsed.success) {
+      res.status(400).json({ error: 'Data balasan konsultasi tidak valid.' });
+      return;
+    }
+    try {
+      const consultation = await opsSvc.adminReplyConsultation(
+        idParsed.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json({ consultation });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.post(
+  '/support-messages/:id/reply',
+  requirePermission('users:manage'),
+  async (req: AuthRequest, res, next) => {
+    const idParsed = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      adminReply: z.string().trim().min(3, 'Balasan minimal 3 karakter').max(3000),
+      status: z.enum(['REPLIED', 'CLOSED']).default('REPLIED'),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!idParsed.success || !parsed.success) {
+      res.status(400).json({ error: 'Data balasan tiket bantuan tidak valid.' });
+      return;
+    }
+    try {
+      const message = await opsSvc.adminReplySupportMessage(
+        idParsed.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json({ message });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.post(
+  '/orders/manual',
+  requirePermission('quotations:issue'),
+  async (req: AuthRequest, res, next) => {
+    const schema = z.object({
+      customerUserId: z.coerce.number().int().positive(),
+      serviceId: z.coerce.number().int().positive(),
+      packageId: z.string().uuid().optional().nullable(),
+      projectTitle: z.string().trim().min(3, 'Judul proyek minimal 3 karakter').max(200),
+      requirements: z.string().trim().min(5, 'Kebutuhan layanan minimal 5 karakter').max(4000),
+      wordCountEstimate: z.coerce.number().int().min(0).optional().nullable(),
+      pageCountEstimate: z.coerce.number().int().min(0).optional().nullable(),
+      agreedAmountIdr: z.coerce.number().int().min(10000),
+      targetDeadline: z.string().trim().max(40).optional().nullable(),
+      revisionLimit: z.coerce.number().int().min(0).max(20).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Data pesanan manual tidak valid.',
+      });
+      return;
+    }
+    try {
+      const result = await opsSvc.adminCreateManualServiceOrder(
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.status(201).json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ============================================================
+// MASTER PROMPT 2: WRITER SCOUTING & PROVISIONING AKUN WRITER TERPISAH
+// ============================================================
+adminRouter.get(
+  '/scouting',
+  requirePermission('authors:manage'),
+  async (_req, res) => {
+    try {
+      const scouting = await opsSvc.adminListScouting();
+      res.json({ scouting });
+    } catch (err) {
+      console.error('Admin scouting list failed:', err);
+      res.status(500).json({ error: 'Gagal memuat daftar scouting penulis.' });
+    }
+  },
+);
+
+adminRouter.post(
+  '/scouting',
+  requirePermission('authors:manage'),
+  async (req: AuthRequest, res, next) => {
+    const schema = z.object({
+      customerUserId: z.coerce.number().int().positive(),
+      serviceRequestId: z.coerce.number().int().positive().optional().nullable(),
+      sourceProjectTitle: z.string().trim().min(3).max(200),
+      writingSampleNotes: z.string().trim().max(2000).optional().nullable(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Data kandidat scouting tidak valid.' });
+      return;
+    }
+    try {
+      const candidate = await opsSvc.adminCreateScoutingCandidate(
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.status(201).json({ candidate });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.patch(
+  '/scouting/:id/stage',
+  requirePermission('authors:manage'),
+  async (req: AuthRequest, res, next) => {
+    const idParsed = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      status: z.enum([
+        'IDENTIFIED',
+        'UNDER_REVIEW',
+        'EVALUATED',
+        'OFFERED',
+        'ACCEPTED',
+        'REJECTED',
+        'ACTIVE_WRITER',
+        'INACTIVE_WRITER',
+      ]),
+      writingSampleNotes: z.string().trim().max(2000).optional().nullable(),
+      evaluationScore: z.coerce.number().int().min(0).max(100).optional().nullable(),
+      evaluationNotes: z.string().trim().max(2000).optional().nullable(),
+      offerTitle: z.string().trim().max(200).optional().nullable(),
+      offerSummary: z.string().trim().max(2500).optional().nullable(),
+      offeredCompensationIdr: z.coerce.number().int().min(0).optional().nullable(),
+      customerResponseNote: z.string().trim().max(1500).optional().nullable(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!idParsed.success || !parsed.success) {
+      res.status(400).json({ error: 'Data pembaruan status scouting tidak valid.' });
+      return;
+    }
+    try {
+      const candidate = await opsSvc.adminUpdateScoutingStage(
+        idParsed.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json({ candidate });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.post(
+  '/scouting/:id/provision-writer',
+  requirePermission('authors:manage'),
+  async (req: AuthRequest, res, next) => {
+    const idParsed = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      name: z.string().trim().min(2).max(120),
+      writerEmail: z.string().trim().email('Email akun Writer wajib valid.'),
+      penName: z.string().trim().max(120).optional(),
+      phone: z.string().trim().max(40).optional().nullable(),
+      expertise: z.string().trim().max(200).optional().nullable(),
+      genreFocus: z.string().trim().max(200).optional().nullable(),
+      biography: z.string().trim().max(2000).optional().nullable(),
+      affiliation: z.string().trim().max(200).optional().nullable(),
+      cooperationStatus: z.enum(['CANDIDATE', 'ACTIVE', 'CONTRACTED']).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!idParsed.success || !parsed.success) {
+      res.status(400).json({
+        error: parsed.success ? 'ID scouting tidak valid.' : parsed.error.issues[0]?.message || 'Data akun Writer baru tidak valid.',
+      });
+      return;
+    }
+    try {
+      const result = await opsSvc.adminProvisionWriterFromScouting(
+        idParsed.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.status(201).json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ============================================================
+// MASTER PROMPT 2: PENUGASAN PENULIS, REVIEW DRAF & PENCAIRAN HONORARIUM
+// ============================================================
+adminRouter.get(
+  '/writer-assignments',
+  requirePermission('authors:manage'),
+  async (_req, res) => {
+    try {
+      const data = await opsSvc.adminListWriterAssignments();
+      res.json(data);
+    } catch (err) {
+      console.error('Admin writer assignments list failed:', err);
+      res.status(500).json({ error: 'Gagal memuat daftar penugasan penulis.' });
+    }
+  },
+);
+
+adminRouter.post(
+  '/writer-assignments',
+  requirePermission('authors:manage'),
+  async (req: AuthRequest, res, next) => {
+    const schema = z.object({
+      writerUserId: z.coerce.number().int().positive(),
+      serviceRequestId: z.coerce.number().int().positive().optional().nullable(),
+      productionJobId: z.coerce.number().int().positive().optional().nullable(),
+      manuscriptId: z.coerce.number().int().positive().optional().nullable(),
+      title: z.string().trim().min(3).max(200),
+      projectCategory: z.string().trim().min(2).max(60).default('GHOSTWRITING'),
+      brief: z.string().trim().min(10, 'Brief penugasan minimal 10 karakter').max(5000),
+      targetWordCount: z.coerce.number().int().min(0).optional().nullable(),
+      targetPageCount: z.coerce.number().int().min(0).optional().nullable(),
+      deadline: z.string().trim().max(40).optional().nullable(),
+      honorariumIdr: z.coerce.number().int().min(0),
+      commissionPct: z.coerce.number().int().min(0).max(100).optional(),
+      commissionAmountIdr: z.coerce.number().int().min(0).optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Data penugasan tidak valid.',
+      });
+      return;
+    }
+    try {
+      const assignment = await opsSvc.adminCreateWriterAssignment(
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.status(201).json({ assignment });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.post(
+  '/writer-assignments/:id/submissions/:subId/review',
+  requirePermission('authors:manage'),
+  async (req: AuthRequest, res, next) => {
+    const asgId = z.string().uuid().safeParse(req.params.id);
+    const subId = z.string().uuid().safeParse(req.params.subId);
+    const schema = z.object({
+      decision: z.enum(['APPROVE', 'REQUEST_REVISION']),
+      feedback: z.string().trim().min(5, 'Catatan editor minimal 5 karakter').max(3000),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!asgId.success || !subId.success || !parsed.success) {
+      res.status(400).json({ error: 'Data review pengiriman penulis tidak valid.' });
+      return;
+    }
+    try {
+      const result = await opsSvc.adminReviewWriterSubmission(
+        asgId.data,
+        subId.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.post(
+  '/writer-assignments/:id/pay',
+  requirePermission('payments:verify'),
+  async (req: AuthRequest, res, next) => {
+    const asgId = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      paymentMethod: z.string().trim().min(2).max(100),
+      paymentReference: z.string().trim().max(120).optional().nullable(),
+      notes: z.string().trim().max(1000).optional().nullable(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!asgId.success || !parsed.success) {
+      res.status(400).json({ error: 'Data pembayaran honorarium tidak valid.' });
+      return;
+    }
+    try {
+      const result = await opsSvc.adminPayWriterHonorarium(
+        asgId.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ============================================================
+// MASTER PROMPT 2: SERTIFIKAT & BUKU BESAR KEUANGAN
+// ============================================================
+adminRouter.get(
+  '/certificates',
+  requirePermission('production:manage'),
+  async (_req, res) => {
+    try {
+      const data = await opsSvc.adminListCertificates();
+      res.json(data);
+    } catch (err) {
+      console.error('Admin certificates list failed:', err);
+      res.status(500).json({ error: 'Gagal memuat daftar sertifikat.' });
+    }
+  },
+);
+
+adminRouter.post(
+  '/certificates',
+  requirePermission('production:manage'),
+  async (req: AuthRequest, res, next) => {
+    const schema = z.object({
+      recipientUserId: z.coerce.number().int().positive(),
+      recipientName: z.string().trim().max(140).optional(),
+      certificateType: z
+        .enum([
+          'PUBLICATION_DIGITAL',
+          'PUBLICATION_PHYSICAL',
+          'HKI_COPYRIGHT',
+          'WRITER_APPRECIATION',
+        ])
+        .default('PUBLICATION_DIGITAL'),
+      title: z.string().trim().min(3).max(200),
+      subtitle: z.string().trim().max(240).optional().nullable(),
+      imprint: z.enum(['PUSTAKA', 'KARYA']).default('KARYA'),
+      isbnOrHkiNumber: z.string().trim().max(80).optional().nullable(),
+      serviceRequestId: z.coerce.number().int().positive().optional().nullable(),
+      bookId: z.coerce.number().int().positive().optional().nullable(),
+      clientProjectId: z.string().uuid().optional().nullable(),
+      templateStyle: z.string().trim().max(60).optional(),
+      issueDate: z.string().trim().max(20).optional(),
+      shippingAddress: z.string().trim().max(500).optional().nullable(),
+      notes: z.string().trim().max(1000).optional().nullable(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Data sertifikat tidak valid.',
+      });
+      return;
+    }
+    try {
+      const certificate = await opsSvc.adminIssueCertificate(
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.status(201).json({ certificate });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.patch(
+  '/certificates/:id',
+  requirePermission('production:manage'),
+  async (req: AuthRequest, res, next) => {
+    const idParsed = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      status: z.enum(['DRAFT', 'ISSUED', 'SHIPPED', 'REVOKED']),
+      shippingTracking: z.string().trim().max(120).optional().nullable(),
+      notes: z.string().trim().max(1000).optional().nullable(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!idParsed.success || !parsed.success) {
+      res.status(400).json({ error: 'Data pembaruan sertifikat tidak valid.' });
+      return;
+    }
+    try {
+      const certificate = await opsSvc.adminUpdateCertificate(
+        idParsed.data,
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json({ certificate });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.get(
+  '/finance-ledger',
+  requirePermission('payments:verify'),
+  async (_req, res) => {
+    try {
+      const data = await opsSvc.adminGetFinanceLedger();
+      res.json(data);
+    } catch (err) {
+      console.error('Admin finance ledger failed:', err);
+      res.status(500).json({ error: 'Gagal memuat buku besar keuangan.' });
+    }
+  },
+);
+
+adminRouter.post(
+  '/finance-ledger',
+  requirePermission('payments:verify'),
+  async (req: AuthRequest, res, next) => {
+    const schema = z.object({
+      direction: z.enum(['INCOME', 'EXPENSE']),
+      category: z.enum([
+        'ORDER_PAYMENT',
+        'SERVICE_PAYMENT',
+        'WRITER_HONORARIUM',
+        'EDITOR_COMMISSION',
+        'PRODUCTION_COST',
+        'PRINTING_COST',
+        'OPERATIONAL_FEE',
+        'OTHER',
+      ]),
+      title: z.string().trim().min(3).max(200),
+      amountIdr: z.coerce.number().int().min(1000),
+      recipientUserId: z.coerce.number().int().positive().optional().nullable(),
+      transactionDate: z.string().trim().max(20).optional(),
+      status: z.enum(['RECORDED', 'APPROVED', 'PAID']).optional(),
+      notes: z.string().trim().max(1500).optional().nullable(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Data transaksi keuangan tidak valid.' });
+      return;
+    }
+    try {
+      const transaction = await opsSvc.adminCreateFinancialTransaction(
+        parsed.data,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.status(201).json({ transaction });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminRouter.patch(
+  '/finance-ledger/:id/status',
+  requirePermission('payments:verify'),
+  async (req: AuthRequest, res, next) => {
+    const idParsed = z.string().uuid().safeParse(req.params.id);
+    const schema = z.object({
+      status: z.enum(['RECORDED', 'APPROVED', 'PAID']),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!idParsed.success || !parsed.success) {
+      res.status(400).json({ error: 'Status transaksi tidak valid.' });
+      return;
+    }
+    try {
+      const transaction = await opsSvc.adminUpdateFinancialTransactionStatus(
+        idParsed.data,
+        parsed.data.status,
+        { id: req.dbUser!.id, name: req.dbUser!.name },
+        req,
+      );
+      res.json({ transaction });
+    } catch (err) {
+      next(err);
     }
   },
 );

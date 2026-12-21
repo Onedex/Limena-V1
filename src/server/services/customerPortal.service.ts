@@ -5,12 +5,15 @@ import type { Request } from 'express';
 import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import {
+  certificates,
   clientProjects,
   contracts,
   contractVersions,
+  customerConsultations,
   fileAssets,
   invoices,
   notifications,
+  orders,
   paymentEvents,
   payments,
   projectDeliverables,
@@ -21,6 +24,7 @@ import {
   serviceRequests,
   servicesCatalog,
   serviceWorkflowLogs,
+  supportMessages,
   users,
 } from '../../db/schema.ts';
 import { ensureSeeded } from '../../db/seed.ts';
@@ -29,6 +33,7 @@ import {
   canAccessPrivateProjectAsset,
   getProgressPctForStage,
   getProjectProgressStageMeta,
+  type ExtendedProjectStage,
   type ProjectProgressStage,
   validateDeliverableResponse,
 } from '../../lib/customerPortalDomain.ts';
@@ -80,6 +85,10 @@ export async function getCustomerDashboard(userId: number) {
     userInvoices,
     userContracts,
     userNotifications,
+    userBookOrders,
+    userConsultations,
+    userSupport,
+    userCertificates,
   ] = await Promise.all([
     db
       .select({
@@ -117,6 +126,22 @@ export async function getCustomerDashboard(userId: number) {
       .where(eq(notifications.userId, userId))
       .orderBy(desc(notifications.createdAt))
       .limit(20),
+    db
+      .select()
+      .from(orders)
+      .where(and(eq(orders.userId, userId), isNull(orders.deletedAt))),
+    db
+      .select()
+      .from(customerConsultations)
+      .where(eq(customerConsultations.customerUserId, userId)),
+    db
+      .select()
+      .from(supportMessages)
+      .where(eq(supportMessages.customerUserId, userId)),
+    db
+      .select()
+      .from(certificates)
+      .where(eq(certificates.recipientUserId, userId)),
   ]);
 
   const requestIds = userRequests.map((r) => r.request.id);
@@ -211,6 +236,10 @@ export async function getCustomerDashboard(userId: number) {
       paymentsRecordsCount: userPayments.length,
       pendingApprovalsTotal: pendingApprovals.length,
       unreadNotificationsCount: userNotifications.filter((n) => !n.isRead).length,
+      bookOrdersTotal: userBookOrders.length,
+      consultationsTotal: userConsultations.length,
+      openSupportTotal: userSupport.filter((s) => s.status !== 'CLOSED').length,
+      certificatesTotal: userCertificates.length,
     },
     pendingApprovals: pendingApprovals.slice(0, 8),
     recentRequests: userRequests.slice(0, 4).map((r) => ({
@@ -1048,7 +1077,7 @@ export async function adminListAllClientProjects() {
 export async function adminUpdateClientProjectProgress(
   projectId: string,
   input: {
-    progressStage: ProjectProgressStage;
+    progressStage: ExtendedProjectStage;
     revisionLimit?: number;
     note?: string;
   },
@@ -1064,6 +1093,8 @@ export async function adminUpdateClientProjectProgress(
 
   const stageMeta = getProjectProgressStageMeta(input.progressStage);
   const now = new Date();
+  const isFinalStage =
+    input.progressStage === 'HANDOVER' || input.progressStage === 'COMPLETED';
 
   const updated = await db.transaction(async (tx) => {
     const [saved] = await tx
@@ -1072,8 +1103,8 @@ export async function adminUpdateClientProjectProgress(
         progressStage: input.progressStage,
         progressPct: stageMeta.progressPct,
         ...(input.revisionLimit !== undefined ? { revisionLimit: input.revisionLimit } : {}),
-        status: input.progressStage === 'HANDOVER' ? 'COMPLETED' : 'ACTIVE',
-        ...(input.progressStage === 'HANDOVER' ? { completedAt: now } : {}),
+        status: isFinalStage ? 'COMPLETED' : 'ACTIVE',
+        ...(isFinalStage ? { completedAt: now } : {}),
         updatedAt: now,
       })
       .where(eq(clientProjects.id, project.id))
@@ -1119,7 +1150,7 @@ export async function adminCreateDeliverable(
   input: {
     title: string;
     versionLabel: string;
-    stage: ProjectProgressStage;
+    stage: ExtendedProjectStage;
     description?: string | null;
     fileAssetId?: number | null;
   },
@@ -1336,6 +1367,13 @@ export async function checkAssetOwnershipForDownload(
       )
       .limit(1);
     projectOwnerUserId = inv?.userId ?? null;
+  } else if (asset.entityType === 'WRITER_SUBMISSION') {
+    const hasStaffPerm = actor.permissions.some((p) =>
+      ['authors:manage', 'submissions:read', 'submissions:evaluate', 'production:manage'].includes(p),
+    );
+    if (hasStaffPerm || actor.role === 'ADMIN') {
+      return true;
+    }
   }
 
   return canAccessPrivateProjectAsset({

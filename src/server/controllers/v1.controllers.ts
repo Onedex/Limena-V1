@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { z } from 'zod';
+import { z } from 'zod';
 import {
   resolveAccountType,
   resolvePortalRedirectForAccountType,
@@ -8,6 +8,7 @@ import {
 import { ForbiddenError, ValidationError } from '../../lib/errors.ts';
 import type { V1AuthRequest } from '../middleware/v1Auth.ts';
 import {
+  changeOwnPassword,
   disableTotpForUser,
   enableTotpForUser,
   getSuperadminSetupStatus,
@@ -64,6 +65,12 @@ import {
   softDeleteArticleV1,
   updateArticleV1,
 } from '../services/cms.service.ts';
+import {
+  listNotificationsForUser,
+  markAllNotificationsReadForUser,
+  markNotificationReadForUser,
+} from '../services/notifications.service.ts';
+import * as opsSvc from '../services/operations.service.ts';
 import {
   createOrderV1,
   getActiveCartV1,
@@ -314,6 +321,21 @@ export const authController = {
     try {
       const payload = parseBody(reauthSchema, req.body);
       const data = await reauthenticateUser(req.dbUser!.id, payload, req);
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  },
+  async changePassword(req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const payload = parseBody(
+        z.object({
+          currentPassword: z.string().min(1, 'Kata sandi saat ini wajib diisi.'),
+          newPassword: z.string().min(8, 'Kata sandi baru minimal 8 karakter.'),
+        }),
+        req.body,
+      );
+      const data = await changeOwnPassword(req.dbUser!.id, payload, req);
       res.json(data);
     } catch (err) {
       next(err);
@@ -1002,8 +1024,8 @@ export const cmsController = {
   },
   async listNotifications(req: V1AuthRequest, res: Response, next: NextFunction) {
     try {
-      const notifications = await listUserNotificationsV1(req.dbUser!.id);
-      res.json({ notifications });
+      const data = await listNotificationsForUser(req.dbUser!.id);
+      res.json(data);
     } catch (err) {
       next(err);
     }
@@ -1011,8 +1033,19 @@ export const cmsController = {
   async markNotificationRead(req: V1AuthRequest, res: Response, next: NextFunction) {
     try {
       const id = parseUuidParam(req.params.id, 'ID notifikasi');
-      const notification = await markNotificationReadV1(id, req.dbUser!.id);
+      const notification = await markNotificationReadForUser(req.dbUser!.id, id);
+      if (!notification) {
+        throw new ValidationError('Notifikasi tidak ditemukan.');
+      }
       res.json({ notification });
+    } catch (err) {
+      next(err);
+    }
+  },
+  async markAllNotificationsRead(req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const result = await markAllNotificationsReadForUser(req.dbUser!.id);
+      res.json(result);
     } catch (err) {
       next(err);
     }
@@ -1022,6 +1055,62 @@ export const cmsController = {
       const limit = Number(req.query.limit) || 50;
       const auditLogs = await listAuditLogsV1(limit);
       res.json({ auditLogs });
+    } catch (err) {
+      next(err);
+    }
+  },
+};
+
+export const superadminOpsController = {
+  async executiveOverview(_req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const overview = await opsSvc.getSuperadminExecutiveOverview();
+      res.json(overview);
+    } catch (err) {
+      next(err);
+    }
+  },
+  async getConfig(_req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const config = await opsSvc.getSuperadminSystemConfig();
+      res.json({ config });
+    } catch (err) {
+      next(err);
+    }
+  },
+  async updateConfig(req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const payload = parseBody(
+        z.object({
+          allowCustomerRegistration: z.boolean().optional(),
+          requireAdminTwoFactor: z.boolean().optional(),
+          maintenanceMode: z.boolean().optional(),
+          defaultPustakaRoyaltyPct: z.coerce.number().int().min(0).max(70).optional(),
+          defaultKaryaRevisionLimit: z.coerce.number().int().min(0).max(20).optional(),
+          supportEmail: z.string().trim().email().optional(),
+          supportWhatsapp: z.string().trim().max(40).optional(),
+          announcementBanner: z.string().trim().max(300).optional(),
+        }),
+        req.body,
+      );
+      const config = await opsSvc.updateSuperadminSystemConfig(payload, req.dbUser!.id, req);
+      res.json({ config });
+    } catch (err) {
+      next(err);
+    }
+  },
+  async monitoring(_req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const data = await opsSvc.getSuperadminMonitoringData();
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  },
+  async backup(req: V1AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const snapshot = await opsSvc.exportSuperadminBackup(req.dbUser!.id, req);
+      res.json(snapshot);
     } catch (err) {
       next(err);
     }

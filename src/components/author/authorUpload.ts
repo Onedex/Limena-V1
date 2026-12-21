@@ -5,6 +5,7 @@ export type AuthorUploadEntityType =
   | 'MANUSCRIPT'
   | 'MANUSCRIPT_PROPOSAL'
   | 'MANUSCRIPT_REFERENCE'
+  | 'WRITER_SUBMISSION'
   | 'AUTHOR_AVATAR';
 
 export interface UploadedAuthorFile {

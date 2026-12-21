@@ -4,8 +4,9 @@ import { toast } from 'sonner';
 import { Send, Upload } from 'lucide-react';
 import { authFetch } from '../../lib/firebase';
 import {
-  PROJECT_PROGRESS_STAGES,
-  type ProjectProgressStage,
+  normalizeToTenStageId,
+  SERVICE_TEN_STAGES,
+  type ExtendedProjectStage,
 } from '../../lib/customerPortalDomain';
 import { uploadSecureProjectFile } from '../../lib/secureFileUpload';
 import { Button } from '../ui/button';
@@ -32,13 +33,13 @@ export function AdminClientProjectManagerDialog({
 }) {
   const queryClient = useQueryClient();
 
-  const [stage, setStage] = useState<ProjectProgressStage>('EXECUTION');
+  const [stage, setStage] = useState<ExtendedProjectStage>('EDITING');
   const [revisionLimit, setRevisionLimit] = useState('2');
   const [stageNote, setStageNote] = useState('');
 
   const [delTitle, setDelTitle] = useState('');
   const [delVersion, setDelVersion] = useState('v1.0');
-  const [delStage, setDelStage] = useState<ProjectProgressStage>('INTERNAL_REVIEW');
+  const [delStage, setDelStage] = useState<ExtendedProjectStage>('PROOFREADING');
   const [delDesc, setDelDesc] = useState('');
   const [delAssetId, setDelAssetId] = useState<number | null>(null);
   const [delFileName, setDelFileName] = useState('');
@@ -53,7 +54,7 @@ export function AdminClientProjectManagerDialog({
       const res = await authFetch(`/api/admin/customer-projects/${projectId}`);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Gagal memuat proyek.');
-      setStage(data.project.progressStage as ProjectProgressStage);
+      setStage(normalizeToTenStageId(data.project.progressStage));
       setRevisionLimit(String(data.project.revisionLimit ?? 2));
       return data;
     },
@@ -81,7 +82,7 @@ export function AdminClientProjectManagerDialog({
       return data;
     },
     onSuccess: () => {
-      toast.success('Tahap progres 7-step & kuota revisi diperbarui.');
+      toast.success('Tahap progres 10-langkah & kuota revisi diperbarui.');
       setStageNote('');
       refresh();
     },
@@ -161,7 +162,7 @@ export function AdminClientProjectManagerDialog({
         <DialogHeader>
           <DialogTitle>Kelola Proyek Pelanggan: {proj?.title || '...'}</DialogTitle>
           <DialogDescription>
-            Perbarui timeline 7 tahap, unggah deliverables aman untuk ditinjau pelanggan, dan balas catatan proyek.
+            Perbarui timeline 10 tahap, unggah deliverables aman untuk ditinjau pelanggan, dan balas catatan proyek.
           </DialogDescription>
         </DialogHeader>
 
@@ -180,12 +181,12 @@ export function AdminClientProjectManagerDialog({
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <Label>Tahap Timeline</Label>
+                  <Label>Tahap Timeline (10 Tahap)</Label>
                   <SelectInput
                     value={stage}
-                    onChange={(e) => setStage(e.target.value as ProjectProgressStage)}
+                    onChange={(e) => setStage(e.target.value as ExtendedProjectStage)}
                   >
-                    {PROJECT_PROGRESS_STAGES.map((s) => (
+                    {SERVICE_TEN_STAGES.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.order}. {s.label} ({s.progressPct}%)
                       </option>
@@ -250,9 +251,9 @@ export function AdminClientProjectManagerDialog({
                   <Label>Tahap Terkait</Label>
                   <SelectInput
                     value={delStage}
-                    onChange={(e) => setDelStage(e.target.value as ProjectProgressStage)}
+                    onChange={(e) => setDelStage(e.target.value as ExtendedProjectStage)}
                   >
-                    {PROJECT_PROGRESS_STAGES.map((s) => (
+                    {SERVICE_TEN_STAGES.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.order}. {s.label}
                       </option>

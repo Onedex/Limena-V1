@@ -22,6 +22,7 @@ import {
   submitAuthorRevision,
   updateAuthorProfile,
 } from '../services/authorPortal.service.ts';
+import * as opsSvc from '../services/operations.service.ts';
 
 export const authorPortalRouter = Router();
 
@@ -108,6 +109,7 @@ const profileUpdateSchema = z.object({
   avatarAssetId: z.number().int().positive().optional().nullable(),
   biography: z.string().trim().max(3000).optional().nullable(),
   expertise: z.string().trim().max(240).optional().nullable(),
+  genreFocus: z.string().trim().max(240).optional().nullable(),
   affiliation: z.string().trim().max(240).optional().nullable(),
   education: z.string().trim().max(400).optional().nullable(),
   occupation: z.string().trim().max(200).optional().nullable(),
@@ -405,5 +407,103 @@ authorPortalRouter.get('/royalties', async (req: AuthRequest, res) => {
   } catch (error) {
     console.error('Author royalties error:', error);
     res.status(500).json({ error: 'Gagal memuat laporan royalti.' });
+  }
+});
+
+// Penugasan Penulis (Master Prompt 2)
+authorPortalRouter.get('/assignments', async (req: AuthRequest, res) => {
+  try {
+    const assignments = await opsSvc.listWriterAssignments(req.dbUser!.id);
+    res.json({ assignments });
+  } catch (error) {
+    console.error('Writer assignments GET error:', error);
+    res.status(500).json({ error: 'Gagal memuat daftar penugasan penulis.' });
+  }
+});
+
+const respondAssignmentSchema = z.object({
+  decision: z.enum(['ACCEPT', 'START', 'DECLINE']),
+  notes: z.string().trim().max(1500).optional(),
+});
+
+authorPortalRouter.post('/assignments/:id/respond', async (req: AuthRequest, res) => {
+  const idParsed = z.string().uuid().safeParse(req.params.id);
+  const parsed = respondAssignmentSchema.safeParse(req.body);
+  if (!idParsed.success || !parsed.success) {
+    res.status(400).json({ error: 'Data respons penugasan tidak valid.' });
+    return;
+  }
+  try {
+    const assignment = await opsSvc.respondWriterAssignment(
+      req.dbUser!.id,
+      idParsed.data,
+      parsed.data,
+      req,
+    );
+    res.json({ assignment });
+  } catch (error: any) {
+    res.status(error?.statusCode || error?.status || 400).json({
+      error: error?.message || 'Gagal memproses respons penugasan.',
+    });
+  }
+});
+
+const submitAssignmentWorkSchema = z.object({
+  title: z.string().trim().min(3, 'Judul draf minimal 3 karakter').max(200),
+  fileAssetId: z.coerce.number().int().positive(),
+  writerNote: z.string().trim().max(3000).optional().nullable(),
+});
+
+authorPortalRouter.post('/assignments/:id/submissions', async (req: AuthRequest, res) => {
+  const idParsed = z.string().uuid().safeParse(req.params.id);
+  const parsed = submitAssignmentWorkSchema.safeParse(req.body);
+  if (!idParsed.success || !parsed.success) {
+    res.status(400).json({
+      error: parsed.success ? 'ID penugasan tidak valid.' : parsed.error.issues[0]?.message || 'Data pengiriman draf tidak valid.',
+    });
+    return;
+  }
+  try {
+    const submission = await opsSvc.submitWriterAssignmentWork(
+      req.dbUser!.id,
+      idParsed.data,
+      parsed.data,
+      req,
+    );
+    res.status(201).json({ submission });
+  } catch (error: any) {
+    res.status(error?.statusCode || error?.status || 400).json({
+      error: error?.message || 'Gagal mengirim draf penugasan.',
+    });
+  }
+});
+
+authorPortalRouter.get('/portfolio', async (req: AuthRequest, res) => {
+  try {
+    const portfolio = await opsSvc.getWriterPortfolio(req.dbUser!.id);
+    res.json(portfolio);
+  } catch (error) {
+    console.error('Writer portfolio GET error:', error);
+    res.status(500).json({ error: 'Gagal memuat portofolio penulis.' });
+  }
+});
+
+authorPortalRouter.get('/finance', async (req: AuthRequest, res) => {
+  try {
+    const finance = await opsSvc.getWriterFinanceSummary(req.dbUser!.id);
+    res.json(finance);
+  } catch (error) {
+    console.error('Writer finance GET error:', error);
+    res.status(500).json({ error: 'Gagal memuat rincian honorarium & komisi.' });
+  }
+});
+
+authorPortalRouter.get('/certificates', async (req: AuthRequest, res) => {
+  try {
+    const certificates = await opsSvc.listUserCertificates(req.dbUser!.id);
+    res.json({ certificates });
+  } catch (error) {
+    console.error('Writer certificates GET error:', error);
+    res.status(500).json({ error: 'Gagal memuat sertifikat penulis.' });
   }
 });

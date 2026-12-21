@@ -19,6 +19,7 @@ import {
   bookFormats,
   books,
   categories,
+  certificates,
   clientProjects,
   cmsBanners,
   cmsFaqs,
@@ -57,6 +58,8 @@ import {
   siteSettings,
   submissions,
   users,
+  writerAssignments,
+  writerScouting,
 } from '../../db/schema.ts';
 import {
   calculateRoyaltyAmount,
@@ -125,6 +128,12 @@ export async function getAdminOverviewData() {
     allInvoices,
     allMarketplaceOrders,
     allServices,
+    allUsers,
+    allClientProjects,
+    allScouting,
+    allAssignments,
+    allCertificates,
+    recentAudits,
   ] = await Promise.all([
     db.select().from(books).where(isNull(books.deletedAt)),
     db.select().from(authorProfiles).where(isNull(authorProfiles.deletedAt)),
@@ -136,6 +145,12 @@ export async function getAdminOverviewData() {
     db.select().from(invoices).where(isNull(invoices.deletedAt)),
     db.select().from(marketplaceOrders),
     db.select().from(servicesCatalog),
+    db.select().from(users).where(isNull(users.deletedAt)),
+    db.select().from(clientProjects),
+    db.select().from(writerScouting),
+    db.select().from(writerAssignments),
+    db.select().from(certificates),
+    db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(8),
   ]);
 
   const totalBooks = allBooks.length;
@@ -264,20 +279,42 @@ export async function getAdminOverviewData() {
 
   const monthlyRevenue = aggregateMonthlyRevenueSeries(revenueEntries, monthsOrder);
 
+  const totalCustomers = allUsers.filter(
+    (u) => (u.accountType || '').toUpperCase() === 'CUSTOMER',
+  ).length;
+  const activeWritersCount = allUsers.filter(
+    (u) => (u.accountType || '').toUpperCase() === 'WRITER' && u.isActive,
+  ).length;
+  const completedProjectsCount = allClientProjects.filter(
+    (p) => p.status === 'COMPLETED',
+  ).length;
+  const activeClientProjectsCount = allClientProjects.filter(
+    (p) => p.status !== 'COMPLETED',
+  ).length;
+
   return {
     metrics: {
       totalBooks,
       totalAuthors,
+      totalCustomers,
+      activeWritersCount,
       incomingManuscripts,
       pendingReviewManuscripts,
       acceptedManuscripts,
       activeProductionProjects,
+      activeClientProjectsCount,
+      completedProjectsCount,
       serviceRequestsTotal,
       pendingQuotations,
       bookOrdersTotal,
       totalRevenueIdr,
       pendingPaymentsCount,
       pendingPaymentsAmountIdr,
+      scoutingCandidatesCount: allScouting.length,
+      writerAssignmentsActiveCount: allAssignments.filter((a) =>
+        ['ASSIGNED', 'IN_PROGRESS', 'SUBMITTED', 'REVISION_REQUESTED'].includes(a.status),
+      ).length,
+      certificatesIssuedCount: allCertificates.length,
     },
     charts: {
       bookSales,
@@ -285,6 +322,7 @@ export async function getAdminOverviewData() {
       serviceActivity,
       monthlyRevenue,
     },
+    recentActivities: recentAudits,
     // Backward-compatible summary fields
     manuscriptsTotal: incomingManuscripts,
     serviceRequestsTotal,

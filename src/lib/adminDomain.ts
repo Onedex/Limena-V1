@@ -136,37 +136,43 @@ export const ADMIN_PERMISSION_DEFINITIONS: AdminPermissionDefinition[] = [
 
 export type AdminMenuId =
   | 'overview'
+  | 'customers'
+  | 'scouting'
   | 'books'
   | 'imprints'
   | 'categories'
   | 'authors'
+  | 'writer-assignments'
   | 'submissions'
   | 'curation'
   | 'editorial'
   | 'production'
   | 'services'
+  | 'karya-scheme'
   | 'quotations'
   | 'client-projects'
   | 'contracts'
   | 'orders'
   | 'payments'
+  | 'finance-ledger'
   | 'sales'
   | 'marketplace'
   | 'royalties'
+  | 'certificates'
   | 'articles'
   | 'media'
   | 'users'
   | 'roles'
   | 'reports'
   | 'settings'
-  | 'audit-logs'
-  | 'karya-scheme';
+  | 'audit-logs';
 
 export interface AdminMenuSpec {
   id: AdminMenuId;
   label: string;
   group:
     | 'Ringkasan'
+    | 'Pelanggan & Scouting'
     | 'Katalog & Penulis'
     | 'Kurasi & Produksi'
     | 'Layanan Karya'
@@ -178,10 +184,13 @@ export interface AdminMenuSpec {
 
 export const ADMIN_MENU_SPECS: AdminMenuSpec[] = [
   { id: 'overview', label: 'Dashboard', group: 'Ringkasan', requiredPermission: 'dashboard:read' },
+  { id: 'customers', label: 'Pelanggan & Konsultasi', group: 'Pelanggan & Scouting', requiredPermission: 'users:manage' },
+  { id: 'scouting', label: 'Scouting Penulis', group: 'Pelanggan & Scouting', requiredPermission: 'authors:manage' },
   { id: 'books', label: 'Buku', group: 'Katalog & Penulis', requiredPermission: 'books:read' },
   { id: 'imprints', label: 'Imprint', group: 'Katalog & Penulis', requiredPermission: 'books:read' },
   { id: 'categories', label: 'Kategori buku', group: 'Katalog & Penulis', requiredPermission: 'books:read' },
   { id: 'authors', label: 'Penulis', group: 'Katalog & Penulis', requiredPermission: 'authors:manage' },
+  { id: 'writer-assignments', label: 'Penugasan Penulis', group: 'Katalog & Penulis', requiredPermission: 'authors:manage' },
   { id: 'submissions', label: 'Pengajuan naskah', group: 'Kurasi & Produksi', requiredPermission: 'submissions:read' },
   { id: 'curation', label: 'Seleksi dan kurasi', group: 'Kurasi & Produksi', requiredPermission: 'submissions:evaluate' },
   { id: 'editorial', label: 'Editorial', group: 'Kurasi & Produksi', requiredPermission: 'submissions:read' },
@@ -193,9 +202,11 @@ export const ADMIN_MENU_SPECS: AdminMenuSpec[] = [
   { id: 'contracts', label: 'Kontrak', group: 'Layanan Karya', requiredPermission: 'quotations:issue' },
   { id: 'orders', label: 'Pesanan', group: 'Transaksi & Royalti', requiredPermission: 'orders:manage' },
   { id: 'payments', label: 'Pembayaran', group: 'Transaksi & Royalti', requiredPermission: 'payments:verify' },
+  { id: 'finance-ledger', label: 'Keuangan & Honorarium', group: 'Transaksi & Royalti', requiredPermission: 'payments:verify' },
   { id: 'sales', label: 'Penjualan', group: 'Transaksi & Royalti', requiredPermission: 'reports:read' },
   { id: 'marketplace', label: 'Marketplace', group: 'Transaksi & Royalti', requiredPermission: 'marketplace:manage' },
   { id: 'royalties', label: 'Royalti', group: 'Transaksi & Royalti', requiredPermission: 'royalties:manage' },
+  { id: 'certificates', label: 'Sertifikat', group: 'Transaksi & Royalti', requiredPermission: 'production:manage' },
   { id: 'articles', label: 'Artikel', group: 'Konten & Media', requiredPermission: 'cms:read' },
   { id: 'media', label: 'Media library', group: 'Konten & Media', requiredPermission: 'cms:read' },
   { id: 'users', label: 'Pengguna', group: 'Sistem & Akses', requiredPermission: 'users:manage' },
