@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skema Produk Limena Karya — PT Lintas Menara Nalar</title>
+  <style>
+    /* =========================================================================
+       SISTEM IDENTITAS LIMENA KARYA · SWISS-EDITORIAL (OFFLINE-FIRST · ZERO CDN)
+       Proporsi Resmi Karya: 60% Paper Ivory #F7F5F0 · 30% Obsidian #141414
+                             10% Maroon #6B1D2A · Burgundy #4A121C
+                             Warm Stone #E8E3DA · Warm Slate #5C5855
+       ========================================================================= */
+    :root {
+      --obsidian: #141414;
+      --maroon: #6B1D2A;
+      --burgundy: #4A121C;
+      --ivory: #F7F5F0;
+      --stone: #E8E3DA;
+      --slate: #5C5855;
+      --plate: #FFFFFF;
+      --rule: #D8D2C8;
+      --rule-dark: rgba(247, 245, 240, 0.16);
+      --ok: #1E4D3B;
+      --ok-bg: #EAF2EE;
+      --warn-bg: #F9EEF0;
+      --input-bg: #FCF7E6;
+      --input-border: #C7AD63;
+      --input-focus: #6B1D2A;
+      --hpp-col: #9E978D;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --sidebar-w: 272px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--ivory);
+      color: var(--obsidian);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    input, select { font-family: inherit; color: inherit; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--stone);
+      padding: 0.08rem 0.34rem;
+      color: var(--obsidian);
+    }
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .neg { color: var(--maroon); font-weight: 600; }
+
+    /* =========================================================================
+       SIDEBAR NAVIGASI KIRI (FIXED 272px)
+       ========================================================================= */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--obsidian);
+      color: var(--ivory);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #262626;
+      z-index: 60;
+      transition: transform 0.25s ease;
+    }
+    .sb-head {
+      padding: 1.55rem 1.35rem 1.3rem;
+      border-bottom: 1px solid var(--rule-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .sb-title-wrap { display: flex; flex-direction: column; gap: 0.14rem; }
+    .sb-brand {
+      font-family: var(--font-serif);
+      font-size: 1.04rem;
+      letter-spacing: 0.2em;
+      color: var(--ivory);
+      line-height: 1;
+    }
+    .sb-sub {
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(247, 245, 240, 0.62);
+    }
+
+    .toc {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.65rem 0;
+    }
+    .toc a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      padding: 0.48rem 1.35rem;
+      font-size: 0.79rem;
+      color: rgba(247, 245, 240, 0.68);
+      border-left: 3px solid transparent;
+      transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .toc a:hover { color: var(--ivory); background: rgba(255, 255, 255, 0.04); }
+    .toc a.active {
+      color: var(--ivory);
+      border-left-color: var(--maroon);
+      background: rgba(107, 29, 42, 0.28);
+      font-weight: 500;
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: #D49FA8;
+      min-width: 1.25rem;
+    }
+
+    .sb-live {
+      margin: 0.5rem 1.35rem 0.75rem;
+      padding: 0.78rem 0.9rem;
+      background: rgba(247, 245, 240, 0.05);
+      border: 1px solid var(--rule-dark);
+      border-left: 2px solid var(--maroon);
+    }
+    .sb-live-k {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(247, 245, 240, 0.58);
+      margin-bottom: 0.15rem;
+    }
+    .sb-live-v {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ivory);
+      margin-bottom: 0.45rem;
+    }
+    .sb-live-pair {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: rgba(247, 245, 240, 0.76);
+      font-variant-numeric: tabular-nums;
+      border-top: 1px solid var(--rule-dark);
+      padding-top: 0.38rem;
+      margin-top: 0.2rem;
+      gap: 0.5rem;
+    }
+
+    .sb-foot {
+      padding: 0.95rem 1.35rem 1.25rem;
+      border-top: 1px solid var(--rule-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+    .sb-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.42rem; }
+    .btn-sb {
+      width: 100%;
+      padding: 0.54rem 0.65rem;
+      border: 1px solid rgba(247, 245, 240, 0.3);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      transition: background 0.16s ease, border-color 0.16s ease;
+      text-align: center;
+    }
+    .btn-sb:hover { background: var(--maroon); border-color: var(--maroon); }
+    .btn-sb.primary { border-color: rgba(247, 245, 240, 0.48); background: rgba(107, 29, 42, 0.35); }
+    .btn-sb.primary:hover { background: var(--maroon); border-color: var(--maroon); }
+    .sb-foot-note {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
+      color: rgba(247, 245, 240, 0.48);
+      margin-top: 0.2rem;
+    }
+
+    /* Mobile Header */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 54px;
+      background: var(--obsidian);
+      color: var(--ivory);
+      padding: 0 1rem;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 55;
+      border-bottom: 1px solid #2A2A2A;
+    }
+    .mobile-brand { display: flex; align-items: center; gap: 0.55rem; }
+    .hamburger {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(247, 245, 240, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .hamburger span { display: block; width: 17px; height: 1px; background: var(--ivory); }
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.56);
+      z-index: 58;
+    }
+    .backdrop.open { display: block; }
+
+    /* =========================================================================
+       LAYOUT UTAMA & SAMPUL EDITORIAL (LIMENA KARYA: 60% IVORY / WHITE)
+       ========================================================================= */
+    .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 2.75rem; }
+
+    .hero {
+      background: var(--plate);
+      border-bottom: 1px solid var(--rule);
+      padding: 3.75rem 0 0;
+    }
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.8rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--maroon);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.26rem 0.68rem;
+      border: 1px solid var(--rule);
+      background: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--slate);
+    }
+    .status-dot { width: 6px; height: 6px; background: var(--ok); display: inline-block; }
+
+    .hero-logo-stage { margin: 0 0 1.8rem; overflow-x: auto; }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.95rem, 3.3vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.16;
+      color: var(--obsidian);
+      margin-bottom: 0.75rem;
+    }
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(0.98rem, 1.45vw, 1.14rem);
+      color: var(--slate);
+      max-width: 780px;
+      line-height: 1.62;
+      margin-bottom: 2.2rem;
+    }
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--obsidian);
+    }
+    .hero-meta-cell {
+      padding: 1.05rem 1.2rem 1.2rem 0;
+      border-right: 1px solid var(--rule);
+      margin-right: 1.2rem;
+    }
+    .hero-meta-cell:last-child { border-right: none; margin-right: 0; }
+    .meta-k {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 0.22rem;
+    }
+    .meta-v { font-size: 0.84rem; font-weight: 600; color: var(--obsidian); }
+
+    /* =========================================================================
+       BAB & KOMPONEN UMUM
+       ========================================================================= */
+    .chapter {
+      padding: 3.6rem 0;
+      border-bottom: 1px solid var(--rule);
+      scroll-margin-top: 0.75rem;
+    }
+    .ch-head {
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 1.3rem;
+      align-items: start;
+      margin-bottom: 1.9rem;
+    }
+    .ch-num {
+      font-family: var(--font-serif);
+      font-size: 2.5rem;
+      line-height: 0.95;
+      color: var(--maroon);
+    }
+    .ch-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 0.28rem;
+    }
+    .ch-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.48rem, 2.3vw, 1.95rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--obsidian);
+      margin-bottom: 0.5rem;
+    }
+    .ch-lead { font-size: 0.92rem; color: var(--slate); max-width: 780px; line-height: 1.62; }
+
+    .plate {
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      padding: 1.35rem 1.4rem;
+      margin-bottom: 1.45rem;
+    }
+    .plate-cap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.05rem;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--slate);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+    .btn-flat {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.78rem;
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      transition: all 0.16s ease;
+    }
+    .btn-flat:hover { border-color: var(--obsidian); background: var(--obsidian); color: var(--ivory); }
+    .btn-flat.active { background: var(--maroon); border-color: var(--maroon); color: var(--ivory); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.13rem 0.42rem;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok); color: #FFFFFF; }
+    .badge-maroon { background: var(--maroon); color: #FFFFFF; }
+    .badge-obs { background: var(--obsidian); color: var(--ivory); }
+    .badge-stone { background: var(--stone); color: var(--obsidian); border: 1px solid var(--rule); }
+    .badge-warn { background: var(--warn-bg); color: var(--maroon); border: 1px solid var(--maroon); }
+    .badge-edit { background: var(--input-bg); color: #6B5318; border: 1px solid var(--input-border); }
+
+    .callout {
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--maroon);
+      padding: 1.05rem 1.35rem;
+      font-size: 0.85rem;
+      line-height: 1.62;
+      margin-bottom: 1.35rem;
+    }
+    .callout.warn {
+      background: var(--warn-bg);
+      border-color: #D4AEB5;
+      border-left-color: var(--maroon);
+      color: var(--burgundy);
+    }
+
+    /* =========================================================================
+       BAB 01: KPI GRID & ALOKASI PROPORSIONAL
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--obsidian);
+      border-left: 1px solid var(--rule);
+      background: var(--plate);
+      margin-bottom: 1.45rem;
+    }
+    .kpi-cell {
+      padding: 1.3rem 1.35rem;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+    .kpi-cell.accent { border-top: 2px solid var(--maroon); margin-top: -1px; background: #FFFEFC; }
+    .kpi-k {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--slate);
+    }
+    .kpi-v {
+      font-family: var(--font-serif);
+      font-size: clamp(1.32rem, 2vw, 1.72rem);
+      font-weight: 400;
+      color: var(--obsidian);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .kpi-v.maroon { color: var(--maroon); }
+    .kpi-sub { font-size: 0.74rem; color: var(--slate); line-height: 1.42; }
+
+    .ratio-bar {
+      display: flex;
+      height: 30px;
+      border: 1px solid var(--obsidian);
+      margin: 0.65rem 0 0.9rem;
+      overflow: hidden;
+      background: var(--stone);
+    }
+    .ratio-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+      cursor: pointer;
+    }
+    .ratio-legend {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+    }
+    .leg-item { display: flex; flex-direction: column; gap: 0.14rem; }
+    .leg-head { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; color: var(--slate); }
+    .leg-sw { width: 10px; height: 10px; flex-shrink: 0; border: 1px solid rgba(20,20,20,0.2); }
+    .leg-val { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--obsidian); }
+    .leg-pct { font-family: var(--font-mono); font-size: 0.62rem; color: var(--slate); }
+
+    /* =========================================================================
+       BAB 02: PARAMETER & ASUMSI (INPUT EDITABLE)
+       ========================================================================= */
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .param-card {
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--obsidian);
+      padding: 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .param-card h3 {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+    }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .field label {
+      font-size: 0.76rem;
+      color: var(--obsidian);
+      font-weight: 500;
+      line-height: 1.32;
+    }
+    .field-hint {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--slate);
+      white-space: nowrap;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+    }
+    .input-wrap:focus-within {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 1px var(--input-focus);
+    }
+    .input-prefix, .input-suffix {
+      display: flex;
+      align-items: center;
+      padding: 0 0.52rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #6B5318;
+      background: rgba(199, 173, 99, 0.16);
+      user-select: none;
+    }
+    .input-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0.42rem 0.58rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--obsidian);
+      outline: none;
+    }
+    .derived-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.52rem 0.68rem;
+      background: var(--stone);
+      border-left: 2px solid var(--obsidian);
+      font-size: 0.74rem;
+    }
+    .derived-box .dk { color: var(--slate); line-height: 1.28; }
+    .derived-box .dv {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--obsidian);
+      white-space: nowrap;
+    }
+    .derived-box.ok { background: var(--ok-bg); border-left-color: var(--ok); }
+    .derived-box.bad { background: var(--warn-bg); border-left-color: var(--maroon); }
+    .derived-box.bad .dv { color: var(--maroon); }
+
+    /* =========================================================================
+       TABEL EDITORIAL & DETAIL PRODUK
+       ========================================================================= */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      margin-bottom: 1.25rem;
+    }
+    table.ed-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+    .ed-table th {
+      text-align: left;
+      padding: 0.68rem 0.62rem;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--slate);
+      background: var(--stone);
+      border-bottom: 1px solid var(--obsidian);
+      vertical-align: bottom;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .ed-table th.num { text-align: right; }
+    .ed-table td {
+      padding: 0.6rem 0.62rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+      line-height: 1.38;
+    }
+    .ed-table tbody tr.prod-row { cursor: pointer; transition: background 0.12s ease; }
+    .ed-table tbody tr.prod-row:hover td { background: #FAF7F1; }
+    .ed-table tbody tr.prod-row.selected td { background: #F4ECEE; }
+    .ed-table tbody tr.katalog-row td {
+      background: #FBF9F5;
+      border-top: 1px dashed var(--slate);
+      font-style: normal;
+    }
+    .ed-table tr.total-row td {
+      background: var(--obsidian);
+      color: var(--ivory);
+      font-weight: 700;
+      border-bottom: none;
+      border-top: 2px solid var(--maroon);
+      padding-top: 0.72rem;
+      padding-bottom: 0.72rem;
+    }
+    .ed-table tr.total-row td.num { color: var(--ivory); }
+    .ed-table tr.sub-total-row td {
+      background: var(--stone);
+      font-weight: 600;
+      border-top: 1px solid var(--obsidian);
+    }
+    .ed-table tr.highlight-row td {
+      background: #F4ECEE;
+      color: var(--obsidian);
+      font-weight: 700;
+      border-top: 1px solid var(--maroon);
+      border-bottom: 1px solid var(--maroon);
+    }
+    .ed-table tr.highlight-row.hima td {
+      background: var(--ivory);
+      border-top: 1px solid var(--obsidian);
+      border-bottom: 1px solid var(--obsidian);
+    }
+    .ed-table tr.highlight-row.yudha td {
+      background: var(--obsidian);
+      color: var(--ivory);
+      border-top: 2px solid var(--maroon);
+      border-bottom: none;
+    }
+    .ed-table tr.highlight-row.yudha td.num { color: var(--ivory); }
+    .col-name { font-weight: 600; color: var(--obsidian); white-space: nowrap; }
+    .col-cat { white-space: nowrap; font-size: 0.68rem; color: var(--slate); }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--plate);
+      box-shadow: 1px 0 0 var(--rule);
+    }
+    .ed-table th.sticky-col { background: var(--stone); z-index: 3; }
+    .ed-table tbody tr.prod-row:hover td.sticky-col { background: #FAF7F1; }
+    .ed-table tbody tr.prod-row.selected td.sticky-col { background: #F4ECEE; }
+    .ed-table tbody tr.katalog-row td.sticky-col { background: #FBF9F5; }
+    .ed-table tr.total-row td.sticky-col { background: var(--obsidian); box-shadow: 1px 0 0 #333; }
+    .col-fee-detail.hidden-col { display: none; }
+
+    .inline-edit-input {
+      width: 88px;
+      padding: 0.24rem 0.36rem;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--obsidian);
+    }
+    .inline-edit-input.sm { width: 52px; }
+
+    /* Detail Panel Produk Terpilih */
+    .detail-panel {
+      background: var(--plate);
+      border: 1px solid var(--obsidian);
+      border-left: 3px solid var(--maroon);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .detail-title { font-family: var(--font-serif); font-size: 1.22rem; color: var(--obsidian); }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.85rem;
+    }
+    .d-box {
+      padding: 0.65rem 0.75rem;
+      background: var(--ivory);
+      border: 1px solid var(--rule);
+    }
+    .d-box .dk {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--slate);
+      margin-bottom: 0.18rem;
+    }
+    .d-box .dv {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--obsidian);
+    }
+    .d-box .dp { font-family: var(--font-mono); font-size: 0.6rem; color: var(--slate); margin-top: 0.12rem; }
+    .d-box.pool { background: var(--obsidian); border-color: var(--obsidian); color: var(--ivory); }
+    .d-box.pool .dk { color: rgba(247,245,240,0.62); }
+    .d-box.pool .dv { color: var(--ivory); }
+    .d-box.pool .dp { color: #D49FA8; }
+
+    /* =========================================================================
+       BAB 04: VISUALISASI SVG
+       ========================================================================= */
+    .chart-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .svg-host { width: 100%; overflow-x: auto; }
+    .svg-host svg { display: block; width: 100%; height: auto; }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--rule);
+      font-size: 0.72rem;
+      color: var(--slate);
+    }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 0.38rem; }
+    .chart-legend i { width: 10px; height: 10px; display: inline-block; }
+
+    .select-flat {
+      padding: 0.32rem 0.6rem;
+      border: 1px solid var(--rule);
+      background: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--obsidian);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       BAB 05: SIMULASI BULANAN & STEPPER
+       ========================================================================= */
+    .stepper {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+    }
+    .stepper button {
+      width: 26px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #6B5318;
+      background: rgba(199, 173, 99, 0.16);
+      transition: background 0.14s ease;
+    }
+    .stepper button:hover { background: var(--obsidian); color: var(--ivory); }
+    .stepper input {
+      width: 50px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--obsidian);
+      outline: none;
+      padding: 0.25rem 0.15rem;
+      -moz-appearance: textfield;
+    }
+    .stepper input::-webkit-outer-spin-button,
+    .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    tr.extra-bundle.hidden-row { display: none; }
+
+    .sim-result-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+    .bep-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1.1rem;
+    }
+    .bep-item {
+      border: 1px solid var(--rule);
+      background: var(--ivory);
+      padding: 0.62rem 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+    }
+    .bep-item strong { font-family: var(--font-mono); font-size: 0.78rem; color: var(--maroon); white-space: nowrap; }
+
+    /* =========================================================================
+       BAB 07: CATATAN & FOOTER
+       ========================================================================= */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--obsidian);
+      border-left: 1px solid var(--rule);
+      background: var(--plate);
+    }
+    .note-cell {
+      padding: 1.2rem 1.35rem;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .note-idx {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--maroon);
+      letter-spacing: 0.14em;
+      margin-bottom: 0.35rem;
+    }
+    .note-cell h3 { font-family: var(--font-serif); font-size: 1rem; font-weight: 400; margin-bottom: 0.35rem; }
+    .note-cell p { font-size: 0.81rem; color: var(--slate); line-height: 1.56; }
+
+    .doc-footer {
+      padding: 2rem 0 2.75rem;
+      border-top: 1px solid var(--obsidian);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.08em;
+      color: var(--slate);
+    }
+
+    /* Tooltip & Toast */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--obsidian);
+      color: var(--ivory);
+      border-left: 3px solid var(--maroon);
+      padding: 0.52rem 0.78rem;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      max-width: 260px;
+    }
+    .tooltip.show { opacity: 1; }
+    .tooltip strong { font-family: var(--font-serif); font-size: 0.78rem; display: block; margin-bottom: 0.15rem; }
+    .tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      background: var(--obsidian);
+      color: var(--ivory);
+      border-left: 3px solid var(--maroon);
+      padding: 0.62rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 1060px) {
+      .mobile-bar { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding-top: 54px; }
+      .wrap { padding: 0 1.25rem; }
+      .hero { padding-top: 2.3rem; }
+      .hero-meta-grid { grid-template-columns: 1fr 1fr; }
+      .hero-meta-cell { border-right: none; margin-right: 0; border-bottom: 1px solid var(--rule); }
+      .ch-head { grid-template-columns: 1fr; gap: 0.25rem; }
+      .kpi-grid, .param-grid, .chart-grid-2, .sim-result-grid, .notes-grid { grid-template-columns: 1fr; }
+      .ratio-legend { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .bep-grid { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    /* =========================================================================
+       PRINT / PDF A4
+       ========================================================================= */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm 9mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .sidebar, .mobile-bar, .backdrop, .toast, .tooltip, .toolbar, .btn-flat, .sb-foot, .stepper button { display: none !important; }
+      .main { margin-left: 0 !important; padding-top: 0 !important; }
+      .wrap { max-width: 100% !important; padding: 0 !important; }
+      body { background: #FFFFFF !important; }
+      .hero { padding: 1.25rem 0 0 !important; page-break-after: avoid; }
+      .chapter { padding: 1.4rem 0 !important; break-inside: avoid; page-break-inside: avoid; }
+      .plate, .kpi-grid, .param-card, .table-wrap, .detail-panel, .notes-grid, .callout {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .sticky-col { position: static !important; box-shadow: none !important; }
+      .col-fee-detail.hidden-col { display: table-cell !important; }
+      .input-wrap, .stepper { border-color: #CCC !important; background: #FFF !important; }
+      .input-wrap input, .stepper input { padding: 0.2rem !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Bar -->
+  <header class="mobile-bar">
+    <div class="mobile-brand">
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 100 100" style="display:block;flex-shrink:0;" aria-hidden="true">
+        <path d="M16 14 L31 8 L31 74 L84 74 L84 86 L16 86 Z" fill="none" stroke="#F7F5F0" stroke-width="5.5"/>
+        <path d="M45 74 L45 48 C45 32 57 22 71 22" fill="none" stroke="#F7F5F0" stroke-width="4.5"/>
+        <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+      </svg>
+      <span style="font-family:var(--font-serif);letter-spacing:0.18em;font-size:0.9rem;">LIMENA KARYA</span>
+    </div>
+    <button class="hamburger" aria-label="Buka navigasi" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+
+  <!-- Sidebar Navigasi Kiri -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 100 100" style="display:block;flex-shrink:0;" aria-label="Simbol Limena Karya">
+        <path d="M16 14 L31 8 L31 74 L84 74 L84 86 L16 86 Z" fill="none" stroke="#F7F5F0" stroke-width="5"/>
+        <path d="M45 74 L45 48 C45 32 57 22 71 22" fill="none" stroke="#F7F5F0" stroke-width="4.2"/>
+        <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+      </svg>
+      <div class="sb-title-wrap">
+        <div class="sb-brand">LIMENA</div>
+        <div class="sb-sub">Karya · Skema Produk</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Daftar Isi">
+      <a class="active" href="#bab-01" onclick="toggleDrawer(false)"><span class="toc-num">01</span><span>Ringkasan Eksekutif</span></a>
+      <a href="#bab-02" onclick="toggleDrawer(false)"><span class="toc-num">02</span><span>Parameter &amp; Asumsi</span></a>
+      <a href="#bab-03" onclick="toggleDrawer(false)"><span class="toc-num">03</span><span>Skema Semua Produk</span></a>
+      <a href="#bab-04" onclick="toggleDrawer(false)"><span class="toc-num">04</span><span>Visualisasi &amp; Margin</span></a>
+      <a href="#bab-05" onclick="toggleDrawer(false)"><span class="toc-num">05</span><span>Simulasi Bulanan</span></a>
+      <a href="#bab-06" onclick="toggleDrawer(false)"><span class="toc-num">06</span><span>Aliran Bagi Hasil</span></a>
+      <a href="#bab-07" onclick="toggleDrawer(false)"><span class="toc-num">07</span><span>Catatan &amp; Rumus</span></a>
+    </nav>
+
+    <div class="sb-live">
+      <div class="sb-live-k">Laba Bersih + Buku / Bln</div>
+      <div class="sb-live-v" id="sbNetTotal">Rp 0</div>
+      <div class="sb-live-pair">
+        <span>Hima</span><strong id="sbHima">Rp 0</strong>
+      </div>
+      <div class="sb-live-pair">
+        <span>Yudha</span><strong id="sbYudha">Rp 0</strong>
+      </div>
+    </div>
+
+    <div class="sb-foot">
+      <button class="btn-sb primary" onclick="exportCSV()">Ekspor CSV</button>
+      <div class="sb-btn-row">
+        <button class="btn-sb" onclick="resetAll()">Reset</button>
+        <button class="btn-sb" onclick="window.print()">Cetak PDF</button>
+      </div>
+      <div class="sb-foot-note">PT Lintas Menara Nalar · Surabaya</div>
+    </div>
+  </aside>
+
+  <!-- Konten Utama -->
+  <main class="main">
+
+    <!-- SAMPUL EDITORIAL (LIMENA KARYA) -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-top-row">
+          <span class="eyebrow">Skema Keuangan Produk · Limena Karya · 2026</span>
+          <span class="status-pill"><span class="status-dot"></span>Model Interaktif · Offline-First</span>
+        </div>
+
+        <div class="hero-logo-stage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="380" height="106" viewBox="0 0 380 120" style="display:block;flex-shrink:0;max-width:100%;height:auto;" role="img" aria-label="Logo Resmi Limena Karya">
+            <g transform="translate(0, 12)">
+              <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="none" stroke="#141414" stroke-width="5"/>
+              <path d="M45 76 L45 48 C45 32 57 22 71 22" fill="none" stroke="#141414" stroke-width="4.2"/>
+              <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+            </g>
+            <text x="116" y="64" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="44" letter-spacing="6.8">LIMENA</text>
+            <line x1="118" y1="78" x2="356" y2="78" stroke="#6B1D2A" stroke-width="1.2"/>
+            <text x="118" y="100" fill="#5C5855" font-family="-apple-system, 'Segoe UI', Arial, sans-serif" font-size="13.5" font-weight="500" letter-spacing="6.6">KARYA</text>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">Skema Produk &amp; Simulasi Keuangan</h1>
+        <p class="hero-subtitle">
+          Kalkulator interaktif seluruh lini layanan <strong>Limena Karya</strong>—paket terbit (<code>P0–P5</code>), jasa <em>ghostwriting</em> dasar, bundel <code>GW + Paket</code>, serta katalog buku <code>@Rp 49.000</code>—dengan rumus otomatis untuk HPP cetak, Pool PT, fee editorial 35%, dividen saham 60:40, dan arus kas bulanan.
+        </p>
+
+        <div class="hero-meta-grid">
+          <div class="hero-meta-cell">
+            <span class="meta-k">Badan Hukum</span>
+            <span class="meta-v">PT Lintas Menara Nalar</span>
+          </div>
+          <div class="hero-meta-cell">
+            <span class="meta-k">Imprint Resmi</span>
+            <span class="meta-v">Limena Karya (Eksternal)</span>
+          </div>
+          <div class="hero-meta-cell">
+            <span class="meta-k">Basis Spesifikasi</span>
+            <span class="meta-v">A5 BPP Softcover · 1–100 hlm</span>
+          </div>
+          <div class="hero-meta-cell">
+            <span class="meta-k">Sumber Model</span>
+            <span class="meta-v">skema-produk-limena-karya.xlsx</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+
+      <!-- =================================================================
+           BAB 01 — RINGKASAN EKSEKUTIF
+           ================================================================= -->
+      <section class="chapter" id="bab-01">
+        <div class="ch-head">
+          <div class="ch-num">01</div>
+          <div>
+            <span class="ch-kicker">Ikhtisar Real-Time</span>
+            <h2 class="ch-title">Ringkasan Eksekutif</h2>
+            <p class="ch-lead">
+              Seluruh indikator utama di bawah diperbarui otomatis setiap kali Anda mengubah parameter di Bab 02, harga produk di Bab 03, atau volume bulanan di Bab 05.
+            </p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-cell">
+            <span class="kpi-k">Total Produk Aktif</span>
+            <div class="kpi-v" id="kpiCount">12 Produk</div>
+            <span class="kpi-sub">5 Paket · 1 GW · 5 Bundel · 1 Katalog Bonus</span>
+          </div>
+          <div class="kpi-cell accent">
+            <span class="kpi-k" id="kpiMaxLabel">Pool PT Tertinggi (GW + P4)</span>
+            <div class="kpi-v maroon" id="kpiMaxVal">Rp 213.750</div>
+            <span class="kpi-sub" id="kpiMaxSub">Dari rentang layanan P0–P5, GW, &amp; Bundel</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-k" id="kpiMinLabel">Pool PT Terendah (P0)</span>
+            <div class="kpi-v" id="kpiMinVal">Rp 49.000</div>
+            <span class="kpi-sub" id="kpiMinSub">Di luar Katalog Buku (Rp 7.332 / eks)</span>
+          </div>
+          <div class="kpi-cell accent">
+            <span class="kpi-k">Proyeksi Laba Bersih + Buku / Bln</span>
+            <div class="kpi-v" id="kpiMonthlyNet">Rp 1.147.870</div>
+            <span class="kpi-sub" id="kpiMonthlyNetSub">Layanan bersih + bonus katalog buku</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-k" id="kpiHimaLabel">Estimasi Dividen Hima / Bln (60%)</span>
+            <div class="kpi-v" id="kpiHima">Rp 540.052</div>
+            <span class="kpi-sub" id="kpiHimaSub">Dividen layanan + bonus katalog murni</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-k" id="kpiYudhaLabel">Estimasi Total Yudha / Bln (Fee + 40%)</span>
+            <div class="kpi-v maroon" id="kpiYudha">Rp 607.817</div>
+            <span class="kpi-sub" id="kpiYudhaSub">Fee ops 35% + dividen + bonus katalog</span>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-cap">
+            <span>Distribusi Laba Bersih + Bonus Katalog Bulanan</span>
+            <span id="allocCapTotal">Total Rp 1.147.870</span>
+          </div>
+          <div class="ratio-bar" id="allocBar"></div>
+          <div class="ratio-legend" id="allocLegend"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 02 — PARAMETER & ASUMSI UTAMA
+           ================================================================= -->
+      <section class="chapter" id="bab-02">
+        <div class="ch-head">
+          <div class="ch-num">02</div>
+          <div>
+            <span class="ch-kicker">Input Model Terpusat</span>
+            <h2 class="ch-title">Parameter &amp; Asumsi Utama</h2>
+            <p class="ch-lead">
+              Sel bernuansa krem hangat menandai <strong>14 parameter yang dapat diubah</strong> (setara sel kuning pada spreadsheet asli). Blok abu-batu di bawah dihitung otomatis oleh rumus.
+            </p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="btn-group">
+            <span class="badge badge-edit">Dapat Diubah</span>
+            <span class="badge badge-stone">Otomatis</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn-flat" onclick="resetParams()">Kembalikan Default Parameter</button>
+          </div>
+        </div>
+
+        <div id="paramWarning" class="callout warn" style="display:none;"></div>
+
+        <div class="param-grid">
+          <!-- Grup A: Cetak & Katalog -->
+          <div class="param-card">
+            <h3>A · Cetak, Packing &amp; Katalog</h3>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-printCost">Biaya Cetak A5 BPP Softcover (1–100 hlm)</label>
+                <span class="field-hint">Java Book Center</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-prefix">Rp</span>
+                <input id="p-printCost" type="number" step="250" min="0" data-param="printCost" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-packCost">Biaya Packing per Eksemplar</label>
+                <span class="field-hint">Standar kirim</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-prefix">Rp</span>
+                <input id="p-packCost" type="number" step="100" min="0" data-param="packCost" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-bufferPct">Buffer Cetak / Ongkir</label>
+                <span class="field-hint">Pengaman vendor</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-bufferPct" type="number" step="0.5" min="0" max="100" data-param="bufferPct" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="derived-box">
+              <span class="dk">HPP Cetak + Packing (+Buf)</span>
+              <span class="dv" id="d-hppUnit">Rp 29.425</span>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-bookPrice">Floor Harga Buku Katalog</label>
+                <span class="field-hint">Minimum jual</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-prefix">Rp</span>
+                <input id="p-bookPrice" type="number" step="1000" min="0" data-param="bookPrice" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-adminPct">Admin Kanal / Marketplace</label>
+                <span class="field-hint">Shopee/TikTok/Lynk</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-adminPct" type="number" step="0.5" min="0" max="90" data-param="adminPct" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-royaltyPct">Royalti Penulis Katalog (% Net)</label>
+                <span class="field-hint">Setelah admin &amp; HPP</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-royaltyPct" type="number" step="1" min="0" max="100" data-param="royaltyPct" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grup B: Ghostwriting & Biaya Tetap -->
+          <div class="param-card">
+            <h3>B · Ghostwriting &amp; Biaya Tetap</h3>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-gwNetFloor">Net Floor Penulis GW (100 hlm)</label>
+                <span class="field-hint">Hak bersih penulis</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-prefix">Rp</span>
+                <input id="p-gwNetFloor" type="number" step="10000" min="0" data-param="gwNetFloor" />
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-gwCommPct">Komisi Limena GW Dasar</label>
+                <span class="field-hint">Rumus margin</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-gwCommPct" type="number" step="0.5" min="0" max="80" data-param="gwCommPct" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="derived-box">
+              <span class="dk">Harga Klien GW Dasar (dibulatkan ribuan)</span>
+              <span class="dv" id="d-gwPrice">Rp 529.000</span>
+            </div>
+            <div class="derived-box">
+              <span class="dk">Pool PT GW Dasar</span>
+              <span class="dv" id="d-gwPool">Rp 79.000</span>
+            </div>
+            <div class="field" style="margin-top:auto;">
+              <div class="field-row">
+                <label for="p-fixedCost">Biaya Operasional Tetap / Bulan</label>
+                <span class="field-hint">Domain/admin/riset</span>
+              </div>
+              <div class="input-wrap">
+                <span class="input-prefix">Rp</span>
+                <input id="p-fixedCost" type="number" step="10000" min="0" data-param="fixedCost" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Grup C: Fee Editorial & Kepemilikan Saham -->
+          <div class="param-card">
+            <h3>C · Fee Editorial &amp; Saham</h3>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-feeOpsPct">Pool Fee Operasional (% Pool PT)</label>
+                <span class="field-hint">Sebelum dividen</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-feeOpsPct" type="number" step="1" min="0" max="100" data-param="feeOpsPct" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="derived-box">
+              <span class="dk">Pool Dividen Saham (% Pool PT)</span>
+              <span class="dv" id="d-divPoolPct">65,0%</span>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-editShare">Porsi Penyunting (% dari Fee)</label>
+                <span class="field-hint" id="h-editEff">15,75% Pool</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-editShare" type="number" step="1" min="0" max="100" data-param="editShare" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-revShare">Porsi Penelaah (% dari Fee)</label>
+                <span class="field-hint" id="h-revEff">12,25% Pool</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-revShare" type="number" step="1" min="0" max="100" data-param="revShare" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-finShare">Porsi Penyelaras Akhir (% dari Fee)</label>
+                <span class="field-hint" id="h-finEff">7,00% Pool</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-finShare" type="number" step="1" min="0" max="100" data-param="finShare" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="derived-box ok" id="d-feeSumBox">
+              <span class="dk">Total Porsi Fee Editorial</span>
+              <span class="dv" id="d-feeSum">100,0%</span>
+            </div>
+            <div class="field">
+              <div class="field-row">
+                <label for="p-himaPct">Kepemilikan Saham Hima</label>
+                <span class="field-hint">Equity</span>
+              </div>
+              <div class="input-wrap">
+                <input id="p-himaPct" type="number" step="1" min="0" max="100" data-param="himaPct" data-pct="1" />
+                <span class="input-suffix">%</span>
+              </div>
+            </div>
+            <div class="derived-box">
+              <span class="dk">Kepemilikan Saham Yudha</span>
+              <span class="dv" id="d-yudhaPct">40,0%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 03 — SKEMA SEMUA PRODUK
+           ================================================================= -->
+      <section class="chapter" id="bab-03">
+        <div class="ch-head">
+          <div class="ch-num">03</div>
+          <div>
+            <span class="ch-kicker">1–100 Halaman A5 BPP Softcover</span>
+            <h2 class="ch-title">Skema Semua Produk</h2>
+            <p class="ch-lead">
+              Seluruh 12 lini produk terhubung otomatis ke parameter Bab 02. Klik baris mana saja untuk membuka rincian <em>unit economics</em> di bawah tabel. Katalog buku masuk dividen murni 60:40 tanpa Fee Ops 35%.
+            </p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="btn-group" id="catFilters">
+            <button class="btn-flat active" data-cat="ALL">Semua (12)</button>
+            <button class="btn-flat" data-cat="Paket Terbit">Paket Terbit (5)</button>
+            <button class="btn-flat" data-cat="Ghostwriting">Ghostwriting (1)</button>
+            <button class="btn-flat" data-cat="Bundel GW+Paket">Bundel GW+Paket (5)</button>
+            <button class="btn-flat" data-cat="Katalog Buku (Bonus)">Katalog Buku (1)</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn-flat active" id="btnFeeCols" onclick="toggleFeeCols(this)">Rincian Fee Tim</button>
+            <button class="btn-flat" id="btnEditProd" onclick="toggleEditProducts(this)">Edit Harga / Eks.</button>
+            <button class="btn-flat" id="btnDecimals" onclick="toggleDecimals(this)">Desimal (,00)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ed-table" id="productTable">
+            <thead>
+              <tr>
+                <th class="sticky-col">Nama Produk</th>
+                <th>Kategori</th>
+                <th class="num">Harga Klien</th>
+                <th class="num">Eks.<br/>Cetak</th>
+                <th class="num">HPP Cetak<br/>(+Buf)</th>
+                <th class="num">Fee Penulis /<br/>Admin+Royalti</th>
+                <th class="num">Pool PT</th>
+                <th class="num">Fee Ops<br/><span id="thFeeOpsPct">(35%)</span></th>
+                <th class="num col-fee-detail">Penyunting<br/><span id="thEditPct">(45%)</span></th>
+                <th class="num col-fee-detail">Penelaah<br/><span id="thRevPct">(35%)</span></th>
+                <th class="num col-fee-detail">Penyelaras<br/><span id="thFinPct">(20%)</span></th>
+                <th class="num">Dividen Hima<br/><span id="thHimaPct">(60%)</span></th>
+                <th class="num">Dividen Yudha<br/><span id="thYudhaPct">(40%)</span></th>
+                <th class="num">Total Yudha PT<br/>(Fee + Div)</th>
+              </tr>
+            </thead>
+            <tbody id="productTbody"></tbody>
+            <tfoot id="productTfoot"></tfoot>
+          </table>
+        </div>
+
+        <!-- Panel Rincian Unit Produk Terpilih -->
+        <div class="detail-panel" id="detailPanel"></div>
+      </section>
+
+      <!-- =================================================================
+           BAB 04 — VISUALISASI & ANALISIS MARGIN
+           ================================================================= -->
+      <section class="chapter" id="bab-04">
+        <div class="ch-head">
+          <div class="ch-num">04</div>
+          <div>
+            <span class="ch-kicker">Grafik Vektor Dinamis · Inline SVG</span>
+            <h2 class="ch-title">Visualisasi &amp; Analisis Margin</h2>
+            <p class="ch-lead">
+              Arahkan kursor pada batang grafik untuk melihat angka detail. Seluruh grafik dibangun tanpa pustaka eksternal dan langsung ikut berubah mengikuti parameter.
+            </p>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-cap">
+            <span>Gambar 04.1 — Struktur Harga Klien per Produk (Rp)</span>
+            <span>Pool PT vs HPP Cetak vs Fee Penulis / Admin+Royalti</span>
+          </div>
+          <div class="svg-host" id="chartStructure"></div>
+          <div class="chart-legend">
+            <span><i style="background:#141414;"></i>Pool PT (Hak Kotor Perusahaan)</span>
+            <span><i style="background:#9E978D;"></i>HPP Cetak &amp; Packing</span>
+            <span><i style="background:#6B1D2A;"></i>Fee Penulis / Admin + Royalti</span>
+          </div>
+        </div>
+
+        <div class="chart-grid-2">
+          <div class="plate" style="margin-bottom:0;">
+            <div class="plate-cap">
+              <span>Gambar 04.2 — Pool PT per Unit &amp; Margin (%)</span>
+              <span>Tertinggi Disorot Maroon</span>
+            </div>
+            <div class="svg-host" id="chartPoolMargin"></div>
+          </div>
+
+          <div class="plate" style="margin-bottom:0;">
+            <div class="plate-cap">
+              <span>Gambar 04.3 — Pembagian 1 Unit Pool PT</span>
+              <select class="select-flat" id="donutSelect" aria-label="Pilih produk untuk diagram donat" onchange="renderDonut()"></select>
+            </div>
+            <div class="svg-host" id="chartDonut"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 05 — SIMULASI ARUS KAS & LABA BULANAN
+           ================================================================= -->
+      <section class="chapter" id="bab-05">
+        <div class="ch-head">
+          <div class="ch-num">05</div>
+          <div>
+            <span class="ch-kicker">Skenario Volume Bulanan</span>
+            <h2 class="ch-title">Simulasi Arus Kas &amp; Laba Bulanan</h2>
+            <p class="ch-lead">
+              Ubah volume penjualan tiap produk untuk menguji skenario arus kas bulanan, kebutuhan titik impas (<em>break-even</em>), dan pembagian bersih kepada Hima &amp; Yudha.
+            </p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="btn-group">
+            <button class="btn-flat" id="btnExtraBundles" onclick="toggleExtraBundles(this)">+ Tampilkan 4 Bundel GW Lainnya</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn-flat" onclick="resetVolumes()">Volume Default Excel</button>
+            <button class="btn-flat" onclick="zeroVolumes()">Kosongkan Volume (0)</button>
+          </div>
+        </div>
+
+        <div id="simLossWarning" class="callout warn" style="display:none;"></div>
+
+        <div class="table-wrap">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th class="sticky-col">Produk / Layanan</th>
+                <th style="text-align:center;">Volume / Bln</th>
+                <th class="num">Omzet Bruto</th>
+                <th class="num">Pool PT / Unit</th>
+                <th class="num">Total Pool PT</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="simTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="sim-result-grid">
+          <!-- Kiri: Laporan Laba & Bagi Hasil -->
+          <div class="table-wrap" style="margin-bottom:0;">
+            <table class="ed-table" id="simLedger">
+              <thead>
+                <tr>
+                  <th>Pos Arus Kas &amp; Bagi Hasil Bulanan</th>
+                  <th class="num">Nominal (Rp)</th>
+                </tr>
+              </thead>
+              <tbody id="simLedgerBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Kanan: BEP & Waterfall SVG -->
+          <div class="plate" style="margin-bottom:0;">
+            <div class="plate-cap">
+              <span>Titik Impas Biaya Tetap (<span id="bepFixedLabel">Rp 350.000</span> / Bln)</span>
+              <span>Minimal Unit</span>
+            </div>
+            <div class="bep-grid" id="bepGrid"></div>
+
+            <div class="plate-cap" style="margin-top:0.4rem;">
+              <span>Gambar 05.1 — Jembatan Arus Kas Bulanan (Rp)</span>
+              <span>Live</span>
+            </div>
+            <div class="svg-host" id="chartWaterfall"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 06 — DIAGRAM ALIRAN BAGI HASIL
+           ================================================================= -->
+      <section class="chapter" id="bab-06">
+        <div class="ch-head">
+          <div class="ch-num">06</div>
+          <div>
+            <span class="ch-kicker">Arsitektur Distribusi Dana</span>
+            <h2 class="ch-title">Aliran Bagi Hasil Limena Karya</h2>
+            <p class="ch-lead">
+              Diagram vektor datar yang memetakan pemisahan tegas antara pendapatan layanan (dikenai biaya operasional tetap &amp; Fee Ops 35%) dan pendapatan katalog buku (bonus dividen murni 60:40). Angka mengikuti simulasi bulanan aktif.
+            </p>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-cap">
+            <span>Gambar 06.1 — Peta Aliran Nilai Bulanan (Tersinkron Live)</span>
+            <span>Layanan vs Bonus Katalog</span>
+          </div>
+          <div class="svg-host" id="flowDiagram"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 07 — CATATAN MODEL & AUDIT RUMUS
+           ================================================================= -->
+      <section class="chapter" id="bab-07">
+        <div class="ch-head">
+          <div class="ch-num">07</div>
+          <div>
+            <span class="ch-kicker">Transparansi Formula</span>
+            <h2 class="ch-title">Catatan Model &amp; Audit Rumus</h2>
+            <p class="ch-lead">
+              Ringkasan aturan perhitungan yang direplikasi persis 1:1 dari berkas <code>skema-produk-limena-karya.xlsx</code> agar hasil web dan spreadsheet selalu konsisten.
+            </p>
+          </div>
+        </div>
+
+        <div class="notes-grid">
+          <div class="note-cell">
+            <span class="note-idx">RUMUS 01 · GHOSTWRITING</span>
+            <h3>Harga Klien GW Dasar (Margin Pricing)</h3>
+            <p>Mengikuti rumus Excel <code>ROUND(NetFloor / (1 - Komisi), -3)</code>. Pada default <code>Rp 450.000</code> dan komisi <code>15%</code>, hasilnya <code>Rp 529.000</code> (Pool PT <code>Rp 79.000</code> atau 14,93% dari harga klien)—bukan <em>mark-up</em> sederhana <code>450.000 × 1,15 = Rp 517.500</code>.</p>
+          </div>
+          <div class="note-cell">
+            <span class="note-idx">RUMUS 02 · KATALOG BUKU</span>
+            <h3>HPP Katalog Tanpa Buffer 10%</h3>
+            <p>Pada baris <code>Buku @Rp49.000</code>, spreadsheet menghitung HPP sebesar <code>Biaya Cetak + Packing</code> (<code>Rp 26.750</code>) <strong>tanpa</strong> buffer 10%, berbeda dengan layanan paket cetak (<code>Rp 29.425/eks</code>). Biaya admin &amp; royalti dihitung: <code>ROUND(Harga × Admin%, 0) + ROUND((Harga − Admin − HPP) × Royalti%, 0)</code>.</p>
+          </div>
+          <div class="note-cell">
+            <span class="note-idx">RUMUS 03 · PEMISAHAN FEE</span>
+            <h3>Katalog Buku Masuk Dividen Murni</h3>
+            <p>Fee Operasional <code>35%</code> (Penyunting 45% · Penelaah 35% · Penyelaras Akhir 20%) hanya diambil dari Pool PT <strong>Layanan</strong> (<code>P0–P5</code>, <code>GW Dasar</code>, <code>Bundel</code>). Katalog buku <code>@Rp 49.000</code> langsung dibagikan murni sesuai porsi saham <code>60:40</code>.</p>
+          </div>
+          <div class="note-cell">
+            <span class="note-idx">CATATAN 04 · STRUKTUR &amp; PEMBULATAN</span>
+            <h3>Penomoran Paket &amp; Format Angka</h3>
+            <p>Berkas sumber memuat paket <code>P0</code>, <code>P2</code>, <code>P3</code>, <code>P4</code>, <code>P5</code> (tanpa <code>P1</code>). Tampilan default memakai pembulatan Rupiah penuh seperti format Excel <code>#,##0;(#,##0);"-"</code>; selisih ±Rp1 pada penjumlahan baris berasal dari angka desimal <code>,50</code>. Aktifkan <em>Desimal (,00)</em> di Bab 03 untuk audit persis.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <div>PT Lintas Menara Nalar · Limena Karya</div>
+        <div>Surabaya, Jawa Timur, Indonesia · Selaras Pedoman Merek Limena Ed. 01 (2026)</div>
+      </footer>
+
+    </div>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Berhasil</div>
+
+  <script>
+    /* =========================================================================
+       DATA DEFAULT (PERSIS 1:1 DENGAN skema-produk-limena-karya.xlsx)
+       ========================================================================= */
+    const DEFAULT_PARAMS = {
+      printCost: 24750,     // B5
+      packCost: 2000,       // B6
+      bufferPct: 0.10,      // B7
+      bookPrice: 49000,     // B9
+      adminPct: 0.08,       // B10
+      royaltyPct: 0.60,     // B11
+      gwNetFloor: 450000,   // B12
+      gwCommPct: 0.15,      // B13
+      feeOpsPct: 0.35,      // B14
+      editShare: 0.45,      // B15
+      revShare: 0.35,       // B16
+      finShare: 0.20,       // B17
+      himaPct: 0.60,        // B19
+      fixedCost: 350000     // B21
+    };
+
+    const DEFAULT_PRODUCT_DEFS = [
+      { id: 'P0',     cat: 'Paket Terbit',         name: 'P0 (Entry / Digital)',          basePrice: 49000,  eks: 0,  type: 'pkg',    simDefault: true,  vol: 1,  note: 'Entry / Digital' },
+      { id: 'P2',     cat: 'Paket Terbit',         name: 'P2 (Digital & Proof)',          basePrice: 129000, eks: 1,  type: 'pkg',    simDefault: true,  vol: 1,  note: '1 eks cetak' },
+      { id: 'P3',     cat: 'Paket Terbit',         name: 'P3 (Cetak Terbatas)',           basePrice: 249000, eks: 5,  type: 'pkg',    simDefault: true,  vol: 1,  note: '5 eks cetak' },
+      { id: 'P4',     cat: 'Paket Terbit',         name: 'P4 (Terbit Penuh)',             basePrice: 429000, eks: 10, type: 'pkg',    simDefault: true,  vol: 4,  note: 'Produk jangkar' },
+      { id: 'P5',     cat: 'Paket Terbit',         name: 'P5 (Author Growth)',            basePrice: 699000, eks: 20, type: 'pkg',    simDefault: true,  vol: 1,  note: '20 eks cetak' },
+      { id: 'GW',     cat: 'Ghostwriting',         name: 'GW Dasar (100 hlm, 15%)',       basePrice: null,   eks: 0,  type: 'gw',     simDefault: true,  vol: 2,  note: 'Net penulis Rp450k' },
+      { id: 'GW+P0',  cat: 'Bundel GW+Paket',      name: 'GW + P0',                       basePrice: null,   eks: 0,  type: 'bundle', ref: 'P0', simDefault: false, vol: 0,  note: 'Bundel GW + P0' },
+      { id: 'GW+P2',  cat: 'Bundel GW+Paket',      name: 'GW + P2',                       basePrice: null,   eks: 1,  type: 'bundle', ref: 'P2', simDefault: false, vol: 0,  note: 'Bundel GW + P2' },
+      { id: 'GW+P3',  cat: 'Bundel GW+Paket',      name: 'GW + P3',                       basePrice: null,   eks: 5,  type: 'bundle', ref: 'P3', simDefault: false, vol: 0,  note: 'Bundel GW + P3' },
+      { id: 'GW+P4',  cat: 'Bundel GW+Paket',      name: 'GW + P4',                       basePrice: null,   eks: 10, type: 'bundle', ref: 'P4', simDefault: true,  vol: 0,  note: 'Bundel GW + P4' },
+      { id: 'GW+P5',  cat: 'Bundel GW+Paket',      name: 'GW + P5',                       basePrice: null,   eks: 20, type: 'bundle', ref: 'P5', simDefault: false, vol: 0,  note: 'Bundel GW + P5' },
+      { id: 'BUKU',   cat: 'Katalog Buku (Bonus)', name: 'Buku @Rp49.000 (Reguler 60:40)',basePrice: null,   eks: 1,  type: 'book',   simDefault: true,  vol: 60, note: 'Bonus 60:40 murni' }
+    ];
+
+    /* State */
+    let params = { ...DEFAULT_PARAMS };
+    let pkgOverrides = {
+      P0: { price: 49000, eks: 0 },
+      P2: { price: 129000, eks: 1 },
+      P3: { price: 249000, eks: 5 },
+      P4: { price: 429000, eks: 10 },
+      P5: { price: 699000, eks: 20 }
+    };
+    let volumes = {};
+    DEFAULT_PRODUCT_DEFS.forEach(d => { volumes[d.id] = d.vol; });
+
+    let state = {
+      catFilter: 'ALL',
+      showFeeCols: true,
+      editProdMode: false,
+      showDecimals: false,
+      showExtraBundles: false,
+      selectedProdId: 'P4',
+      donutProdId: 'P4'
+    };
+
+    /* =========================================================================
+       HELPER PEMBULATAN & FORMAT INDONESIA (STYLE EXCEL)
+       ========================================================================= */
+    function excelRound(num, digits = 0) {
+      const f = Math.pow(10, digits);
+      const v = num * f;
+      return (v >= 0 ? Math.floor(v + 0.5) : Math.ceil(v - 0.5)) / f;
+    }
+
+    function fmtRp(val, opts = {}) {
+      const allowDash = opts.dashZero !== false;
+      const forceSign = opts.forceSign || false;
+      const useDec = opts.decimals !== undefined ? opts.decimals : state.showDecimals;
+      if (Math.abs(val) < 1e-6) return allowDash ? '—' : 'Rp 0';
+      const neg = val < 0;
+      const abs = Math.abs(val);
+      const str = abs.toLocaleString('id-ID', {
+        minimumFractionDigits: useDec ? 2 : 0,
+        maximumFractionDigits: useDec ? 2 : 0
+      });
+      if (neg) return `(Rp ${str})`;
+      return (forceSign ? '+' : '') + `Rp ${str}`;
+    }
+
+    function fmtNum(val, dec = 0) {
+      return val.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtPct(val, dec = 1) {
+      return (val * 100).toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%';
+    }
+
+    function fmtShortRp(val) {
+      const abs = Math.abs(val);
+      const neg = val < 0 ? '-' : '';
+      if (abs >= 1e6) return `${neg}${(abs / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2 })} jt`;
+      if (abs >= 1e3) return `${neg}${Math.round(abs / 1e3).toLocaleString('id-ID')}k`;
+      return `${neg}${Math.round(abs)}`;
+    }
+
+    /* =========================================================================
+       MESIN HITUNG (REPLIKASI 1:1 FORMULA EXCEL)
+       ========================================================================= */
+    function computeModel() {
+      const p = params;
+      const hppUnit = (p.printCost + p.packCost) * (1 + p.bufferPct); // B8
+      const divPoolPct = 1 - p.feeOpsPct;                              // B18
+      const yudhaPct = 1 - p.himaPct;                                  // B20
+      const feeShareSum = p.editShare + p.revShare + p.finShare;
+      const gwPrice = p.gwCommPct >= 1 ? 0 : excelRound(p.gwNetFloor / (1 - p.gwCommPct), -3); // C10
+
+      const rows = DEFAULT_PRODUCT_DEFS.map(def => {
+        let name = def.name;
+        let price = 0;
+        let eks = def.eks;
+        let hpp = 0;
+        let feePen = 0;
+        let adminAmt = 0;
+        let royAmt = 0;
+
+        if (def.type === 'pkg') {
+          price = pkgOverrides[def.id].price;
+          eks = pkgOverrides[def.id].eks;
+          hpp = eks * hppUnit;
+          feePen = 0;
+        } else if (def.type === 'gw') {
+          name = `GW Dasar (100 hlm, ${fmtPct(p.gwCommPct, 0)})`;
+          price = gwPrice;
+          eks = 0;
+          hpp = 0;
+          feePen = p.gwNetFloor;
+        } else if (def.type === 'bundle') {
+          const refPkg = pkgOverrides[def.ref];
+          price = gwPrice + refPkg.price;
+          eks = refPkg.eks;
+          hpp = eks * hppUnit;
+          feePen = p.gwNetFloor;
+        } else if (def.type === 'book') {
+          name = `Buku @Rp${Math.round(p.bookPrice).toLocaleString('id-ID')} (Reguler ${Math.round(p.himaPct*100)}:${Math.round(yudhaPct*100)})`;
+          price = p.bookPrice;
+          eks = 1;
+          hpp = p.printCost + p.packCost; // E16: TANPA buffer 10% (persis Excel)
+          adminAmt = excelRound(price * p.adminPct, 0);
+          royAmt = excelRound((price - adminAmt - hpp) * p.royaltyPct, 0);
+          feePen = adminAmt + royAmt;
+        }
+
+        const pool = price - hpp - feePen;
+        const isBook = def.type === 'book';
+        const feeOps = isBook ? 0 : pool * p.feeOpsPct;
+        const sunting = isBook ? 0 : feeOps * p.editShare;
+        const telaah = isBook ? 0 : feeOps * p.revShare;
+        const selaras = isBook ? 0 : feeOps * p.finShare;
+        const divBase = isBook ? pool : (pool - feeOps);
+        const divHima = divBase * p.himaPct;
+        const divYudha = divBase * yudhaPct;
+        const totYudha = feeOps + divYudha;
+        const marginPct = price > 0 ? pool / price : 0;
+
+        return {
+          ...def,
+          displayName: name,
+          price, eks, hpp, feePen, adminAmt, royAmt,
+          pool, feeOps, sunting, telaah, selaras,
+          divHima, divYudha, totYudha, marginPct
+        };
+      });
+
+      const services = rows.filter(r => r.type !== 'book');
+      const bookRow = rows.find(r => r.type === 'book');
+
+      // Totals R17 (services only: R5:R15)
+      const totals = services.reduce((acc, r) => {
+        acc.price += r.price;
+        acc.eks += r.eks;
+        acc.hpp += r.hpp;
+        acc.feePen += r.feePen;
+        acc.pool += r.pool;
+        acc.feeOps += r.feeOps;
+        acc.sunting += r.sunting;
+        acc.telaah += r.telaah;
+        acc.selaras += r.selaras;
+        acc.divHima += r.divHima;
+        acc.divYudha += r.divYudha;
+        acc.totYudha += r.totYudha;
+        return acc;
+      }, { price: 0, eks: 0, hpp: 0, feePen: 0, pool: 0, feeOps: 0, sunting: 0, telaah: 0, selaras: 0, divHima: 0, divYudha: 0, totYudha: 0 });
+
+      // Executive max/min across services (G5:G15)
+      let maxRow = services[0], minRow = services[0];
+      services.forEach(r => {
+        if (r.pool > maxRow.pool) maxRow = r;
+        if (r.pool < minRow.pool) minRow = r;
+      });
+
+      // Simulasi Bulanan
+      let simOmzetServices = 0, simHppServices = 0, simFeePenServices = 0, simPoolServices = 0;
+      let simOmzetBook = 0, simHppBook = 0, simFeePenBook = 0, simPoolBook = 0;
+
+      const simItems = rows.map(r => {
+        const vol = Math.max(0, Number(volumes[r.id]) || 0);
+        const omzet = vol * r.price;
+        const totPool = vol * r.pool;
+        if (r.type === 'book') {
+          simOmzetBook += omzet;
+          simHppBook += vol * r.hpp;
+          simFeePenBook += vol * r.feePen;
+          simPoolBook += totPool;
+        } else {
+          simOmzetServices += omzet;
+          simHppServices += vol * r.hpp;
+          simFeePenServices += vol * r.feePen;
+          simPoolServices += totPool;
+        }
+        return { ...r, vol, omzet, totPool };
+      });
+
+      const fixedCost = p.fixedCost;                                 // C15
+      const netService = simPoolServices - fixedCost;                // C16
+      const feeOpsMonth = netService * p.feeOpsPct;                  // C17
+      const netWithBook = netService + simPoolBook;                  // C18
+      const divHimaService = (netService - feeOpsMonth) * p.himaPct; // C19
+      const divHimaBook = simPoolBook * p.himaPct;                   // C20
+      const totalHima = divHimaService + divHimaBook;                // C21
+      const divYudhaService = (netService - feeOpsMonth) * yudhaPct;
+      const divYudhaBook = simPoolBook * yudhaPct;
+      const totalYudha = feeOpsMonth + divYudhaService + divYudhaBook; // C22
+
+      const suntingMonth = feeOpsMonth * p.editShare;
+      const telaahMonth = feeOpsMonth * p.revShare;
+      const selarasMonth = feeOpsMonth * p.finShare;
+
+      return {
+        hppUnit, divPoolPct, yudhaPct, feeShareSum, gwPrice,
+        rows, services, bookRow, totals, maxRow, minRow,
+        simItems,
+        sim: {
+          omzetTotal: simOmzetServices + simOmzetBook,
+          omzetServices: simOmzetServices,
+          omzetBook: simOmzetBook,
+          hppTotal: simHppServices + simHppBook,
+          feePenTotal: simFeePenServices + simFeePenBook,
+          poolServices: simPoolServices,
+          poolBook: simPoolBook,
+          fixedCost,
+          netService,
+          feeOpsMonth,
+          suntingMonth,
+          telaahMonth,
+          selarasMonth,
+          netWithBook,
+          divHimaService,
+          divHimaBook,
+          totalHima,
+          divYudhaService,
+          divYudhaBook,
+          totalYudha
+        }
+      };
+    }
+
+    /* =========================================================================
+       RENDER ALL
+       ========================================================================= */
+    let currentModel = null;
+
+    function syncParamInputs() {
+      document.querySelectorAll('[data-param]').forEach(el => {
+        const key = el.getAttribute('data-param');
+        const isPct = el.getAttribute('data-pct') === '1';
+        const v = params[key];
+        el.value = isPct ? +(v * 100).toFixed(2) : v;
+      });
+    }
+
+    function renderAll() {
+      const m = computeModel();
+      currentModel = m;
+
+      renderSidebarLive(m);
+      renderKPIs(m);
+      renderParamDerived(m);
+      renderProductTable(m);
+      renderDetailPanel(m);
+      renderChartStructure(m);
+      renderChartPoolMargin(m);
+      syncDonutOptions(m);
+      renderDonut(m);
+      renderSimTable(m);
+      renderSimLedger(m);
+      renderBep(m);
+      renderChartWaterfall(m);
+      renderFlowDiagram(m);
+    }
+
+    function renderSidebarLive(m) {
+      document.getElementById('sbNetTotal').textContent = fmtRp(m.sim.netWithBook, { dashZero: false, decimals: false });
+      document.getElementById('sbHima').textContent = fmtRp(m.sim.totalHima, { dashZero: false, decimals: false });
+      document.getElementById('sbYudha').textContent = fmtRp(m.sim.totalYudha, { dashZero: false, decimals: false });
+    }
+
+    function renderKPIs(m) {
+      document.getElementById('kpiCount').textContent = `${m.rows.length} Produk`;
+      document.getElementById('kpiMaxLabel').textContent = `Pool PT Tertinggi (${m.maxRow.id})`;
+      document.getElementById('kpiMaxVal').textContent = fmtRp(m.maxRow.pool, { dashZero: false, decimals: false });
+      document.getElementById('kpiMaxSub').textContent = `${m.maxRow.displayName} · Margin ${fmtPct(m.maxRow.marginPct)}`;
+
+      document.getElementById('kpiMinLabel').textContent = `Pool PT Terendah (${m.minRow.id})`;
+      document.getElementById('kpiMinVal').textContent = fmtRp(m.minRow.pool, { dashZero: false, decimals: false });
+      document.getElementById('kpiMinSub').textContent = `Di luar Katalog Buku (${fmtRp(m.bookRow.pool, { dashZero: false, decimals: false })} / eks)`;
+
+      const netEl = document.getElementById('kpiMonthlyNet');
+      netEl.textContent = fmtRp(m.sim.netWithBook, { dashZero: false, decimals: false });
+      netEl.classList.toggle('maroon', m.sim.netWithBook < 0);
+
+      document.getElementById('kpiHimaLabel').textContent = `Estimasi Dividen Hima / Bln (${Math.round(params.himaPct * 100)}%)`;
+      document.getElementById('kpiHima').textContent = fmtRp(m.sim.totalHima, { dashZero: false, decimals: false });
+      document.getElementById('kpiYudhaLabel').textContent = `Estimasi Total Yudha / Bln (Fee + ${Math.round(m.yudhaPct * 100)}%)`;
+      document.getElementById('kpiYudha').textContent = fmtRp(m.sim.totalYudha, { dashZero: false, decimals: false });
+
+      // Proportional Allocation Bar
+      const totalPos = Math.max(0, m.sim.feeOpsMonth) + Math.max(0, m.sim.divHimaService) + Math.max(0, m.sim.divYudhaService) + Math.max(0, m.sim.divHimaBook) + Math.max(0, m.sim.divYudhaBook);
+      document.getElementById('allocCapTotal').textContent = `Total ${fmtRp(m.sim.netWithBook, { dashZero: false })}`;
+
+      const segs = [
+        { label: `Fee Ops (${Math.round(params.feeOpsPct*100)}%)`, val: m.sim.feeOpsMonth, color: '#6B1D2A' },
+        { label: 'Div. Layanan Hima', val: m.sim.divHimaService, color: '#141414' },
+        { label: 'Div. Layanan Yudha', val: m.sim.divYudhaService, color: '#5C5855' },
+        { label: 'Bonus Buku Hima', val: m.sim.divHimaBook, color: '#9E978D' },
+        { label: 'Bonus Buku Yudha', val: m.sim.divYudhaBook, color: '#E8E3DA' }
+      ];
+
+      document.getElementById('allocBar').innerHTML = totalPos <= 0
+        ? '<div style="width:100%;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.64rem;color:var(--slate);">Belum ada laba positif untuk dialokasikan</div>'
+        : segs.map(s => {
+            const pct = Math.max(0, s.val) / totalPos * 100;
+            return `<div class="ratio-seg" style="width:${pct.toFixed(2)}%;background:${s.color};"
+              onmousemove="showTip(event,'${s.label}',[['Nominal','${fmtRp(s.val,{dashZero:false})}'],['Porsi','${pct.toFixed(1)}%']])"
+              onmouseleave="hideTip()"></div>`;
+          }).join('');
+
+      document.getElementById('allocLegend').innerHTML = segs.map(s => {
+        const pct = totalPos > 0 ? Math.max(0, s.val) / totalPos * 100 : 0;
+        return `<div class="leg-item">
+          <div class="leg-head"><span class="leg-sw" style="background:${s.color};"></span><span>${s.label}</span></div>
+          <div class="leg-val ${s.val < 0 ? 'neg' : ''}">${fmtRp(s.val, { dashZero: false, decimals: false })}</div>
+          <div class="leg-pct">${pct.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderParamDerived(m) {
+      document.getElementById('d-hppUnit').textContent = fmtRp(m.hppUnit, { dashZero: false });
+      document.getElementById('d-gwPrice').textContent = fmtRp(m.gwPrice, { dashZero: false, decimals: false });
+      const gwRow = m.rows.find(r => r.id === 'GW');
+      document.getElementById('d-gwPool').textContent = fmtRp(gwRow.pool, { dashZero: false, decimals: false });
+      document.getElementById('d-divPoolPct').textContent = fmtPct(m.divPoolPct);
+      document.getElementById('d-yudhaPct').textContent = fmtPct(m.yudhaPct);
+
+      document.getElementById('h-editEff').textContent = fmtPct(params.feeOpsPct * params.editShare, 2) + ' Pool';
+      document.getElementById('h-revEff').textContent = fmtPct(params.feeOpsPct * params.revShare, 2) + ' Pool';
+      document.getElementById('h-finEff').textContent = fmtPct(params.feeOpsPct * params.finShare, 2) + ' Pool';
+
+      const sumBox = document.getElementById('d-feeSumBox');
+      const sumOk = Math.abs(m.feeShareSum - 1) < 0.0001;
+      document.getElementById('d-feeSum').textContent = fmtPct(m.feeShareSum, 1) + (sumOk ? ' · Valid' : ' · ≠100%');
+      sumBox.className = 'derived-box ' + (sumOk ? 'ok' : 'bad');
+
+      const warnEl = document.getElementById('paramWarning');
+      const warns = [];
+      if (!sumOk) warns.push(`Jumlah porsi Fee Editorial (Penyunting + Penelaah + Penyelaras Akhir) saat ini <strong>${fmtPct(m.feeShareSum, 1)}</strong>. Pastikan totalnya tepat <strong>100,0%</strong> agar pembagian Fee Ops akurat.`);
+      if (params.gwCommPct >= 0.99) warns.push('Komisi Ghostwriting tidak boleh mencapai 100% karena memicu pembagian nol pada rumus margin.');
+      if (warns.length) {
+        warnEl.innerHTML = warns.join('<br/>');
+        warnEl.style.display = 'block';
+      } else {
+        warnEl.style.display = 'none';
+      }
+
+      // Dynamic column header %
+      document.getElementById('thFeeOpsPct').textContent = `(${fmtPct(params.feeOpsPct, 0)})`;
+      document.getElementById('thEditPct').textContent = `(${fmtPct(params.editShare, 0)})`;
+      document.getElementById('thRevPct').textContent = `(${fmtPct(params.revShare, 0)})`;
+      document.getElementById('thFinPct').textContent = `(${fmtPct(params.finShare, 0)})`;
+      document.getElementById('thHimaPct').textContent = `(${fmtPct(params.himaPct, 0)})`;
+      document.getElementById('thYudhaPct').textContent = `(${fmtPct(m.yudhaPct, 0)})`;
+    }
+
+    function renderProductTable(m) {
+      const filtered = m.rows.filter(r => state.catFilter === 'ALL' || r.cat === state.catFilter);
+      const feeCls = state.showFeeCols ? 'col-fee-detail' : 'col-fee-detail hidden-col';
+      document.querySelectorAll('th.col-fee-detail').forEach(th => th.classList.toggle('hidden-col', !state.showFeeCols));
+
+      document.getElementById('productTbody').innerHTML = filtered.map(r => {
+        const isSel = r.id === state.selectedProdId;
+        const isMax = r.id === m.maxRow.id;
+        const isBook = r.type === 'book';
+        const rowCls = ['prod-row', isSel ? 'selected' : '', isBook ? 'katalog-row' : ''].join(' ');
+        const badge = isMax ? ' <span class="badge badge-maroon">Tertinggi</span>' : (isBook ? ' <span class="badge badge-stone">60:40 Murni</span>' : '');
+
+        const priceCell = (state.editProdMode && r.type === 'pkg')
+          ? `<input class="inline-edit-input" type="number" step="5000" min="0" value="${r.price}" onclick="event.stopPropagation()" onchange="updatePkgOverride('${r.id}','price',this.value)" />`
+          : fmtRp(r.price);
+
+        const eksCell = (state.editProdMode && r.type === 'pkg')
+          ? `<input class="inline-edit-input sm" type="number" step="1" min="0" value="${r.eks}" onclick="event.stopPropagation()" onchange="updatePkgOverride('${r.id}','eks',this.value)" />`
+          : fmtNum(r.eks);
+
+        return `<tr class="${rowCls}" onclick="selectProduct('${r.id}')">
+          <td class="sticky-col col-name">${r.displayName}${badge}</td>
+          <td class="col-cat">${r.cat}</td>
+          <td class="num">${priceCell}</td>
+          <td class="num">${eksCell}</td>
+          <td class="num">${fmtRp(r.hpp)}</td>
+          <td class="num">${fmtRp(r.feePen)}</td>
+          <td class="num ${r.pool < 0 ? 'neg' : ''}" style="font-weight:700;">${fmtRp(r.pool)}</td>
+          <td class="num">${fmtRp(r.feeOps)}</td>
+          <td class="num ${feeCls}">${fmtRp(r.sunting)}</td>
+          <td class="num ${feeCls}">${fmtRp(r.telaah)}</td>
+          <td class="num ${feeCls}">${fmtRp(r.selaras)}</td>
+          <td class="num">${fmtRp(r.divHima)}</td>
+          <td class="num">${fmtRp(r.divYudha)}</td>
+          <td class="num" style="font-weight:700;">${fmtRp(r.totYudha)}</td>
+        </tr>`;
+      }).join('');
+
+      const t = m.totals;
+      document.getElementById('productTfoot').innerHTML = `
+        <tr class="total-row">
+          <td class="sticky-col" colspan="2">TOTAL (1× Masing-Masing Layanan · di luar Katalog Buku)</td>
+          <td class="num">${fmtRp(t.price)}</td>
+          <td class="num">${fmtNum(t.eks)}</td>
+          <td class="num">${fmtRp(t.hpp)}</td>
+          <td class="num">${fmtRp(t.feePen)}</td>
+          <td class="num">${fmtRp(t.pool)}</td>
+          <td class="num">${fmtRp(t.feeOps)}</td>
+          <td class="num ${feeCls}">${fmtRp(t.sunting)}</td>
+          <td class="num ${feeCls}">${fmtRp(t.telaah)}</td>
+          <td class="num ${feeCls}">${fmtRp(t.selaras)}</td>
+          <td class="num">${fmtRp(t.divHima)}</td>
+          <td class="num">${fmtRp(t.divYudha)}</td>
+          <td class="num">${fmtRp(t.totYudha)}</td>
+        </tr>`;
+    }
+
+    function renderDetailPanel(m) {
+      const r = m.rows.find(x => x.id === state.selectedProdId) || m.rows[3];
+      const pctOf = v => r.price > 0 ? fmtPct(v / r.price) : '0,0%';
+      const isBook = r.type === 'book';
+      const noteLine = isBook
+        ? `Rincian potongan: Admin kanal ${fmtRp(r.adminAmt)} (${fmtPct(params.adminPct, 0)}) + Royalti penulis ${fmtRp(r.royAmt)} (${fmtPct(params.royaltyPct, 0)} dari net setelah admin & HPP ${fmtRp(r.hpp)}). Masuk murni dividen ${Math.round(params.himaPct*100)}:${Math.round(m.yudhaPct*100)} tanpa Fee Ops.`
+        : `Alokasi Pool PT: Fee Ops ${fmtRp(r.feeOps)} (Penyunting ${fmtRp(r.sunting)} · Penelaah ${fmtRp(r.telaah)} · Penyelaras ${fmtRp(r.selaras)}) · Dividen Hima ${fmtRp(r.divHima)} · Dividen Yudha ${fmtRp(r.divYudha)} · Total Yudha PT ${fmtRp(r.totYudha)}.`;
+
+      document.getElementById('detailPanel').innerHTML = `
+        <div class="detail-head">
+          <div>
+            <span class="meta-k" style="color:var(--maroon);">Rincian Unit Economics · ${r.cat}</span>
+            <div class="detail-title">${r.displayName}</div>
+          </div>
+          <span class="badge ${isBook ? 'badge-stone' : 'badge-obs'}">${r.eks} eks cetak · Margin Pool ${fmtPct(r.marginPct)}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="d-box"><div class="dk">Harga Klien</div><div class="dv">${fmtRp(r.price, { dashZero: false })}</div><div class="dp">100,0%</div></div>
+          <div class="d-box"><div class="dk">− HPP Cetak${isBook ? ' (No Buf)' : ' (+Buf)'}</div><div class="dv">${fmtRp(r.hpp)}</div><div class="dp">${pctOf(r.hpp)}</div></div>
+          <div class="d-box"><div class="dk">${isBook ? '− Admin + Royalti' : '− Fee Penulis'}</div><div class="dv">${fmtRp(r.feePen)}</div><div class="dp">${pctOf(r.feePen)}</div></div>
+          <div class="d-box pool"><div class="dk">= Pool PT / Unit</div><div class="dv">${fmtRp(r.pool, { dashZero: false })}</div><div class="dp">${fmtPct(r.marginPct)} margin</div></div>
+          <div class="d-box"><div class="dk">Total Yudha PT / Unit</div><div class="dv">${fmtRp(r.totYudha, { dashZero: false })}</div><div class="dp">Hima: ${fmtRp(r.divHima, { dashZero: false })}</div></div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--slate);margin-top:0.85rem;line-height:1.5;">${noteLine}</p>`;
+    }
+
+    /* =========================================================================
+       GRAFIK INLINE SVG (ZERO CDN · INTERACTIVE TOOLTIP)
+       ========================================================================= */
+    function renderChartStructure(m) {
+      const data = m.rows;
+      const W = 960, rowH = 29, padL = 192, padR = 76, padT = 18, padB = 34;
+      const H = padT + data.length * rowH + padB;
+      const plotW = W - padL - padR;
+      const maxVal = Math.max(1, ...data.map(r => r.price));
+
+      const ticks = 5;
+      let gridSvg = '';
+      for (let i = 0; i <= ticks; i++) {
+        const val = maxVal * i / ticks;
+        const x = padL + plotW * i / ticks;
+        gridSvg += `<line x1="${x}" y1="${padT - 4}" x2="${x}" y2="${H - padB}" stroke="#E5DFD6" stroke-width="1"/>
+          <text x="${x}" y="${H - 12}" text-anchor="middle" fill="#5C5855" font-family="ui-monospace, monospace" font-size="10">${fmtShortRp(val)}</text>`;
+      }
+
+      const barsSvg = data.map((r, i) => {
+        const y = padT + i * rowH + 5;
+        const barH = 18;
+        const wPool = Math.max(0, r.pool) / maxVal * plotW;
+        const wHpp = Math.max(0, r.hpp) / maxVal * plotW;
+        const wFee = Math.max(0, r.feePen) / maxVal * plotW;
+        const tipArgs = `event,'${r.displayName.replace(/'/g,"\\'")}',[['Harga Klien','${fmtRp(r.price,{dashZero:false})}'],['Pool PT','${fmtRp(r.pool,{dashZero:false})} (${fmtPct(r.marginPct)})'],['HPP Cetak','${fmtRp(r.hpp)}'],['Fee Penulis / Roy','${fmtRp(r.feePen)}']]`;
+        const shortLabel = r.id === 'BUKU' ? 'Buku @' + fmtShortRp(r.price) : (r.id === 'GW' ? 'GW Dasar' : r.id);
+        return `<g style="cursor:pointer;" onmousemove="showTip(${tipArgs})" onmouseleave="hideTip()" onclick="selectProduct('${r.id}')">
+          <text x="${padL - 10}" y="${y + 13}" text-anchor="end" fill="#141414" font-family="Georgia, serif" font-size="11.5">${shortLabel}</text>
+          <rect x="${padL}" y="${y}" width="${wPool.toFixed(1)}" height="${barH}" fill="#141414"/>
+          <rect x="${(padL + wPool).toFixed(1)}" y="${y}" width="${wHpp.toFixed(1)}" height="${barH}" fill="#9E978D"/>
+          <rect x="${(padL + wPool + wHpp).toFixed(1)}" y="${y}" width="${wFee.toFixed(1)}" height="${barH}" fill="#6B1D2A"/>
+          <text x="${(padL + wPool + wHpp + wFee + 7).toFixed(1)}" y="${y + 13}" fill="#5C5855" font-family="ui-monospace, monospace" font-size="10">${fmtShortRp(r.price)}</text>
+        </g>`;
+      }).join('');
+
+      document.getElementById('chartStructure').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Struktur harga klien per produk">${gridSvg}${barsSvg}</svg>`;
+    }
+
+    function renderChartPoolMargin(m) {
+      const data = m.rows;
+      const W = 540, rowH = 26, padL = 78, padR = 104, padT = 10, padB = 18;
+      const H = padT + data.length * rowH + padB;
+      const plotW = W - padL - padR;
+      const maxPool = Math.max(1, ...data.map(r => Math.abs(r.pool)));
+
+      const bars = data.map((r, i) => {
+        const y = padT + i * rowH + 5;
+        const barH = 15;
+        const w = Math.max(0, r.pool) / maxPool * plotW;
+        const isMax = r.id === m.maxRow.id;
+        const fill = r.pool < 0 ? '#A63A4B' : (isMax ? '#6B1D2A' : (r.type === 'book' ? '#9E978D' : '#141414'));
+        const lbl = r.id === 'BUKU' ? 'Buku' : r.id;
+        const tipArgs = `event,'${r.displayName.replace(/'/g,"\\'")}',[['Pool PT','${fmtRp(r.pool,{dashZero:false})}'],['Margin %','${fmtPct(r.marginPct)}'],['Eks. Cetak','${r.eks}']]`;
+        return `<g style="cursor:pointer;" onmousemove="showTip(${tipArgs})" onmouseleave="hideTip()" onclick="selectProduct('${r.id}')">
+          <text x="${padL - 8}" y="${y + 11.5}" text-anchor="end" fill="${isMax ? '#6B1D2A' : '#141414'}" font-weight="${isMax ? '700' : '500'}" font-family="ui-monospace, monospace" font-size="10.5">${lbl}</text>
+          <rect x="${padL}" y="${y}" width="${w.toFixed(1)}" height="${barH}" fill="${fill}"/>
+          <text x="${(padL + w + 6).toFixed(1)}" y="${y + 11.5}" fill="#141414" font-family="ui-monospace, monospace" font-size="9.5">${fmtShortRp(r.pool)} · ${fmtPct(r.marginPct, 0)}</text>
+        </g>`;
+      }).join('');
+
+      document.getElementById('chartPoolMargin').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pool PT dan margin per produk">${bars}</svg>`;
+    }
+
+    function syncDonutOptions(m) {
+      const sel = document.getElementById('donutSelect');
+      if (sel.options.length === m.rows.length) return;
+      sel.innerHTML = m.rows.map(r => `<option value="${r.id}" ${r.id === state.donutProdId ? 'selected' : ''}>${r.id === 'BUKU' ? 'Buku Katalog' : r.id} — ${r.displayName.split('(')[0].trim()}</option>`).join('');
+    }
+
+    function renderDonut(mObj) {
+      const m = mObj || currentModel;
+      const sel = document.getElementById('donutSelect');
+      state.donutProdId = sel.value || state.donutProdId;
+      const r = m.rows.find(x => x.id === state.donutProdId) || m.rows[3];
+      const isBook = r.type === 'book';
+
+      const parts = isBook
+        ? [
+            { label: `Dividen Hima (${Math.round(params.himaPct*100)}%)`, val: r.divHima, color: '#141414' },
+            { label: `Dividen Yudha (${Math.round(m.yudhaPct*100)}%)`, val: r.divYudha, color: '#6B1D2A' }
+          ]
+        : [
+            { label: 'Penyunting', val: r.sunting, color: '#6B1D2A' },
+            { label: 'Penelaah', val: r.telaah, color: '#4A121C' },
+            { label: 'Penyelaras Akhir', val: r.selaras, color: '#B47984' },
+            { label: `Dividen Hima`, val: r.divHima, color: '#141414' },
+            { label: `Dividen Yudha`, val: r.divYudha, color: '#8A847C' }
+          ];
+
+      const total = parts.reduce((s, x) => s + Math.max(0, x.val), 0);
+      const cx = 115, cy = 118, radius = 78, circ = 2 * Math.PI * radius;
+      let offset = 0;
+
+      const slices = total <= 0
+        ? `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#E8E3DA" stroke-width="26"/>`
+        : parts.map(pt => {
+            const frac = Math.max(0, pt.val) / total;
+            const len = frac * circ;
+            const dash = `${len.toFixed(2)} ${(circ - len).toFixed(2)}`;
+            const cur = offset;
+            offset += len;
+            return `<circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="${pt.color}" stroke-width="28"
+              stroke-dasharray="${dash}" stroke-dashoffset="${(-cur).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer;"
+              onmousemove="showTip(event,'${pt.label}',[['Nominal','${fmtRp(pt.val,{dashZero:false})}'],['Porsi Pool','${(frac*100).toFixed(1)}%']])"
+              onmouseleave="hideTip()"/>`;
+          }).join('');
+
+      const leg = parts.map((pt, idx) => {
+        const ly = 44 + idx * 34;
+        const pct = total > 0 ? (Math.max(0, pt.val) / total * 100) : 0;
+        return `<rect x="228" y="${ly - 9}" width="10" height="10" fill="${pt.color}"/>
+          <text x="244" y="${ly}" fill="#141414" font-size="11" font-weight="600">${pt.label}</text>
+          <text x="244" y="${ly + 14}" fill="#5C5855" font-family="ui-monospace, monospace" font-size="10">${fmtRp(pt.val,{dashZero:false,decimals:false})} (${pct.toFixed(1)}%)</text>`;
+      }).join('');
+
+      document.getElementById('chartDonut').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" role="img" aria-label="Pembagian 1 unit Pool PT">
+        ${slices}
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#5C5855" font-family="ui-monospace, monospace" font-size="8.5" letter-spacing="1.2">POOL PT</text>
+        <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="15" font-weight="700">${fmtShortRp(r.pool)}</text>
+        ${leg}
+      </svg>`;
+    }
+
+    /* =========================================================================
+       BAB 05: SIMULASI BULANAN
+       ========================================================================= */
+    function renderSimTable(m) {
+      const ordered = [
+        ...m.simItems.filter(x => x.simDefault && x.type !== 'book'),
+        ...m.simItems.filter(x => !x.simDefault),
+        ...m.simItems.filter(x => x.type === 'book')
+      ];
+
+      document.getElementById('simTbody').innerHTML = ordered.map(it => {
+        const isExtra = !it.simDefault;
+        const trCls = [
+          it.type === 'book' ? 'katalog-row' : '',
+          isExtra ? ('extra-bundle' + (state.showExtraBundles ? '' : ' hidden-row')) : ''
+        ].join(' ');
+        return `<tr class="${trCls}">
+          <td class="sticky-col col-name">${it.displayName}</td>
+          <td style="text-align:center;">
+            <div class="stepper">
+              <button type="button" aria-label="Kurangi volume ${it.id}" onclick="stepVol('${it.id}', -1)">−</button>
+              <input type="number" min="0" step="1" value="${it.vol}" aria-label="Volume ${it.id}" onchange="setVol('${it.id}', this.value)" />
+              <button type="button" aria-label="Tambah volume ${it.id}" onclick="stepVol('${it.id}', 1)">+</button>
+            </div>
+          </td>
+          <td class="num">${fmtRp(it.omzet)}</td>
+          <td class="num">${fmtRp(it.pool)}</td>
+          <td class="num" style="font-weight:700;">${fmtRp(it.totPool)}</td>
+          <td style="font-size:0.72rem;color:var(--slate);white-space:nowrap;">${it.note}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderSimLedger(m) {
+      const s = m.sim;
+      const warn = document.getElementById('simLossWarning');
+      if (s.netService < 0) {
+        warn.innerHTML = `<strong>Perhatian:</strong> Total Pool Layanan (<code>${fmtRp(s.poolServices,{dashZero:false})}</code>) lebih kecil daripada Biaya Operasional Tetap (<code>${fmtRp(s.fixedCost,{dashZero:false})}</code>), sehingga Laba Bersih Layanan bernilai negatif <code>${fmtRp(s.netService)}</code>. Rumus Excel tetap menghitung Fee Ops 35% proporsional terhadap angka ini; tinjau ulang volume layanan sebelum menutup buku.`;
+        warn.style.display = 'block';
+      } else {
+        warn.style.display = 'none';
+      }
+
+      document.getElementById('simLedgerBody').innerHTML = `
+        <tr class="sub-total-row">
+          <td>Total Pool Layanan (Tanpa Katalog Buku)</td>
+          <td class="num">${fmtRp(s.poolServices, { dashZero: false })}</td>
+        </tr>
+        <tr>
+          <td>− Biaya Operasional Tetap / Bulan</td>
+          <td class="num">${fmtRp(-s.fixedCost, { dashZero: false })}</td>
+        </tr>
+        <tr class="sub-total-row">
+          <td>Laba Bersih Layanan Siap Bagi</td>
+          <td class="num ${s.netService < 0 ? 'neg' : ''}">${fmtRp(s.netService, { dashZero: false })}</td>
+        </tr>
+        <tr>
+          <td>Pool Fee Operasional ${fmtPct(params.feeOpsPct, 0)} (Penyunting, Penelaah, Penyelaras)</td>
+          <td class="num ${s.feeOpsMonth < 0 ? 'neg' : ''}">${fmtRp(s.feeOpsMonth, { dashZero: false })}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.5rem;color:var(--slate);font-size:0.72rem;">· Penyunting ${fmtPct(params.editShare,0)} / Penelaah ${fmtPct(params.revShare,0)} / Penyelaras ${fmtPct(params.finShare,0)}</td>
+          <td class="num" style="font-size:0.68rem;color:var(--slate);">${fmtShortRp(s.suntingMonth)} · ${fmtShortRp(s.telaahMonth)} · ${fmtShortRp(s.selarasMonth)}</td>
+        </tr>
+        <tr>
+          <td>+ Bonus Katalog Buku (${fmtNum(volumes.BUKU || 0)} eks)</td>
+          <td class="num">${fmtRp(s.poolBook)}</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Laba Bersih Layanan + Bonus Katalog Buku</td>
+          <td class="num ${s.netWithBook < 0 ? 'neg' : ''}">${fmtRp(s.netWithBook, { dashZero: false })}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.25rem;">↳ Dividen Layanan Hima (${fmtPct(params.himaPct,0)} dari ${fmtPct(m.divPoolPct,0)} Pool)</td>
+          <td class="num ${s.divHimaService < 0 ? 'neg' : ''}">${fmtRp(s.divHimaService, { dashZero: false })}</td>
+        </tr>
+        <tr>
+          <td style="padding-left:1.25rem;">↳ Bonus Dividen Katalog Hima (${fmtPct(params.himaPct,0)} murni)</td>
+          <td class="num">${fmtRp(s.divHimaBook)}</td>
+        </tr>
+        <tr class="highlight-row hima">
+          <td>TOTAL HIMA BULANAN (Div. Layanan + Bonus Buku)</td>
+          <td class="num ${s.totalHima < 0 ? 'neg' : ''}">${fmtRp(s.totalHima, { dashZero: false })}</td>
+        </tr>
+        <tr class="highlight-row yudha">
+          <td>TOTAL YUDHA BULANAN (Fee ${fmtPct(params.feeOpsPct,0)} + Div. + Bonus Buku)</td>
+          <td class="num">${fmtRp(s.totalYudha, { dashZero: false })}</td>
+        </tr>`;
+    }
+
+    function renderBep(m) {
+      document.getElementById('bepFixedLabel').textContent = fmtRp(m.sim.fixedCost, { dashZero: false, decimals: false });
+      const ids = ['P0', 'P2', 'P3', 'P4', 'P5', 'GW', 'GW+P4', 'BUKU'];
+      document.getElementById('bepGrid').innerHTML = ids.map(id => {
+        const r = m.rows.find(x => x.id === id);
+        const units = r.pool > 0 ? Math.ceil(m.sim.fixedCost / r.pool) : null;
+        const lbl = id === 'BUKU' ? 'Buku Katalog' : (id === 'GW' ? 'GW Dasar' : id);
+        return `<div class="bep-item">
+          <span>${lbl}</span>
+          <strong>${units === null ? 'N/A' : `${fmtNum(units)} ${id === 'BUKU' ? 'eks' : 'unit'}`}</strong>
+        </div>`;
+      }).join('');
+    }
+
+    function renderChartWaterfall(m) {
+      const s = m.sim;
+      const steps = [
+        { label: 'Omzet', val: s.omzetTotal, start: 0, end: s.omzetTotal, color: '#141414' },
+        { label: 'HPP', val: -s.hppTotal, start: s.omzetTotal, end: s.omzetTotal - s.hppTotal, color: '#9E978D' },
+        { label: 'Pen/Roy', val: -s.feePenTotal, start: s.omzetTotal - s.hppTotal, end: s.poolServices + s.poolBook, color: '#6B1D2A' },
+        { label: 'Ops Tetap', val: -s.fixedCost, start: s.poolServices + s.poolBook, end: s.netWithBook, color: '#B47984' },
+        { label: 'Bersih', val: s.netWithBook, start: 0, end: s.netWithBook, color: '#1E4D3B' }
+      ];
+      const W = 440, H = 205, padL = 42, padR = 14, padT = 18, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const vals = [0, ...steps.flatMap(st => [st.start, st.end])];
+      const minV = Math.min(...vals), maxV = Math.max(1, ...vals);
+      const span = Math.max(1, maxV - minV);
+      const yPos = v => padT + (maxV - v) / span * plotH;
+      const colW = plotW / steps.length;
+      const zeroY = yPos(0);
+
+      const bars = steps.map((st, i) => {
+        const x = padL + i * colW + colW * 0.16;
+        const bw = colW * 0.68;
+        const yTop = yPos(Math.max(st.start, st.end));
+        const yBot = yPos(Math.min(st.start, st.end));
+        const bh = Math.max(2, yBot - yTop);
+        const txtY = st.val >= 0 || i === 0 || i === 4 ? yTop - 5 : yBot + 11;
+        const tipArgs = `event,'${st.label}',[['Nilai','${fmtRp(st.val,{dashZero:false})}'],['Posisi Akhir','${fmtRp(st.end,{dashZero:false})}']]`;
+        return `<g style="cursor:pointer;" onmousemove="showTip(${tipArgs})" onmouseleave="hideTip()">
+          <rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${st.color}"/>
+          <text x="${(x + bw/2).toFixed(1)}" y="${Math.max(10, Math.min(H - padB - 2, txtY)).toFixed(1)}" text-anchor="middle" fill="#141414" font-family="ui-monospace, monospace" font-size="8.5" font-weight="600">${fmtShortRp(st.val)}</text>
+          <text x="${(x + bw/2).toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#5C5855" font-family="ui-monospace, monospace" font-size="9">${st.label}</text>
+        </g>`;
+      }).join('');
+
+      document.getElementById('chartWaterfall').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Jembatan arus kas bulanan">
+        <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#141414" stroke-width="1"/>
+        ${bars}
+      </svg>`;
+    }
+
+    /* =========================================================================
+       BAB 06: DIAGRAM ALIRAN BAGI HASIL (INLINE SVG)
+       ========================================================================= */
+    function renderFlowDiagram(m) {
+      const s = m.sim;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 296" role="img" aria-label="Diagram aliran bagi hasil Limena Karya">
+        <!-- Jalur Atas: Layanan -->
+        <rect x="16" y="24" width="186" height="86" fill="#141414"/>
+        <text x="109" y="50" text-anchor="middle" fill="#D49FA8" font-family="ui-monospace, monospace" font-size="9" letter-spacing="1.2">POOL LAYANAN</text>
+        <text x="109" y="71" text-anchor="middle" fill="#F7F5F0" font-family="Georgia, serif" font-size="16">${fmtRp(s.poolServices,{dashZero:false,decimals:false})}</text>
+        <text x="109" y="92" text-anchor="middle" fill="#D8D2C8" font-size="9.5">P0–P5 · GW · Bundel</text>
+
+        <line x1="202" y1="67" x2="236" y2="67" stroke="#141414" stroke-width="1.5"/>
+        <polygon points="236,63 244,67 236,71" fill="#141414"/>
+
+        <rect x="246" y="24" width="168" height="86" fill="#F7F5F0" stroke="#141414" stroke-width="1.2"/>
+        <text x="330" y="48" text-anchor="middle" fill="#5C5855" font-family="ui-monospace, monospace" font-size="8.5" letter-spacing="1">DIKURANGI OPS TETAP</text>
+        <text x="330" y="68" text-anchor="middle" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="12" font-weight="700">− ${fmtRp(s.fixedCost,{dashZero:false,decimals:false})}</text>
+        <line x1="264" y1="78" x2="396" y2="78" stroke="#D8D2C8" stroke-width="1"/>
+        <text x="330" y="96" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="12.5" font-weight="700">${fmtRp(s.netService,{dashZero:false,decimals:false})}</text>
+
+        <!-- Cabang dari Net Service -->
+        <line x1="414" y1="54" x2="458" y2="54" stroke="#6B1D2A" stroke-width="1.5"/>
+        <polygon points="458,50 466,54 458,58" fill="#6B1D2A"/>
+        <path d="M414 82 L438 82 L438 152 L458 152" fill="none" stroke="#141414" stroke-width="1.5"/>
+        <polygon points="458,148 466,152 458,156" fill="#141414"/>
+
+        <!-- Box Fee Ops 35% -->
+        <rect x="468" y="16" width="212" height="78" fill="#6B1D2A"/>
+        <text x="574" y="39" text-anchor="middle" fill="#F7F5F0" font-family="ui-monospace, monospace" font-size="8.5" letter-spacing="1">FEE EDITORIAL (${fmtPct(params.feeOpsPct,0)})</text>
+        <text x="574" y="60" text-anchor="middle" fill="#FFFFFF" font-family="Georgia, serif" font-size="15.5">${fmtRp(s.feeOpsMonth,{dashZero:false,decimals:false})}</text>
+        <text x="574" y="79" text-anchor="middle" fill="#F3D9DE" font-size="9">Sunting ${fmtPct(params.editShare,0)} · Telaah ${fmtPct(params.revShare,0)} · Selaras ${fmtPct(params.finShare,0)}</text>
+
+        <!-- Box Dividen Layanan 65% -->
+        <rect x="468" y="114" width="212" height="74" fill="#E8E3DA" stroke="#141414" stroke-width="1"/>
+        <text x="574" y="137" text-anchor="middle" fill="#5C5855" font-family="ui-monospace, monospace" font-size="8.5" letter-spacing="1">DIVIDEN LAYANAN (${fmtPct(m.divPoolPct,0)})</text>
+        <text x="574" y="159" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="15">${fmtRp(s.netService - s.feeOpsMonth,{dashZero:false,decimals:false})}</text>
+        <text x="574" y="176" text-anchor="middle" fill="#5C5855" font-size="9">Hima ${fmtRp(s.divHimaService,{dashZero:false,decimals:false})} · Yudha ${fmtRp(s.divYudhaService,{dashZero:false,decimals:false})}</text>
+
+        <!-- Jalur Bawah: Katalog Buku Bonus -->
+        <rect x="16" y="206" width="398" height="68" fill="#FFFFFF" stroke="#141414" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <text x="215" y="229" text-anchor="middle" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="9" letter-spacing="1.2">BONUS KATALOG BUKU · TANPA FEE ${fmtPct(params.feeOpsPct,0)}</text>
+        <text x="215" y="250" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="15">${fmtRp(s.poolBook,{dashZero:false,decimals:false})}  <tspan fill="#5C5855" font-family="ui-monospace, monospace" font-size="10">(${fmtNum(volumes.BUKU||0)} eks × ${fmtRp(m.bookRow.pool,{dashZero:false,decimals:false})})</tspan></text>
+        <text x="215" y="264" text-anchor="middle" fill="#5C5855" font-size="9">Hima ${fmtRp(s.divHimaBook,{dashZero:false,decimals:false})} · Yudha ${fmtRp(s.divYudhaBook,{dashZero:false,decimals:false})}</text>
+
+        <line x1="414" y1="240" x2="708" y2="240" stroke="#5C5855" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="680" y1="54" x2="714" y2="54" stroke="#6B1D2A" stroke-width="1.5"/>
+        <polygon points="714,50 722,54 714,58" fill="#6B1D2A"/>
+        <line x1="680" y1="152" x2="700" y2="152" stroke="#141414" stroke-width="1.5"/>
+
+        <!-- Box Akhir Yudha -->
+        <rect x="722" y="24" width="182" height="114" fill="#141414" stroke="#6B1D2A" stroke-width="2"/>
+        <text x="813" y="50" text-anchor="middle" fill="#D49FA8" font-family="ui-monospace, monospace" font-size="9" letter-spacing="1.2">TOTAL YUDHA / BLN</text>
+        <text x="813" y="79" text-anchor="middle" fill="#F7F5F0" font-family="Georgia, serif" font-size="19">${fmtRp(s.totalYudha,{dashZero:false,decimals:false})}</text>
+        <line x1="744" y1="92" x2="882" y2="92" stroke="rgba(247,245,240,0.2)" stroke-width="1"/>
+        <text x="813" y="110" text-anchor="middle" fill="#D8D2C8" font-size="9.5">Fee Ops + Div. ${fmtPct(m.yudhaPct,0)} + Buku</text>
+
+        <!-- Box Akhir Hima -->
+        <rect x="722" y="160" width="182" height="114" fill="#F7F5F0" stroke="#141414" stroke-width="1.5"/>
+        <text x="813" y="186" text-anchor="middle" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="9" letter-spacing="1.2">TOTAL HIMA / BLN</text>
+        <text x="813" y="215" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="19">${fmtRp(s.totalHima,{dashZero:false,decimals:false})}</text>
+        <line x1="744" y1="228" x2="882" y2="228" stroke="#D8D2C8" stroke-width="1"/>
+        <text x="813" y="246" text-anchor="middle" fill="#5C5855" font-size="9.5">Div. ${fmtPct(params.himaPct,0)} + Bonus Buku</text>
+
+        <!-- Connector vertical garis akhir -->
+        <path d="M700 152 L700 84 L714 84" fill="none" stroke="#141414" stroke-width="1.3"/>
+        <polygon points="714,80 722,84 714,88" fill="#141414"/>
+        <path d="M700 152 L700 200 L714 200" fill="none" stroke="#141414" stroke-width="1.3"/>
+        <polygon points="714,196 722,200 714,204" fill="#141414"/>
+        <path d="M708 240 L714 240" fill="none" stroke="#5C5855" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <polygon points="714,236 722,240 714,244" fill="#5C5855"/>
+        <path d="M708 240 L708 114 L714 114" fill="none" stroke="#5C5855" stroke-width="1.2" stroke-dasharray="3 2"/>
+        <polygon points="714,110 722,114 714,118" fill="#5C5855"/>
+      </svg>`;
+      document.getElementById('flowDiagram').innerHTML = svg;
+    }
+
+    /* =========================================================================
+       INTERAKSI & EVENT HANDLERS
+       ========================================================================= */
+    document.querySelectorAll('[data-param]').forEach(el => {
+      el.addEventListener('input', () => {
+        const key = el.getAttribute('data-param');
+        const isPct = el.getAttribute('data-pct') === '1';
+        let val = parseFloat(el.value);
+        if (isNaN(val) || val < 0) val = 0;
+        if (key === 'gwCommPct' && val >= 99) val = 99;
+        if (isPct && val > 100 && key !== 'bufferPct') val = 100;
+        params[key] = isPct ? val / 100 : val;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#catFilters .btn-flat').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.catFilter = btn.getAttribute('data-cat');
+        document.querySelectorAll('#catFilters .btn-flat').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProductTable(currentModel);
+      });
+    });
+
+    function toggleFeeCols(btn) {
+      state.showFeeCols = !state.showFeeCols;
+      btn.classList.toggle('active', state.showFeeCols);
+      renderProductTable(currentModel);
+    }
+
+    function toggleEditProducts(btn) {
+      state.editProdMode = !state.editProdMode;
+      btn.classList.toggle('active', state.editProdMode);
+      renderProductTable(currentModel);
+      showToast(state.editProdMode ? 'Mode edit harga & eksemplar aktif' : 'Mode edit ditutup');
+    }
+
+    function toggleDecimals(btn) {
+      state.showDecimals = !state.showDecimals;
+      btn.classList.toggle('active', state.showDecimals);
+      renderAll();
+    }
+
+    function toggleExtraBundles(btn) {
+      state.showExtraBundles = !state.showExtraBundles;
+      btn.classList.toggle('active', state.showExtraBundles);
+      btn.textContent = state.showExtraBundles ? '− Sembunyikan 4 Bundel Lainnya' : '+ Tampilkan 4 Bundel GW Lainnya';
+      renderSimTable(currentModel);
+    }
+
+    function updatePkgOverride(id, field, raw) {
+      const val = Math.max(0, parseFloat(raw) || 0);
+      pkgOverrides[id][field] = field === 'eks' ? Math.round(val) : val;
+      renderAll();
+    }
+
+    function selectProduct(id) {
+      state.selectedProdId = id;
+      state.donutProdId = id;
+      document.getElementById('donutSelect').value = id;
+      renderProductTable(currentModel);
+      renderDetailPanel(currentModel);
+      renderDonut(currentModel);
+    }
+
+    function stepVol(id, delta) {
+      volumes[id] = Math.max(0, (Number(volumes[id]) || 0) + delta);
+      renderAll();
+    }
+
+    function setVol(id, raw) {
+      volumes[id] = Math.max(0, Math.round(parseFloat(raw) || 0));
+      renderAll();
+    }
+
+    function resetParams() {
+      params = { ...DEFAULT_PARAMS };
+      pkgOverrides = {
+        P0: { price: 49000, eks: 0 },
+        P2: { price: 129000, eks: 1 },
+        P3: { price: 249000, eks: 5 },
+        P4: { price: 429000, eks: 10 },
+        P5: { price: 699000, eks: 20 }
+      };
+      syncParamInputs();
+      renderAll();
+      showToast('Parameter dikembalikan ke default Excel');
+    }
+
+    function resetVolumes() {
+      DEFAULT_PRODUCT_DEFS.forEach(d => { volumes[d.id] = d.vol; });
+      renderAll();
+      showToast('Volume bulanan dikembalikan ke default Excel');
+    }
+
+    function zeroVolumes() {
+      DEFAULT_PRODUCT_DEFS.forEach(d => { volumes[d.id] = 0; });
+      renderAll();
+      showToast('Seluruh volume dikosongkan ke 0');
+    }
+
+    function resetAll() {
+      resetParams();
+      resetVolumes();
+      showToast('Seluruh model dikembalikan ke default');
+    }
+
+    /* Export CSV (UTF-8 BOM untuk Excel) */
+    function exportCSV() {
+      const m = currentModel;
+      const lines = [];
+      lines.push(['LIMENA KARYA — SKEMA PRODUK & SIMULASI BULANAN (EXPORT)']);
+      lines.push([]);
+      lines.push(['SKEMA SEMUA PRODUK']);
+      lines.push(['Kategori','Nama Produk','Harga Klien','Eks Cetak','HPP Cetak','Fee Penulis / Admin+Royalti','Pool PT','Fee Ops','Penyunting','Penelaah','Penyelaras Akhir','Dividen Hima','Dividen Yudha','Total Yudha PT']);
+      m.rows.forEach(r => {
+        lines.push([r.cat, r.displayName, r.price, r.eks, r.hpp, r.feePen, r.pool, r.feeOps, r.sunting, r.telaah, r.selaras, r.divHima, r.divYudha, r.totYudha].map(csvEsc));
+      });
+      const t = m.totals;
+      lines.push(['TOTAL (1x Layanan)', 'Di luar Katalog Buku', t.price, t.eks, t.hpp, t.feePen, t.pool, t.feeOps, t.sunting, t.telaah, t.selaras, t.divHima, t.divYudha, t.totYudha].map(csvEsc));
+      lines.push([]);
+      lines.push(['SIMULASI BULANAN']);
+      lines.push(['Produk','Volume/Bln','Omzet Bruto','Pool PT/Unit','Total Pool PT']);
+      m.simItems.forEach(it => {
+        lines.push([it.displayName, it.vol, it.omzet, it.pool, it.totPool].map(csvEsc));
+      });
+      lines.push([]);
+      lines.push(['RINGKASAN BULANAN','Nominal']);
+      lines.push(['Total Pool Layanan', m.sim.poolServices]);
+      lines.push(['Biaya Operasional Tetap', m.sim.fixedCost]);
+      lines.push(['Laba Bersih Layanan Siap Bagi', m.sim.netService]);
+      lines.push(['Pool Fee Operasional', m.sim.feeOpsMonth]);
+      lines.push(['Bonus Katalog Buku', m.sim.poolBook]);
+      lines.push(['Laba Bersih + Bonus Katalog', m.sim.netWithBook]);
+      lines.push(['TOTAL HIMA BULANAN', m.sim.totalHima]);
+      lines.push(['TOTAL YUDHA BULANAN', m.sim.totalYudha]);
+
+      const csv = '\uFEFF' + lines.map(row => row.join(';')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'skema-produk-limena-karya-export.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV diekspor (skema-produk-limena-karya-export.csv)');
+    }
+    function csvEsc(v) {
+      if (typeof v === 'number') return Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',');
+      const s = String(v);
+      return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+    }
+
+    /* Tooltip & Toast */
+    function showTip(evt, title, rows) {
+      const el = document.getElementById('tooltip');
+      el.innerHTML = `<strong>${title}</strong>` + rows.map(([k, v]) => `<div class="tt-row"><span>${k}</span><span>${v}</span></div>`).join('');
+      const x = Math.min(window.innerWidth - 270, evt.clientX + 14);
+      const y = Math.min(window.innerHeight - 130, evt.clientY + 14);
+      el.style.left = Math.max(8, x) + 'px';
+      el.style.top = Math.max(8, y) + 'px';
+      el.classList.add('show');
+    }
+    function hideTip() {
+      document.getElementById('tooltip').classList.remove('show');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* Mobile Drawer & Scroll Spy */
+    function toggleDrawer(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('backdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+    const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+    window.addEventListener('scroll', () => {
+      let current = chapters[0].id;
+      for (const ch of chapters) {
+        if (ch.getBoundingClientRect().top <= 160) current = ch.id;
+      }
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    }, { passive: true });
+
+    /* Init */
+    syncParamInputs();
+    renderAll();
+  </script>
+</body>
+</html>

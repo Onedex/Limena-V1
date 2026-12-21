@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   SWISS-EDITORIAL MONOGRAF — LIMENA (EDISI 01 · 2026)
+   Sumber Kebenaran Tunggal: Pedoman Identitas Merek Limena — Edisi 01 · 2026
+   PT Lintas Menara Nalar · Surabaya, Jawa Timur, Indonesia
+   ============================================================================ */
+
+@theme {
+  /* Tipografi Resmi (Offline-First Swiss-Editorial) */
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-editorial: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  /* Palet Warna Resmi (Terkunci) */
+  --color-limena-obsidian: #141414;
+  --color-limena-maroon: #6B1D2A;
+  --color-limena-burgundy: #4A121C;
+  --color-limena-ivory: #F7F5F0;
+  --color-limena-stone: #E8E3DA;
+  --color-limena-slate: #5C5855;
+  --color-limena-plate: #FFFFFF;
+  --color-limena-rule: #D8D2C8;
+  --color-limena-ok: #1E4D3B;
+
+  /* Alias Token Semantik (agar referensi lama otomatis mengikuti palet resmi) */
+  --color-limena-bg: #F7F5F0;
+  --color-limena-surface: #FFFFFF;
+  --color-limena-subtle: #E8E3DA;
+  --color-limena-navy: #141414;
+  --color-limena-pustaka: #141414;
+  --color-limena-blue: #6B1D2A;
+  --color-limena-karya: #6B1D2A;
+  --color-limena-gold: #5C5855;
+  --color-limena-coral: #6B1D2A;
+  --color-limena-sky: #5C5855;
+
+  /* Sudut Tegas Swiss-Editorial (Datar & Terstruktur) */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  /* Tanpa Drop Shadow Tebal (Gaya Monograf Datar) */
+  --shadow-editorial-xs: none;
+  --shadow-editorial-card: none;
+  --shadow-editorial-elevated: none;
+}
+
+:root {
+  /* Token Resmi */
+  --obsidian: #141414;
+  --maroon: #6B1D2A;
+  --burgundy: #4A121C;
+  --ivory: #F7F5F0;
+  --stone: #E8E3DA;
+  --slate: #5C5855;
+  --plate: #FFFFFF;
+  --rule: #D8D2C8;
+  --rule-dark: rgba(247, 245, 240, 0.16);
+  --ok: #1E4D3B;
+
+  /* Alias Legacy Token ke Palet Resmi */
+  --limena-obsidian: #141414;
+  --limena-maroon: #6B1D2A;
+  --limena-burgundy: #4A121C;
+  --limena-ivory: #F7F5F0;
+  --limena-stone: #E8E3DA;
+  --limena-slate: #5C5855;
+  --limena-plate: #FFFFFF;
+  --limena-rule: #D8D2C8;
+
+  --limena-bg: #F7F5F0;
+  --limena-surface: #FFFFFF;
+  --limena-navy: #141414;
+  --limena-pustaka: #141414;
+  --limena-blue: #6B1D2A;
+  --limena-karya: #6B1D2A;
+  --limena-gold: #5C5855;
+  --limena-coral: #6B1D2A;
+  --limena-sky: #5C5855;
+  --limena-border: #D8D2C8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--ivory);
+    color: var(--obsidian);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--ivory);
+    color: var(--obsidian);
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Hierarki Tipografi Resmi Swiss-Editorial (9 Tingkat) */
+.type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.type-page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.type-section-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.type-subheading {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.65;
+  max-width: 68ch;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--slate);
+}
+
+.type-metadata {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--slate);
+}
+
+.type-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.type-tech-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-prose {
+  font-family: var(--font-editorial);
+  line-height: 1.68;
+  max-width: 68ch;
+}
+
+/* Permukaan & Garis Pemisah Swiss-Editorial */
+.limena-plate {
+  background-color: var(--plate);
+  border: 1px solid var(--rule);
+  color: var(--obsidian);
+}
+
+.limena-surface-stone {
+  background-color: var(--stone);
+  border: 1px solid var(--rule);
+  color: var(--obsidian);
+}
+
+.limena-surface-dark {
+  background-color: var(--obsidian);
+  color: var(--ivory);
+  border-color: var(--rule-dark);
+}
+
+.limena-rule-top {
+  border-top: 1px solid var(--obsidian);
+}
+
+.limena-rule-hairline {
+  border-color: var(--rule);
+}
+
+.limena-rule-accent {
+  border-top: 2px solid var(--maroon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

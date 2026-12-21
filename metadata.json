@@ -1,0 +1,6 @@
+{
+  "name": "LIMENA",
+  "description": "Platform digital penerbitan buku terpadu PT Lintas Menara Nalar — Limena Pustaka dan Limena Karya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

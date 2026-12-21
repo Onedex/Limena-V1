@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIMENA KARYA — Katalog Penerbitan & Kalkulator Pemesanan</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --brand: #1e3a5f;
+      --brand-2: #b45309;
+      --brand-soft: #eff6ff;
+      --warn-bg: #fffbeb;
+      --warn-line: #fcd34d;
+      --warn-ink: #92400e;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 0; flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { font-size: 1.1rem; letter-spacing: 0.06em; color: var(--brand); }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
+    nav a {
+      text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500;
+      margin-left: 16px;
+    }
+    nav a:hover { color: var(--brand); }
+
+    .hero {
+      padding: 52px 0 36px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center;
+    }
+    .pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: var(--brand-soft); color: var(--brand); font-size: 0.8rem; font-weight: 600;
+    }
+    h1 { font-size: clamp(1.9rem, 3.5vw, 2.7rem); line-height: 1.15; margin: 12px 0; }
+    .lead { color: var(--muted); font-size: 1.02rem; margin: 0 0 20px; }
+    .hero-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .hero-card h3 { margin: 0 0 10px; font-size: 0.95rem; color: var(--brand); }
+    .hero-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+
+    section { padding: 44px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    h2 { margin: 0; font-size: 1.55rem; color: var(--ink); }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.93rem; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    }
+    .tab.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .card.featured { border-color: var(--brand); box-shadow: 0 10px 28px rgba(30, 58, 95, 0.12); }
+    .badge {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--brand-2);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .card h3 { margin: 6px 0 2px; font-size: 1.25rem; }
+    .card .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 12px; }
+    .price { font-size: 1.45rem; font-weight: 800; color: var(--brand); margin: 6px 0 12px; }
+    .meta { font-size: 0.84rem; color: var(--muted); background: var(--bg); padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; }
+    .features { list-style: none; padding: 0; margin: 0 0 16px; font-size: 0.88rem; color: #334155; }
+    .features li { padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .features li:last-child { border-bottom: none; }
+
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center;
+      width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--brand);
+      background: var(--brand); color: #fff; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { opacity: 0.93; }
+    .btn-outline { background: transparent; color: var(--brand); }
+
+    .calc-wrap {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: start;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; box-shadow: var(--shadow);
+    }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 12px 0 6px; }
+    select, input[type="number"], input[type="text"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      font-size: 0.95rem; background: #fff; color: var(--ink);
+    }
+    .checks { display: grid; gap: 8px; margin-top: 12px; }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.9rem;
+    }
+    .check-left { display: flex; align-items: center; gap: 8px; }
+    .summary-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 0.94rem; }
+    .summary-total { display: flex; justify-content: space-between; padding: 14px 0 4px; font-size: 1.25rem; font-weight: 800; color: var(--brand); }
+
+    .alert {
+      background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+      padding: 14px 16px; border-radius: 12px; font-size: 0.88rem; margin-top: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--brand); color: #fff; font-weight: 600; }
+    td.num, th.num { text-align: right; }
+
+    details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+    summary { font-weight: 700; cursor: pointer; color: var(--brand); }
+    details ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.92rem; }
+
+    footer { border-top: 1px solid var(--line); background: #fff; padding: 28px 0; margin-top: 40px; color: var(--muted); font-size: 0.88rem; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none;
+      align-items: center; justify-content: center; padding: 20px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); max-width: 560px; width: 100%;
+      padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px;
+      font-size: 0.82rem; overflow-x: auto; white-space: pre-wrap;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .calc-wrap { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <strong>LIMENA KARYA</strong>
+        <span>Master Produk Publik • v1.0.5</span>
+      </div>
+      <nav>
+        <a href="#katalog">Paket & Layanan</a>
+        <a href="#kalkulator">Kalkulator Checkout</a>
+        <a href="#addon-tabel">Tabel Add-on</a>
+        <a href="#ketentuan">Ketentuan</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">Katalog Layanan Penerbitan & Penulisan Buku</span>
+        <h1>Wujudkan gagasan menjadi karya yang siap diterbitkan.</h1>
+        <p class="lead">
+          Dari pengolahan naskah, desain sampul, tata letak, e-ISBN & ISBN cetak, fasilitasi HKI, produksi cetak, hingga persiapan distribusi—tersambung ke satu master data harga.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a class="btn" style="width:auto;" href="#kalkulator">Hitung Estimasi Pemesanan</a>
+          <a class="btn btn-outline" style="width:auto;" href="#katalog">Lihat Paket</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>Standar Master Produk Publik</h3>
+        <ul>
+          <li>Batas standar seluruh paket: <strong>100 halaman</strong></li>
+          <li>Pembulatan add-on halaman: <strong>blok 100 halaman (ceil)</strong></li>
+          <li>Sertifikat Penerbitan digital sudah termasuk</li>
+          <li>Cetak fisik sertifikat opsional (Rp15.000 / Rp10.000)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="katalog">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Katalog Paket & Layanan</h2>
+          <p class="sub">Pilih kategori untuk membandingkan fasilitas dan harga dasar.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-filter="all">Semua</button>
+          <button class="tab" data-filter="publishing_package">Paket Penerbitan</button>
+          <button class="tab" data-filter="writing_service">Narakarya</button>
+          <button class="tab" data-filter="bundle">Kombinasi</button>
+        </div>
+      </div>
+      <div id="catalog-grid" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="kalkulator">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Kalkulator Pemesanan & Checkout</h2>
+          <p class="sub">Perhitungan otomatis berdasarkan master produk, jumlah halaman final, dan add-on sertifikat.</p>
+        </div>
+      </div>
+
+      <div class="calc-wrap">
+        <div class="panel">
+          <label for="product-select">Pilih Paket / Layanan / Kombinasi</label>
+          <select id="product-select"></select>
+
+          <label for="pages-input">Jumlah Halaman Final Naskah</label>
+          <input id="pages-input" type="number" min="1" max="2000" value="100" />
+          <small id="pages-info" style="color:var(--muted); display:block; margin-top:4px;"></small>
+
+          <label for="extra-copies-input">Tambah Eksemplar Buku Cetak (Opsional)</label>
+          <input id="extra-copies-input" type="number" min="0" max="500" value="0" />
+          <small id="extra-copy-info" style="color:var(--muted); display:block; margin-top:4px;">Tarif tambahan: Rp49.000/eksemplar (hingga 100 hal), tiap blok 100 hal berikutnya +Rp10.000/eksemplar.</small>
+
+          <label>Add-on Sertifikat Fisik (Opsional)</label>
+          <div class="checks">
+            <div class="check-row">
+              <div class="check-left">
+                <input type="checkbox" id="cert-pub" />
+                <span>Cetak fisik Sertifikat Penerbitan Limena</span>
+              </div>
+              <strong>Rp15.000</strong>
+            </div>
+            <div class="check-row">
+              <div class="check-left">
+                <input type="checkbox" id="cert-hki" />
+                <span>Cetak fisik Sertifikat HKI</span>
+              </div>
+              <strong>Rp10.000</strong>
+            </div>
+          </div>
+
+          <label for="author-name">Nama Penulis / Judul Naskah (untuk Ringkasan Order)</label>
+          <input id="author-name" type="text" placeholder="Contoh: Budi Santoso — Jejak Kota Lama" />
+
+          <div id="calc-warning" class="alert" style="display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 12px; color:var(--brand);">Ringkasan Estimasi</h3>
+          <div class="summary-line"><span>SKU</span><strong id="sum-sku">-</strong></div>
+          <div class="summary-line"><span>Harga Dasar</span><span id="sum-base">Rp0</span></div>
+          <div class="summary-line"><span>Eksemplar Cetak Termasuk</span><span id="sum-copies">0 eks</span></div>
+          <div class="summary-line"><span>Eksemplar Tambahan</span><span id="sum-extra-copies">0 eks</span></div>
+          <div class="summary-line"><span>Biaya Tambahan Eksemplar</span><span id="sum-extra-copies-cost">Rp0</span></div>
+          <div class="summary-line"><span>Blok Add-on Halaman</span><span id="sum-blocks">0 blok</span></div>
+          <div class="summary-line"><span>Biaya Add-on Halaman</span><span id="sum-addon-pages">Rp0</span></div>
+          <div class="summary-line"><span>Biaya Halaman Narakarya (&gt;100 hal)</span><span id="sum-narakarya-pages">Rp0</span></div>
+          <div class="summary-line"><span>Add-on Sertifikat Fisik</span><span id="sum-certs">Rp0</span></div>
+          <div class="summary-total"><span>Total Estimasi</span><span id="sum-total">Rp0</span></div>
+
+          <div style="margin-top:16px; display:grid; gap:8px;">
+            <button class="btn" id="btn-order">Buat Ringkasan Order (JSON / Teks)</button>
+            <button class="btn btn-outline" id="btn-reset">Reset Kalkulator</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="addon-tabel">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Tabel Add-on Halaman (Per 100 Halaman)</h2>
+          <p class="sub">Rumus: (Selisih HPP cetak × eksemplar) + Rp5.000 fee operasional per blok tambahan.</p>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Halaman Final</th>
+            <th class="num">Blok Tambahan</th>
+            <th class="num">Narasi (0 eks)</th>
+            <th class="num">Aksara (1 eks)</th>
+            <th class="num">Terbit (2 eks)</th>
+            <th class="num">Maestro (3 eks)</th>
+          </tr>
+        </thead>
+        <tbody id="addon-tbody"></tbody>
+      </table>
+      <div class="alert">
+        <strong>Catatan Audit Sebelum Go-Live:</strong>
+        Selisih HPP cetak Rp9.000/blok/eks pada rentang 101–200, 301–400, 401–500, dan 601–700 masih estimasi pola. Tarif Narakarya untuk kelebihan halaman di atas 100 telah ditetapkan sebesar <strong>Rp1.000/halaman</strong>.
+      </div>
+    </div>
+  </section>
+
+  <section id="ketentuan">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Ketentuan Umum Layanan</h2>
+          <p class="sub">Ringkasan aturan naskah, revisi, ISBN/e-ISBN, HKI, produksi, dan pembayaran.</p>
+        </div>
+      </div>
+      <details open>
+        <summary>1. Naskah & Revisi</summary>
+        <ul>
+          <li>Pelanggan bertanggung jawab atas keaslian dan legalitas naskah.</li>
+          <li>Batas standar paket penerbitan adalah 100 halaman; kelebihan mengikuti add-on.</li>
+          <li>Paket penerbitan mencakup 2 kali revisi minor (tidak mengubah struktur utama).</li>
+        </ul>
+      </details>
+      <details>
+        <summary>2. ISBN, e-ISBN & HKI</summary>
+        <ul>
+          <li>Pendampingan dokumen dan pengurusan e-ISBN/ISBN mengikuti ketentuan lembaga berwenang.</li>
+          <li>Fasilitasi pengajuan HKI tanpa biaya jasa Limena; biaya resmi pihak ketiga (jika ada) diinformasikan terpisah.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>3. Produksi, Distribusi & Pembayaran</summary>
+        <ul>
+          <li>Jumlah buku cetak mengikuti paket yang dipilih; pencantuman katalog tidak menjamin penjualan.</li>
+          <li>Penambahan eksemplar buku cetak dikenakan biaya dasar Rp49.000/eksemplar (hingga 100 halaman), dan setiap blok 100 halaman berikutnya ditambah Rp10.000/eksemplar di luar eksemplar bawaan paket.</li>
+          <li>Add-on halaman, tambahan eksemplar, dan sertifikat fisik ditagihkan terpisah; total tampil sebelum transaksi.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div><strong>LIMENA KARYA</strong> — Dari gagasan menjadi karya. Dari naskah menjadi buku.</div>
+      <div>Master Produk Publik v1.0.0 • Mata Uang: IDR</div>
+    </div>
+  </footer>
+
+  <div id="order-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 style="margin:0 0 8px; color:var(--brand);">Ringkasan Pemesanan</h3>
+      <p style="margin:0 0 12px; color:var(--muted); font-size:0.9rem;">Salin payload ini untuk WhatsApp admin, invoice, atau integrasi API.</p>
+      <pre id="order-payload"></pre>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn" id="btn-copy">Salin</button>
+        <button class="btn btn-outline" id="btn-close-modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MASTER_DATA = {
+      version: "1.0.0-public",
+      basePages: 100,
+      opsFeePerBlock: 5000,
+      hppDiffPerCopy: 9000,
+      extraCopyBasePrice: 49000,
+      extraCopyPer100Block: 10000,
+      narakaryaExtraPageRate: 1000,
+      products: [
+        {
+          id: "LK-PKG-NAR", sku: "LIM-NAR-100", type: "publishing_package",
+          name: "Narasi", subtitle: "Digital Starter", price: 149000, copies: 0,
+          addonRatePerBlock: 5000, addonEligible: true, featured: false,
+          features: [
+            "Layout standar maksimal 100 halaman",
+            "Desain sampul standar",
+            "Pembuatan file e-book siap distribusi",
+            "File PDF final siap distribusi",
+            "Pengurusan e-ISBN hingga terbit",
+            "Pendampingan dan persiapan dokumen e-ISBN",
+            "Fasilitasi pengajuan HKI tanpa biaya jasa Limena",
+            "Dua kali revisi minor",
+            "Pemeriksaan akhir hasil layout",
+            "Sertifikat Penerbitan Limena dalam format digital"
+          ]
+        },
+        {
+          id: "LK-PKG-AKS", sku: "LIM-AKS-100", type: "publishing_package",
+          name: "Aksara", subtitle: "Print Starter", price: 269000, copies: 1,
+          addonRatePerBlock: 14000, addonEligible: true, featured: false,
+          features: [
+            "Layout standar maksimal 100 halaman",
+            "Desain sampul standar",
+            "Pembuatan file e-book siap distribusi",
+            "File PDF final siap distribusi",
+            "Pengurusan e-ISBN hingga terbit",
+            "Pendampingan dan persiapan dokumen e-ISBN",
+            "Fasilitasi pengajuan HKI tanpa biaya jasa Limena",
+            "Dua kali revisi minor",
+            "Pemeriksaan akhir hasil layout",
+            "PDF soft-proof sebelum proses cetak",
+            "Pengurusan ISBN cetak sesuai skema yang berlaku",
+            "Sertifikat Penerbitan Limena dalam format digital",
+            "1 eksemplar buku cetak"
+          ]
+        },
+        {
+          id: "LK-PKG-TER", sku: "LIM-TER-100", type: "publishing_package",
+          name: "Terbit", subtitle: "Terbit & Distribusi", price: 449000, copies: 2,
+          addonRatePerBlock: 23000, addonEligible: true, featured: true,
+          features: [
+            "Layout standar maksimal 100 halaman",
+            "Desain sampul standar",
+            "Pembuatan file e-book siap distribusi",
+            "File PDF final siap distribusi",
+            "Pengurusan e-ISBN hingga terbit",
+            "Pendampingan dan persiapan dokumen e-ISBN",
+            "Fasilitasi pengajuan HKI tanpa biaya jasa Limena",
+            "Dua kali revisi minor",
+            "Pemeriksaan akhir hasil layout",
+            "PDF soft-proof sebelum proses cetak",
+            "Pengurusan ISBN cetak sesuai skema yang berlaku",
+            "Sertifikat Penerbitan Limena dalam format digital",
+            "Halaman tampilan buku di katalog penerbit",
+            "Persiapan pencantuman buku pada kanal penjualan",
+            "2 eksemplar buku cetak"
+          ]
+        },
+        {
+          id: "LK-PKG-MAE", sku: "LIM-MAE-100", type: "publishing_package",
+          name: "Maestro", subtitle: "Premium Complete", price: 749000, copies: 3,
+          addonRatePerBlock: 32000, addonEligible: true, featured: false,
+          features: [
+            "Layout standar maksimal 100 halaman",
+            "Desain sampul standar",
+            "Pembuatan file e-book siap distribusi",
+            "File PDF final siap distribusi",
+            "Pengurusan e-ISBN hingga terbit",
+            "Pendampingan dan persiapan dokumen e-ISBN",
+            "Fasilitasi pengajuan HKI tanpa biaya jasa Limena",
+            "Dua kali revisi minor",
+            "Pemeriksaan akhir hasil layout",
+            "PDF soft-proof sebelum proses cetak",
+            "Pengurusan ISBN cetak sesuai skema yang berlaku",
+            "Sertifikat Penerbitan Limena dalam format digital",
+            "Halaman tampilan buku di katalog penerbit",
+            "Persiapan pencantuman buku pada kanal penjualan",
+            "Materi promosi singkat",
+            "Mockup buku",
+            "Deskripsi pemasaran buku",
+            "Prioritas antrean pengerjaan layout",
+            "3 eksemplar buku cetak"
+          ]
+        },
+        {
+          id: "LK-SRV-NRK", sku: "LIM-NRK-100", type: "writing_service",
+          name: "Narakarya", subtitle: "Ghostwriting & Penulisan Buku", price: 529000, copies: 0,
+          addonRatePerBlock: null, addonEligible: true, pricingModel: "per_extra_page", featured: false,
+          features: [
+            "Pengembangan gagasan & struktur bab",
+            "Penyesuaian gaya bahasa",
+            "Naskah standar 100 halaman",
+            "Kelebihan halaman: Rp1.000/halaman",
+            "Bukan paket penerbitan (dapat dikombinasikan)"
+          ]
+        },
+        {
+          id: "LK-CMB-NRK-NAR", sku: "LIM-CMB-NRK-NAR", type: "bundle",
+          name: "Narakarya + Narasi", subtitle: "Kombinasi Penulisan & Digital", price: 678000, copies: 0,
+          addonRatePerBlock: 5000, addonEligible: true, featured: false,
+          features: [
+            "Penulisan naskah Narakarya (maks. 100 hal)",
+            "Layout standar maksimal 100 halaman",
+            "Desain sampul standar",
+            "Pembuatan file e-book & PDF siap distribusi",
+            "Pengurusan e-ISBN hingga terbit",
+            "Fasilitasi pengajuan HKI tanpa biaya jasa Limena",
+            "Dua kali revisi minor & pemeriksaan akhir layout",
+            "Sertifikat Penerbitan Limena digital"
+          ]
+        },
+        {
+          id: "LK-CMB-NRK-AKS", sku: "LIM-CMB-NRK-AKS", type: "bundle",
+          name: "Narakarya + Aksara", subtitle: "Kombinasi Penulisan & Print 1 Eks", price: 798000, copies: 1,
+          addonRatePerBlock: 14000, addonEligible: true, featured: false,
+          features: [
+            "Penulisan naskah Narakarya (maks. 100 hal)",
+            "Seluruh fasilitas Narasi (e-book, PDF, e-ISBN, HKI, sertifikat digital)",
+            "PDF soft-proof sebelum proses cetak",
+            "Pengurusan ISBN cetak sesuai skema yang berlaku",
+            "1 eksemplar buku cetak"
+          ]
+        },
+        {
+          id: "LK-CMB-NRK-TER", sku: "LIM-CMB-NRK-TER", type: "bundle",
+          name: "Narakarya + Terbit", subtitle: "Kombinasi Penulisan & Distribusi", price: 978000, copies: 2,
+          addonRatePerBlock: 23000, addonEligible: true, featured: false,
+          features: [
+            "Penulisan naskah Narakarya (maks. 100 hal)",
+            "Seluruh fasilitas Aksara (e-book, PDF, e-ISBN, ISBN cetak, soft-proof, HKI)",
+            "Halaman tampilan buku di katalog penerbit",
+            "Persiapan pencantuman buku pada kanal penjualan",
+            "2 eksemplar buku cetak"
+          ]
+        },
+        {
+          id: "LK-CMB-NRK-MAE", sku: "LIM-CMB-NRK-MAE", type: "bundle",
+          name: "Narakarya + Maestro", subtitle: "Kombinasi Penulisan & Premium", price: 1278000, copies: 3,
+          addonRatePerBlock: 32000, addonEligible: true, featured: false,
+          features: [
+            "Penulisan naskah Narakarya (maks. 100 hal)",
+            "Seluruh fasilitas Terbit (katalog, kanal penjualan, e-ISBN, ISBN cetak, HKI)",
+            "Materi promosi singkat & mockup buku",
+            "Deskripsi pemasaran buku",
+            "Prioritas antrean pengerjaan layout",
+            "3 eksemplar buku cetak"
+          ]
+        }
+      ]
+    };
+
+    const fmtIDR = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
+    const gridEl = document.getElementById("catalog-grid");
+    const selectEl = document.getElementById("product-select");
+
+    function renderCatalog(filter = "all") {
+      const items = filter === "all"
+        ? MASTER_DATA.products
+        : MASTER_DATA.products.filter(p => p.type === filter);
+
+      gridEl.innerHTML = items.map(p => `
+        <article class="card ${p.featured ? "featured" : ""}">
+          <div>
+            <span class="badge">${p.type.replace("_", " ")}</span>
+            <h3>${p.name}</h3>
+            <div class="subtitle">${p.subtitle}</div>
+            <div class="price">${fmtIDR(p.price)}</div>
+            <div class="meta">Cetak: <strong>${p.copies} eks</strong> • SKU: <code>${p.sku}</code></div>
+            <ul class="features">${p.features.map(f => `<li>✓ ${f}</li>`).join("")}</ul>
+          </div>
+          <button class="btn" onclick="selectProduct('${p.id}')">Pilih di Kalkulator</button>
+        </article>
+      `).join("");
+    }
+
+    function populateSelect() {
+      selectEl.innerHTML = MASTER_DATA.products.map(p =>
+        `<option value="${p.id}">${p.name} — ${fmtIDR(p.price)} (${p.copies} eks)</option>`
+      ).join("");
+    }
+
+    window.selectProduct = (id) => {
+      selectEl.value = id;
+      recalc();
+      document.getElementById("kalkulator").scrollIntoView({ behavior: "smooth" });
+    };
+
+    function recalc() {
+      const prod = MASTER_DATA.products.find(p => p.id === selectEl.value) || MASTER_DATA.products[0];
+      const pages = Math.max(1, parseInt(document.getElementById("pages-input").value || "100", 10));
+      const extraPages = Math.max(0, pages - MASTER_DATA.basePages);
+      const blocks = Math.ceil(extraPages / 100);
+      const billedPages = 100 + blocks * 100;
+
+      const warnEl = document.getElementById("calc-warning");
+      let addonPagesCost = 0;
+      let narakaryaPagesCost = 0;
+
+      if (prod.pricingModel === "per_extra_page") {
+        narakaryaPagesCost = extraPages * MASTER_DATA.narakaryaExtraPageRate;
+        warnEl.style.display = "none";
+      } else {
+        if (prod.type === "bundle" && extraPages > 0) {
+          narakaryaPagesCost = extraPages * MASTER_DATA.narakaryaExtraPageRate;
+        }
+        if (blocks > 0 && !prod.addonEligible) {
+          warnEl.style.display = "block";
+          warnEl.textContent = "Tarif add-on halaman belum ditetapkan.";
+        } else {
+          warnEl.style.display = "none";
+          addonPagesCost = blocks * (prod.addonRatePerBlock || 0);
+        }
+      }
+
+      const extraCopies = Math.max(0, parseInt(document.getElementById("extra-copies-input").value || "0", 10));
+      const extraCopyUnitPrice = MASTER_DATA.extraCopyBasePrice + (blocks * MASTER_DATA.extraCopyPer100Block);
+      const extraCopiesCost = extraCopies * extraCopyUnitPrice;
+      const totalCopies = prod.copies + extraCopies;
+      document.getElementById("extra-copy-info").textContent =
+        `Tarif eksemplar tambahan saat ini: ${fmtIDR(extraCopyUnitPrice)}/eksemplar (dasar Rp49.000 + ${blocks} blok × Rp10.000).`;
+
+      const certPub = document.getElementById("cert-pub").checked ? 15000 : 0;
+      const certHki = document.getElementById("cert-hki").checked ? 10000 : 0;
+      const certsCost = certPub + certHki;
+      const total = prod.price + addonPagesCost + narakaryaPagesCost + extraCopiesCost + certsCost;
+
+      if (prod.pricingModel === "per_extra_page") {
+        document.getElementById("pages-info").textContent =
+          `Narakarya: ${extraPages} halaman berlebih × Rp1.000 = ${fmtIDR(narakaryaPagesCost)}.`;
+      } else {
+        document.getElementById("pages-info").textContent =
+          `Halaman ditagihkan (blok 100): ${billedPages} halaman (${blocks} blok tambahan)` +
+          (narakaryaPagesCost > 0 ? ` + Narakarya ${extraPages} hal × Rp1.000 (${fmtIDR(narakaryaPagesCost)}).` : ".");
+      }
+      document.getElementById("sum-sku").textContent = prod.sku;
+      document.getElementById("sum-base").textContent = fmtIDR(prod.price);
+      document.getElementById("sum-copies").textContent = `${prod.copies} eks`;
+      document.getElementById("sum-extra-copies").textContent = `${extraCopies} eks (total ${totalCopies} eks)`;
+      document.getElementById("sum-extra-copies-cost").textContent = fmtIDR(extraCopiesCost);
+      document.getElementById("sum-blocks").textContent = `${blocks} blok`;
+      document.getElementById("sum-addon-pages").textContent = fmtIDR(addonPagesCost);
+      document.getElementById("sum-narakarya-pages").textContent = fmtIDR(narakaryaPagesCost);
+      document.getElementById("sum-certs").textContent = fmtIDR(certsCost);
+      document.getElementById("sum-total").textContent = fmtIDR(total);
+
+      return { prod, pages, extraPages, billedPages, blocks, addonPagesCost, narakaryaPagesCost, extraCopies, totalCopies, extraCopiesCost, certPub, certHki, total };
+    }
+
+    function renderAddonTable() {
+      const tbody = document.getElementById("addon-tbody");
+      const rows = [
+        ["1–100", 0], ["101–200", 1], ["201–300", 2], ["301–400", 3],
+        ["401–500", 4], ["501–600", 5], ["601–700", 6], ["701–800", 7]
+      ];
+      tbody.innerHTML = rows.map(([rng, blk]) => `
+        <tr>
+          <td>${rng}</td>
+          <td class="num">${blk}</td>
+          <td class="num">${fmtIDR(blk * 5000)}</td>
+          <td class="num">${fmtIDR(blk * 14000)}</td>
+          <td class="num">${fmtIDR(blk * 23000)}</td>
+          <td class="num">${fmtIDR(blk * 32000)}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        renderCatalog(btn.dataset.filter);
+      });
+    });
+
+    ["product-select", "pages-input", "extra-copies-input", "cert-pub", "cert-hki"].forEach(id => {
+      document.getElementById(id).addEventListener("input", recalc);
+      document.getElementById(id).addEventListener("change", recalc);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      selectEl.value = "LK-PKG-NAR";
+      document.getElementById("pages-input").value = 100;
+      document.getElementById("extra-copies-input").value = 0;
+      document.getElementById("cert-pub").checked = false;
+      document.getElementById("cert-hki").checked = false;
+      document.getElementById("author-name").value = "";
+      recalc();
+    });
+
+    const modal = document.getElementById("order-modal");
+    document.getElementById("btn-order").addEventListener("click", () => {
+      const state = recalc();
+      const payload = {
+        brand: "LIMENA KARYA",
+        catalog_version: MASTER_DATA.version,
+        note: document.getElementById("author-name").value.trim() || null,
+        product_id: state.prod.id,
+        sku: state.prod.sku,
+        pages_final: state.pages,
+        pages_billed_block: state.billedPages,
+        extra_blocks_100: state.blocks,
+        copies_included: state.prod.copies,
+        extra_copies: state.extraCopies,
+        extra_copy_unit_price_idr: state.extraCopyUnitPrice,
+        total_print_copies: state.totalCopies,
+        extra_pages_over_100: state.extraPages,
+        breakdown_idr: {
+          base_price: state.prod.price,
+          addon_pages: state.addonPagesCost,
+          narakarya_extra_pages_cost: state.narakaryaPagesCost,
+          extra_copies_cost: state.extraCopiesCost,
+          cert_pub_print: state.certPub,
+          cert_hki_print: state.certHki,
+          total_estimate: state.total
+        }
+      };
+      document.getElementById("order-payload").textContent = JSON.stringify(payload, null, 2);
+      modal.classList.add("open");
+    });
+
+    document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    document.getElementById("btn-copy").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("order-payload").textContent);
+      alert("Ringkasan order disalin.");
+    });
+
+    populateSelect();
+    renderCatalog("all");
+    renderAddonTable();
+    recalc();
+  </script>
+</body>
+</html>

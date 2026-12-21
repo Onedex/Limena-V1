@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedoman Identitas Merek Limena — Edisi 01 · 2026</title>
+  <style>
+    /* =========================================================================
+       MONOGRAF SWISS-EDITORIAL LIMENA (OFFLINE-FIRST · ZERO CDN)
+       Palet Resmi: Obsidian #141414 · Maroon #6B1D2A · Burgundy #4A121C
+                    Paper Ivory #F7F5F0 · Warm Stone #E8E3DA · Warm Slate #5C5855
+       ========================================================================= */
+    :root {
+      --obsidian: #141414;
+      --maroon: #6B1D2A;
+      --burgundy: #4A121C;
+      --ivory: #F7F5F0;
+      --stone: #E8E3DA;
+      --slate: #5C5855;
+      --plate: #FFFFFF;
+      --rule: #D8D2C8;
+      --rule-dark: rgba(247, 245, 240, 0.16);
+      --ok: #1E4D3B;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      --sidebar-w: 272px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--ivory);
+      color: var(--obsidian);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--stone);
+      padding: 0.08rem 0.34rem;
+      color: var(--obsidian);
+    }
+
+    /* =========================================================================
+       SIDEBAR NAVIGASI KIRI (FIXED 272px)
+       ========================================================================= */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--obsidian);
+      color: var(--ivory);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #262626;
+      z-index: 60;
+      transition: transform 0.25s ease;
+    }
+    .sb-head {
+      padding: 1.65rem 1.4rem 1.35rem;
+      border-bottom: 1px solid var(--rule-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .sb-title-wrap { display: flex; flex-direction: column; gap: 0.12rem; }
+    .sb-brand {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      letter-spacing: 0.2em;
+      color: var(--ivory);
+      line-height: 1;
+    }
+    .sb-sub {
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(247, 245, 240, 0.58);
+    }
+
+    .toc {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem 0;
+    }
+    .toc a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.72rem;
+      padding: 0.48rem 1.4rem;
+      font-size: 0.78rem;
+      color: rgba(247, 245, 240, 0.68);
+      border-left: 3px solid transparent;
+      transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .toc a:hover { color: var(--ivory); background: rgba(255, 255, 255, 0.04); }
+    .toc a.active {
+      color: var(--ivory);
+      border-left-color: var(--maroon);
+      background: rgba(107, 29, 42, 0.28);
+      font-weight: 500;
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: #D49FA8;
+      min-width: 1.25rem;
+    }
+
+    .sb-foot {
+      padding: 1.1rem 1.4rem 1.35rem;
+      border-top: 1px solid var(--rule-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .sb-foot-note {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      color: rgba(247, 245, 240, 0.5);
+    }
+    .btn-print {
+      width: 100%;
+      padding: 0.62rem 0.85rem;
+      border: 1px solid rgba(247, 245, 240, 0.36);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-print:hover { background: var(--maroon); border-color: var(--maroon); }
+
+    /* Mobile Header */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 54px;
+      background: var(--obsidian);
+      color: var(--ivory);
+      padding: 0 1rem;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 55;
+      border-bottom: 1px solid #2A2A2A;
+    }
+    .mobile-brand { display: flex; align-items: center; gap: 0.55rem; }
+    .hamburger {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(247, 245, 240, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .hamburger span { display: block; width: 17px; height: 1px; background: var(--ivory); }
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.56);
+      z-index: 58;
+    }
+    .backdrop.open { display: block; }
+
+    /* =========================================================================
+       LAYOUT UTAMA & SAMPUL EDITORIAL (HERO)
+       ========================================================================= */
+    .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 3rem; }
+
+    .hero {
+      background: var(--plate);
+      border-bottom: 1px solid var(--rule);
+      padding: 4.5rem 0 0;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      margin-bottom: 2rem;
+    }
+    .hero-logo-stage {
+      margin: 0.25rem 0 2.25rem;
+      overflow-x: auto;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--obsidian);
+      margin-bottom: 0.85rem;
+    }
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      color: var(--slate);
+      max-width: 720px;
+      line-height: 1.62;
+      margin-bottom: 2.25rem;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+    .hero-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.85rem 1.25rem;
+      border: 1px solid var(--rule);
+      background: var(--ivory);
+    }
+    .hero-badge.dark {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: var(--ivory);
+    }
+    .hero-badge-meta { display: flex; flex-direction: column; gap: 0.12rem; }
+    .hero-badge-k {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--slate);
+    }
+    .hero-badge.dark .hero-badge-k { color: rgba(247, 245, 240, 0.65); }
+    .hero-badge-v { font-size: 0.82rem; font-weight: 600; }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--obsidian);
+    }
+    .hero-meta-cell {
+      padding: 1.15rem 1.2rem 1.3rem 0;
+      border-right: 1px solid var(--rule);
+      margin-right: 1.2rem;
+    }
+    .hero-meta-cell:last-child { border-right: none; margin-right: 0; }
+    .meta-k {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 0.25rem;
+    }
+    .meta-v { font-size: 0.84rem; font-weight: 600; color: var(--obsidian); }
+
+    /* =========================================================================
+       STRUKTUR BAB & KOMPONEN UMUM
+       ========================================================================= */
+    .chapter {
+      padding: 4.25rem 0;
+      border-bottom: 1px solid var(--rule);
+      scroll-margin-top: 1rem;
+    }
+    .ch-head {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+      margin-bottom: 2.25rem;
+    }
+    .ch-num {
+      font-family: var(--font-serif);
+      font-size: 2.65rem;
+      line-height: 0.95;
+      color: var(--maroon);
+    }
+    .ch-kicker {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 0.35rem;
+    }
+    .ch-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--obsidian);
+      margin-bottom: 0.65rem;
+    }
+    .ch-lead { font-size: 0.95rem; color: var(--slate); max-width: 740px; line-height: 1.68; }
+
+    .sub-h {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      margin: 2.25rem 0 0.95rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .plate {
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      padding: 1.4rem;
+      margin-bottom: 1.75rem;
+    }
+    .plate-cap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--slate);
+    }
+
+    .btn-flat {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.38rem 0.78rem;
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      transition: all 0.16s ease;
+    }
+    .btn-flat:hover { border-color: var(--obsidian); background: var(--obsidian); color: var(--ivory); }
+    .btn-flat.active { background: var(--maroon); border-color: var(--maroon); color: var(--ivory); }
+
+    .callout {
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--maroon);
+      padding: 1.2rem 1.45rem;
+      font-size: 0.88rem;
+      line-height: 1.66;
+      margin-bottom: 1.5rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--plate);
+      border: 1px solid var(--rule);
+      margin-bottom: 1.65rem;
+    }
+    table.ed-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 560px; }
+    .ed-table th {
+      text-align: left;
+      padding: 0.76rem 0.95rem;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--slate);
+      background: var(--stone);
+      border-bottom: 1px solid var(--obsidian);
+    }
+    .ed-table td {
+      padding: 0.82rem 0.95rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      line-height: 1.56;
+    }
+    .ed-table tr:last-child td { border-bottom: none; }
+    .col-key { font-weight: 600; color: var(--obsidian); white-space: nowrap; }
+
+    /* =========================================================================
+       GRID & ARSITEKTUR (BAB 01–02)
+       ========================================================================= */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--obsidian);
+      border-left: 1px solid var(--rule);
+      background: var(--plate);
+      margin-bottom: 1.75rem;
+    }
+    .grid-3-cell {
+      padding: 1.4rem;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .idx-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--maroon);
+      letter-spacing: 0.14em;
+      margin-bottom: 0.4rem;
+    }
+    .grid-3-cell h3 { font-family: var(--font-serif); font-size: 1.06rem; font-weight: 400; margin-bottom: 0.45rem; }
+    .grid-3-cell p { font-size: 0.83rem; color: var(--slate); line-height: 1.6; }
+
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      padding: 1rem 0;
+    }
+    .arch-parent {
+      background: var(--obsidian);
+      color: var(--ivory);
+      padding: 1.15rem 2.25rem;
+      text-align: center;
+      border-top: 3px solid var(--maroon);
+      min-width: 310px;
+    }
+    .arch-parent-name { font-family: var(--font-serif); font-size: 1.08rem; letter-spacing: 0.14em; }
+    .arch-parent-sub {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.15em;
+      color: #D8D2C8;
+      margin-top: 0.28rem;
+    }
+    .arch-stem { width: 1px; height: 28px; background: var(--obsidian); }
+    .arch-lock-badge {
+      border: 1px solid var(--maroon);
+      background: var(--plate);
+      color: var(--maroon);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      padding: 0.25rem 0.75rem;
+      text-transform: uppercase;
+    }
+    .arch-branch-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 780px;
+      position: relative;
+      padding-top: 24px;
+    }
+    .arch-branch-wrap::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 25%;
+      right: 25%;
+      height: 1px;
+      background: var(--obsidian);
+    }
+    .arch-card {
+      border: 1px solid var(--rule);
+      padding: 1.5rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.85rem;
+      position: relative;
+    }
+    .arch-card::before {
+      content: "";
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      width: 1px;
+      height: 24px;
+      background: var(--obsidian);
+    }
+    .arch-card.pustaka { background: var(--obsidian); color: var(--ivory); border-top: 4px solid var(--maroon); }
+    .arch-card.karya { background: var(--ivory); color: var(--obsidian); border-top: 2px solid var(--maroon); }
+    .arch-card p { font-size: 0.8rem; line-height: 1.55; max-width: 280px; }
+    .arch-card.pustaka p { color: rgba(247, 245, 240, 0.78); }
+    .arch-card.karya p { color: var(--slate); }
+
+    /* =========================================================================
+       BAB 03: GALERI LOGO, GRID, PENGUJI & DO/DON'T
+       ========================================================================= */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    .logo-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.1rem;
+      margin-bottom: 1.75rem;
+    }
+    .logo-card {
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      display: flex;
+      flex-direction: column;
+    }
+    .logo-stage {
+      min-height: 196px;
+      padding: 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--rule);
+    }
+    .logo-stage.ivory { background: var(--ivory); }
+    .logo-stage.obsidian { background: var(--obsidian); }
+    .logo-stage.maroon { background: var(--maroon); }
+    .logo-stage.stone { background: var(--stone); }
+    .logo-stage.white { background: #FFFFFF; }
+    .logo-card-foot {
+      padding: 0.72rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+    }
+    .logo-card-title { font-weight: 600; color: var(--obsidian); display: block; }
+    .logo-card-file { font-family: var(--font-mono); font-size: 0.58rem; color: var(--slate); }
+
+    .icon-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .icon-card {
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      display: flex;
+      flex-direction: column;
+    }
+    .icon-stage {
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--rule);
+      background: var(--ivory);
+    }
+    .icon-meta {
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Interactive Tester */
+    .tester-stage {
+      min-height: 220px;
+      border: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      margin-bottom: 1rem;
+      transition: background 0.2s ease;
+    }
+    .tester-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .slider-wrap { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-mono); font-size: 0.68rem; }
+    .slider-wrap input[type="range"] { accent-color: var(--maroon); width: 170px; cursor: pointer; }
+
+    /* Do & Don't Grid */
+    .dd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.95rem;
+    }
+    .dd-card {
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .dd-stage {
+      height: 98px;
+      border: 1px solid var(--rule);
+      background: var(--ivory);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .dd-tag {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .dd-ok { color: var(--ok); }
+    .dd-no { color: var(--maroon); }
+    .dd-card p { font-size: 0.76rem; color: var(--slate); line-height: 1.48; }
+
+    /* =========================================================================
+       BAB 04: WARNA, PROPORSI & WCAG
+       ========================================================================= */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .swatch-card {
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      text-align: left;
+      transition: border-color 0.16s ease;
+    }
+    .swatch-card:hover { border-color: var(--obsidian); }
+    .swatch-fill { height: 86px; border-bottom: 1px solid var(--rule); }
+    .swatch-info { padding: 0.85rem 0.95rem; }
+    .swatch-name { font-family: var(--font-serif); font-size: 0.98rem; color: var(--obsidian); }
+    .swatch-role { font-size: 0.74rem; color: var(--slate); margin: 0.18rem 0 0.5rem; line-height: 1.42; }
+    .swatch-codes { font-family: var(--font-mono); font-size: 0.62rem; line-height: 1.62; color: var(--obsidian); }
+    .swatch-hex { color: var(--maroon); font-weight: 700; }
+
+    .ratio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.75rem; }
+    .ratio-card { border: 1px solid var(--rule); background: var(--plate); padding: 1.2rem; }
+    .ratio-bar { display: flex; height: 28px; border: 1px solid var(--obsidian); margin: 0.6rem 0; }
+    .ratio-leg { font-family: var(--font-mono); font-size: 0.6rem; color: var(--slate); line-height: 1.55; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.14rem 0.44rem;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge-aaa { background: var(--ok); color: #FFFFFF; }
+    .badge-aa { background: var(--burgundy); color: #FFFFFF; }
+    .badge-fail { background: var(--stone); color: var(--maroon); border: 1px solid var(--maroon); }
+
+    /* =========================================================================
+       BAB 05: TIPOGRAFI
+       ========================================================================= */
+    .type-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.65rem; }
+    .type-card { border: 1px solid var(--rule); background: var(--plate); padding: 1.4rem; }
+    .type-glyph { font-size: 3rem; line-height: 1; margin: 0.5rem 0 0.8rem; }
+
+    /* =========================================================================
+       BAB 06: ALAMAT 4 TINGKAT
+       ========================================================================= */
+    .addr-filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem; }
+    .addr-list {
+      border-top: 1px solid var(--obsidian);
+      border-left: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      background: var(--plate);
+      margin-bottom: 1.65rem;
+    }
+    .addr-row {
+      display: grid;
+      grid-template-columns: 195px 1fr auto;
+      gap: 1.2rem;
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+    .addr-row.hidden { display: none; }
+    .addr-tier {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    .addr-scope { font-size: 0.82rem; font-weight: 600; color: var(--obsidian); }
+    .addr-text { font-family: var(--font-serif); font-size: 1rem; color: var(--obsidian); line-height: 1.48; margin-bottom: 0.28rem; }
+    .addr-desc { font-size: 0.78rem; color: var(--slate); line-height: 1.5; }
+
+    /* =========================================================================
+       BAB 07: BLUEPRINT PUNGGUNG BUKU (VEKTOR DATAR)
+       ========================================================================= */
+    .spine-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.65rem; }
+    .spine-card {
+      border: 1px solid var(--rule);
+      background: var(--plate);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .spine-stage {
+      height: 310px;
+      border: 1px solid var(--rule);
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to right, #EFECE6 1px, transparent 1px), linear-gradient(to bottom, #EFECE6 1px, transparent 1px);
+      background-size: 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spine-card h4 { font-family: var(--font-mono); font-size: 0.72rem; color: var(--maroon); letter-spacing: 0.08em; text-transform: uppercase; }
+    .spine-card p { font-size: 0.79rem; color: var(--slate); line-height: 1.52; }
+
+    .formula-box {
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--maroon);
+      background: var(--plate);
+      padding: 1.25rem 1.45rem;
+      margin-bottom: 1.5rem;
+    }
+    .formula-eq {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--obsidian);
+      margin-bottom: 0.45rem;
+    }
+
+    .rules-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .rule-box { border: 1px solid var(--rule); background: var(--plate); padding: 1.25rem 1.4rem; }
+    .rule-box ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.65rem; font-size: 0.82rem; line-height: 1.5; }
+    .rule-box li { padding-left: 1.05rem; position: relative; }
+    .rule-box.do li::before { content: "—"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+    .rule-box.dont li::before { content: "×"; position: absolute; left: 0; color: var(--maroon); font-weight: 700; }
+
+    /* =========================================================================
+       BAB 08–10: TONE, NASKAH STUDIO & FOOTER
+       ========================================================================= */
+    .voice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.65rem; }
+    .voice-card { border: 1px solid var(--rule); border-top: 3px solid var(--maroon); background: var(--plate); padding: 1.4rem; }
+    .voice-quote {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      line-height: 1.66;
+      border-left: 2px solid var(--rule);
+      padding-left: 0.95rem;
+      margin-top: 0.75rem;
+    }
+    .chk-col { width: 42px; text-align: center; font-family: var(--font-mono); font-size: 1rem; color: var(--maroon); }
+
+    .doc-footer {
+      padding: 2.25rem 0 3rem;
+      border-top: 1px solid var(--obsidian);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      color: var(--slate);
+    }
+
+    .toast {
+      position: fixed;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      background: var(--obsidian);
+      color: var(--ivory);
+      border-left: 3px solid var(--maroon);
+      padding: 0.65rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 980px) {
+      .mobile-bar { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; padding-top: 54px; }
+      .wrap { padding: 0 1.2rem; }
+      .hero { padding-top: 2.75rem; }
+      .hero-meta-grid { grid-template-columns: 1fr 1fr; }
+      .hero-meta-cell { border-right: none; margin-right: 0; border-bottom: 1px solid var(--rule); }
+      .ch-head { grid-template-columns: 1fr; gap: 0.3rem; }
+      .grid-3, .arch-branch-wrap, .logo-gallery, .swatch-grid,
+      .ratio-grid, .type-pair, .spine-grid, .rules-2col, .voice-grid { grid-template-columns: 1fr; }
+      .arch-branch-wrap::before, .arch-card::before { display: none; }
+      .icon-row, .dd-grid { grid-template-columns: 1fr 1fr; }
+      .addr-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    }
+    @media (max-width: 520px) {
+      .icon-row, .dd-grid { grid-template-columns: 1fr; }
+    }
+
+    /* =========================================================================
+       PRINT / EXPORT PDF A4
+       ========================================================================= */
+    @media print {
+      @page { size: A4; margin: 12mm 10mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .sidebar, .mobile-bar, .backdrop, .toast, .btn-flat, .btn-print, .toolbar, .addr-filter-bar, .tester-controls { display: none !important; }
+      .main { margin-left: 0 !important; padding-top: 0 !important; }
+      .wrap { max-width: 100% !important; padding: 0 !important; }
+      body { background: #FFFFFF !important; }
+      .hero { padding-top: 1.5rem !important; page-break-after: always; }
+      .chapter { padding: 1.75rem 0 !important; page-break-inside: avoid; }
+      .plate, .logo-card, .icon-card, .dd-card, .swatch-card, .spine-card, .table-wrap, .addr-list, .callout, .formula-box, .rule-box, .voice-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Header -->
+  <header class="mobile-bar">
+    <div class="mobile-brand">
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-hidden="true">
+        <path d="M18 14 L32 8 L32 74 L84 74 L84 86 L18 86 Z" fill="#F7F5F0"/>
+        <path d="M44 74 L44 48 C44 33 56 23 70 23 L70 35 C62 35 56 41 56 49 L56 74 Z" fill="#F7F5F0"/>
+        <polygon points="73,16 83,26 73,36 63,26" fill="#6B1D2A"/>
+      </svg>
+      <span style="font-family:var(--font-serif); letter-spacing:0.2em; font-size:0.95rem;">LIMENA</span>
+    </div>
+    <button class="hamburger" aria-label="Buka navigasi" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+
+  <!-- Sidebar Navigasi Kiri -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Logomark Limena">
+        <rect width="100" height="100" fill="#141414"/>
+        <path d="M16 14 L31 8 L31 74 L84 74 L84 86 L16 86 Z" fill="#F7F5F0"/>
+        <path d="M43 74 L43 48 C43 32 55 21 70 21 L70 33 C61 33 55 39 55 48 L55 74 Z" fill="#F7F5F0"/>
+        <polygon points="74,14 84,24 74,34 64,24" fill="#6B1D2A"/>
+      </svg>
+      <div class="sb-title-wrap">
+        <div class="sb-brand">LIMENA</div>
+        <div class="sb-sub">Pedoman Merek · Ed. 01</div>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Daftar Isi">
+      <a class="active" href="#bab-01" onclick="toggleDrawer(false)"><span class="toc-num">01</span><span>Fondasi &amp; Filosofi</span></a>
+      <a href="#bab-02" onclick="toggleDrawer(false)"><span class="toc-num">02</span><span>Arsitektur Merek</span></a>
+      <a href="#bab-03" onclick="toggleDrawer(false)"><span class="toc-num">03</span><span>Sistem &amp; Galeri Logo</span></a>
+      <a href="#bab-04" onclick="toggleDrawer(false)"><span class="toc-num">04</span><span>Sistem Warna &amp; WCAG</span></a>
+      <a href="#bab-05" onclick="toggleDrawer(false)"><span class="toc-num">05</span><span>Tipografi &amp; Hierarki</span></a>
+      <a href="#bab-06" onclick="toggleDrawer(false)"><span class="toc-num">06</span><span>Alamat Resmi 4 Tingkat</span></a>
+      <a href="#bab-07" onclick="toggleDrawer(false)"><span class="toc-num">07</span><span>Blueprint Punggung Buku</span></a>
+      <a href="#bab-08" onclick="toggleDrawer(false)"><span class="toc-num">08</span><span>Suara &amp; Gaya Bahasa</span></a>
+      <a href="#bab-09" onclick="toggleDrawer(false)"><span class="toc-num">09</span><span>Kolofon &amp; Naskah Studio</span></a>
+      <a href="#bab-10" onclick="toggleDrawer(false)"><span class="toc-num">10</span><span>Pemisahan &amp; Aset Cetak</span></a>
+    </nav>
+
+    <div class="sb-foot">
+      <div class="sb-foot-note">PT Lintas Menara Nalar · Surabaya</div>
+      <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+  </aside>
+
+  <!-- Konten Utama -->
+  <main class="main">
+
+    <!-- SAMPUL EDITORIAL (HERO) -->
+    <section class="hero">
+      <div class="wrap">
+        <span class="eyebrow">Pedoman Identitas Merek · Edisi 01 · 2026</span>
+
+        <div class="hero-logo-stage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="500" height="122" viewBox="0 0 500 122" style="display:block; flex-shrink:0; max-width:100%; height:auto;" role="img" aria-label="Logo Utama Limena — Gerbang Menara Nalar">
+            <!-- Simbol Gerbang Menara Nalar -->
+            <g transform="translate(0, 10)">
+              <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+              <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+              <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+            </g>
+            <!-- Wordmark -->
+            <text x="122" y="69" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="62" letter-spacing="9">LIMENA</text>
+            <line x1="124" y1="86" x2="218" y2="86" stroke="#6B1D2A" stroke-width="2.5"/>
+            <text x="232" y="90" fill="#5C5855" font-family="-apple-system, 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="3">PT LINTAS MENARA NALAR</text>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">Pedoman Identitas Merek</h1>
+        <p class="hero-subtitle">
+          Standar visual, sistem logo vektor mandiri “Gerbang Menara Nalar”, palet warna, tipografi, alamat resmi 4 tingkat, serta blueprint punggung buku untuk dua imprint terkunci: <strong>Limena Pustaka</strong> dan <strong>Limena Karya</strong>.
+        </p>
+
+        <!-- Dua Lencana Logo Mini Imprint -->
+        <div class="hero-badges">
+          <div class="hero-badge dark">
+            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Simbol Limena Pustaka">
+              <path d="M16 14 L31 8 L31 74 L84 74 L84 86 L16 86 Z" fill="#F7F5F0"/>
+              <path d="M43 74 L43 48 C43 32 55 21 70 21 L70 33 C61 33 55 39 55 48 L55 74 Z" fill="#F7F5F0"/>
+              <polygon points="74,14 85,25 74,36 63,25" fill="#6B1D2A"/>
+            </svg>
+            <div class="hero-badge-meta">
+              <span class="hero-badge-k">Imprint 01 · Internal</span>
+              <span class="hero-badge-v">Limena Pustaka</span>
+            </div>
+          </div>
+
+          <div class="hero-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Simbol Limena Karya">
+              <path d="M16 14 L31 8 L31 74 L84 74 L84 86 L16 86 Z" fill="none" stroke="#141414" stroke-width="5"/>
+              <path d="M44 74 L44 48 C44 33 55 23 68 23" fill="none" stroke="#141414" stroke-width="4"/>
+              <polygon points="75,15 84,24 75,33 66,24" fill="#6B1D2A"/>
+            </svg>
+            <div class="hero-badge-meta">
+              <span class="hero-badge-k">Imprint 02 · Eksternal</span>
+              <span class="hero-badge-v">Limena Karya</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-meta-grid">
+          <div class="hero-meta-cell">
+            <span class="meta-k">Badan Hukum</span>
+            <span class="meta-v">PT Lintas Menara Nalar</span>
+          </div>
+          <div class="hero-meta-cell">
+            <span class="meta-k">Imprint Resmi</span>
+            <span class="meta-v">2 — Terkunci</span>
+          </div>
+          <div class="hero-meta-cell">
+            <span class="meta-k">Edisi / Tahun</span>
+            <span class="meta-v">Edisi 01 · 2026</span>
+          </div>
+          <div class="hero-meta-cell">
+            <span class="meta-k">Kota Asal</span>
+            <span class="meta-v">Surabaya, Indonesia</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+
+      <!-- =================================================================
+           BAB 01 — FONDASI & FILOSOFI MEREK
+           ================================================================= -->
+      <section class="chapter" id="bab-01">
+        <div class="ch-head">
+          <div class="ch-num">01</div>
+          <div>
+            <span class="ch-kicker">Identitas &amp; Esensi</span>
+            <h2 class="ch-title">Fondasi &amp; Filosofi Merek</h2>
+            <p class="ch-lead">
+              <strong>Limena</strong> lahir dari akronim badan hukum <strong>PT Lintas Menara Nalar</strong> (<em>Li-Me-Na</em>) sekaligus membawa resonansi psikologis kata <em>liminal</em>—ruang ambang transisi, kesadaran, dan kedalaman pikiran yang diterjemahkan secara jernih menjadi karya nyata.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="grid-3-cell">
+            <span class="idx-label">PRINSIP 01</span>
+            <h3>Gerbang Menara Nalar</h3>
+            <p>Simbol resmi memadukan pilar huruf <strong>L</strong> (tulang punggung buku), lengkungan ambang liminal, dan titik nalar Maroon sebagai pusat kesadaran.</p>
+          </div>
+          <div class="grid-3-cell">
+            <span class="idx-label">PRINSIP 02</span>
+            <h3>Presisi Editorial</h3>
+            <p>Tata letak lapang, tipografi bersih, dan rasio kontras terukur membangun wibawa jangka panjang tanpa ornamen dekoratif berlebihan.</p>
+          </div>
+          <div class="grid-3-cell">
+            <span class="idx-label">PRINSIP 03</span>
+            <h3>Pemisahan Peran Tegas</h3>
+            <p>Kurasi internal dan layanan penulis eksternal dipisahkan ke dalam dua imprint yang berbagi disiplin visual namun memiliki suara berbeda.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Aspek Strategis</th>
+                <th>Limena Pustaka</th>
+                <th>Limena Karya</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-key">Peran Bisnis</td>
+                <td>Lini <strong>internal</strong> (katalog inti &amp; kurasi ketat).</td>
+                <td>Lini <strong>layanan penulis eksternal</strong> (kolaboratif / independen).</td>
+              </tr>
+              <tr>
+                <td class="col-key">Fokus Konten</td>
+                <td>Psikologi terapan, hipnosis modern, <em>mindful living</em>, observasi sosial, nonfiksi reflektif.</td>
+                <td>Nonfiksi praktis, memoar, buku ajar, dan fiksi terpilih karya penulis luar.</td>
+              </tr>
+              <tr>
+                <td class="col-key">Warna Dominan</td>
+                <td>Hitam Obsidian (<code>#141414</code>), Maroon (<code>#6B1D2A</code>), Paper Ivory (<code>#F7F5F0</code>).</td>
+                <td>Paper Ivory (<code>#F7F5F0</code>), teks Obsidian (<code>#141414</code>), aksen garis Maroon tipis.</td>
+              </tr>
+              <tr>
+                <td class="col-key">Gaya Simbol</td>
+                <td>Solid blok tegas dengan titik nalar Maroon dan garis pemisah tebal.</td>
+                <td>Gaya garis terbuka yang elegan dengan garis <em>hairline</em> Maroon.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 02 — ARSITEKTUR MEREK (DIAGRAM VISUAL DENGAN LOGO ASLI)
+           ================================================================= -->
+      <section class="chapter" id="bab-02">
+        <div class="ch-head">
+          <div class="ch-num">02</div>
+          <div>
+            <span class="ch-kicker">Struktur Portofolio</span>
+            <h2 class="ch-title">Arsitektur Merek</h2>
+            <p class="ch-lead">
+              Limena menggunakan model <em>Endorsed Umbrella</em> yang dikunci ketat hanya pada <strong>dua imprint</strong>. Penambahan sub-imprint ketiga tidak diperkenankan.
+            </p>
+          </div>
+        </div>
+
+        <div class="plate">
+          <div class="plate-cap">
+            <span>Gambar 02.1 — Diagram Hierarki Merek</span>
+            <span>Terkunci · Hanya 2 Imprint</span>
+          </div>
+          <div class="arch-diagram">
+            <div class="arch-parent">
+              <div class="arch-parent-name">PT LINTAS MENARA NALAR</div>
+              <div class="arch-parent-sub">Payung Badan Hukum · Netral</div>
+            </div>
+            <div class="arch-stem"></div>
+            <div class="arch-lock-badge">Terkunci · Hanya 2 Imprint</div>
+            <div class="arch-branch-wrap">
+              <!-- Kartu Imprint 1: Limena Pustaka -->
+              <div class="arch-card pustaka">
+                <svg xmlns="http://www.w3.org/2000/svg" width="180" height="106" viewBox="0 0 220 130" style="display:block; flex-shrink:0;" aria-label="Logo Limena Pustaka">
+                  <g transform="translate(76, 6) scale(0.68)">
+                    <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                    <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#F7F5F0"/>
+                    <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                  </g>
+                  <text x="110" y="94" text-anchor="middle" fill="#F7F5F0" font-family="Georgia, serif" font-size="22" letter-spacing="4">LIMENA</text>
+                  <line x1="62" y1="104" x2="158" y2="104" stroke="#6B1D2A" stroke-width="2.5"/>
+                  <text x="110" y="121" text-anchor="middle" fill="#F7F5F0" font-family="-apple-system, Arial, sans-serif" font-size="11" letter-spacing="4.2">PUSTAKA</text>
+                </svg>
+                <p>Lini internal berstandar kurasi ketat untuk katalog inti psikologi terapan dan nonfiksi reflektif.</p>
+              </div>
+              <!-- Kartu Imprint 2: Limena Karya -->
+              <div class="arch-card karya">
+                <svg xmlns="http://www.w3.org/2000/svg" width="180" height="106" viewBox="0 0 220 130" style="display:block; flex-shrink:0;" aria-label="Logo Limena Karya">
+                  <g transform="translate(76, 6) scale(0.68)">
+                    <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="none" stroke="#141414" stroke-width="5"/>
+                    <path d="M45 76 L45 48 C45 32 57 22 71 22" fill="none" stroke="#141414" stroke-width="4.2"/>
+                    <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+                  </g>
+                  <text x="110" y="94" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="22" letter-spacing="4">LIMENA</text>
+                  <line x1="72" y1="104" x2="148" y2="104" stroke="#6B1D2A" stroke-width="1.2"/>
+                  <text x="110" y="121" text-anchor="middle" fill="#5C5855" font-family="-apple-system, Arial, sans-serif" font-size="11" letter-spacing="4.2">KARYA</text>
+                </svg>
+                <p>Lini layanan penerbitan penulis eksternal yang kolaboratif, transparan, dan berstandar industri.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 03 — SISTEM & GALERI LOGO RESMI (PUSAT PERHATIAN UTAMA)
+           ================================================================= -->
+      <section class="chapter" id="bab-03">
+        <div class="ch-head">
+          <div class="ch-num">03</div>
+          <div>
+            <span class="ch-kicker">Aset Vektor Mandiri · Inline SVG</span>
+            <h2 class="ch-title">Sistem &amp; Galeri Logo Resmi</h2>
+            <p class="ch-lead">
+              Seluruh logo di bawah ini dirender sebagai elemen inline <code>&lt;svg&gt;</code> mandiri dengan warna heksadesimal eksplisit—siap dilihat luring, tajam saat dicetak ke PDF, dan dapat diunduh langsung menjadi file <code>.svg</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3.1 ANATOMI & GRID KONSTRUKSI -->
+        <h3 class="sub-h">3.1 Anatomi &amp; Grid Konstruksi “Gerbang Menara Nalar”</h3>
+        <div class="plate">
+          <div class="plate-cap">
+            <span>Rasio Konstruksi 8&times;8 · Clear Space = 1u (Tinggi Huruf L)</span>
+            <div class="toolbar">
+              <button class="btn-flat active" id="btnToggleGrid" onclick="toggleLayer('gridLayer', this)">Tampilkan Grid</button>
+              <button class="btn-flat active" id="btnToggleClear" onclick="toggleLayer('clearLayer', this)">Tampilkan Clear Space</button>
+            </div>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" width="680" height="240" viewBox="0 0 680 240" style="display:block; flex-shrink:0; max-width:100%; height:auto; margin:0 auto;" role="img" aria-label="Grid konstruksi logo Limena">
+            <rect width="680" height="240" fill="#FFFFFF"/>
+            <!-- Layer Grid 8x8 -->
+            <g id="gridLayer" opacity="1">
+              <g stroke="#E4DFD6" stroke-width="0.8">
+                <line x1="120" y1="30" x2="120" y2="210"/><line x1="145" y1="30" x2="145" y2="210"/>
+                <line x1="170" y1="30" x2="170" y2="210"/><line x1="195" y1="30" x2="195" y2="210"/>
+                <line x1="220" y1="30" x2="220" y2="210"/><line x1="245" y1="30" x2="245" y2="210"/>
+                <line x1="270" y1="30" x2="270" y2="210"/><line x1="295" y1="30" x2="295" y2="210"/>
+                <line x1="320" y1="30" x2="320" y2="210"/>
+                <line x1="120" y1="30" x2="560" y2="30"/><line x1="120" y1="52.5" x2="560" y2="52.5"/>
+                <line x1="120" y1="75" x2="560" y2="75"/><line x1="120" y1="97.5" x2="560" y2="97.5"/>
+                <line x1="120" y1="120" x2="560" y2="120"/><line x1="120" y1="142.5" x2="560" y2="142.5"/>
+                <line x1="120" y1="165" x2="560" y2="165"/><line x1="120" y1="187.5" x2="560" y2="187.5"/>
+                <line x1="120" y1="210" x2="560" y2="210"/>
+              </g>
+            </g>
+            <!-- Layer Clear Space -->
+            <g id="clearLayer" opacity="1">
+              <rect x="135" y="45" width="410" height="150" fill="none" stroke="#6B1D2A" stroke-width="1.2" stroke-dasharray="5 4"/>
+              <text x="340" y="38" text-anchor="middle" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="10" font-weight="600">1u (Tinggi Huruf L)</text>
+              <text x="340" y="218" text-anchor="middle" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="10" font-weight="600">1u</text>
+              <text x="116" y="124" text-anchor="end" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="10" font-weight="600">1u</text>
+              <text x="564" y="124" text-anchor="start" fill="#6B1D2A" font-family="ui-monospace, monospace" font-size="10" font-weight="600">1u</text>
+            </g>
+            <!-- Master Logo centered -->
+            <g transform="translate(172, 74)">
+              <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+              <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+              <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+              <text x="112" y="64" fill="#141414" font-family="Georgia, serif" font-size="48" letter-spacing="7">LIMENA</text>
+              <line x1="114" y1="80" x2="210" y2="80" stroke="#6B1D2A" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 3.2 GALERI VARIAN LOGO LENGKAP -->
+        <h3 class="sub-h">3.2 Galeri Varian Logo Resmi (Klik Unduh SVG)</h3>
+        <div class="logo-gallery">
+
+          <!-- 1) Master Brand Horizontal -->
+          <div class="logo-card">
+            <div class="logo-stage ivory">
+              <svg id="svg-master-h" xmlns="http://www.w3.org/2000/svg" width="320" height="100" viewBox="0 0 360 112" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Master Brand Limena Horizontal">
+                <g transform="translate(8, 11)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+                <text x="118" y="67" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="44" letter-spacing="7">LIMENA</text>
+                <line x1="120" y1="81" x2="342" y2="81" stroke="#6B1D2A" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">1. Master Brand — Horizontal</span><span class="logo-card-file">limena-master-horizontal.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-master-h','limena-master-horizontal.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 2) Master Brand Stacked -->
+          <div class="logo-card">
+            <div class="logo-stage ivory">
+              <svg id="svg-master-v" xmlns="http://www.w3.org/2000/svg" width="210" height="145" viewBox="0 0 220 152" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Master Brand Limena Vertikal">
+                <g transform="translate(68, 8) scale(0.84)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+                <text x="110" y="120" text-anchor="middle" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="30" letter-spacing="5.5">LIMENA</text>
+                <line x1="68" y1="133" x2="152" y2="133" stroke="#6B1D2A" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">2. Master Brand — Stacked</span><span class="logo-card-file">limena-master-stacked.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-master-v','limena-master-stacked.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 3) Master Brand Reverse -->
+          <div class="logo-card">
+            <div class="logo-stage obsidian">
+              <svg id="svg-master-rev" xmlns="http://www.w3.org/2000/svg" width="320" height="100" viewBox="0 0 360 112" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Master Brand Limena Reverse">
+                <g transform="translate(8, 11)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#F7F5F0"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+                <text x="118" y="67" fill="#F7F5F0" font-family="Georgia, 'Palatino Linotype', serif" font-size="44" letter-spacing="7">LIMENA</text>
+                <line x1="120" y1="81" x2="342" y2="81" stroke="#6B1D2A" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">3. Master Brand — Reverse</span><span class="logo-card-file">limena-master-reverse.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-master-rev','limena-master-reverse.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 4a) Limena Pustaka Stacked Obsidian -->
+          <div class="logo-card">
+            <div class="logo-stage obsidian">
+              <svg id="svg-pustaka-dark" xmlns="http://www.w3.org/2000/svg" width="220" height="150" viewBox="0 0 240 164" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Limena Pustaka Stacked Obsidian">
+                <g transform="translate(80, 6) scale(0.8)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#F7F5F0"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+                <text x="120" y="114" text-anchor="middle" fill="#F7F5F0" font-family="Georgia, 'Palatino Linotype', serif" font-size="28" letter-spacing="5">LIMENA</text>
+                <line x1="60" y1="127" x2="180" y2="127" stroke="#6B1D2A" stroke-width="3"/>
+                <text x="120" y="148" text-anchor="middle" fill="#F7F5F0" font-family="-apple-system, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="5.2">PUSTAKA</text>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">4a. Limena Pustaka — Stacked (Obsidian)</span><span class="logo-card-file">limena-pustaka-stacked-obsidian.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-pustaka-dark','limena-pustaka-stacked-obsidian.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 4b) Limena Pustaka Stacked Maroon -->
+          <div class="logo-card">
+            <div class="logo-stage maroon">
+              <svg id="svg-pustaka-maroon" xmlns="http://www.w3.org/2000/svg" width="220" height="150" viewBox="0 0 240 164" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Limena Pustaka Stacked Maroon">
+                <g transform="translate(80, 6) scale(0.8)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#F7F5F0"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#141414"/>
+                </g>
+                <text x="120" y="114" text-anchor="middle" fill="#F7F5F0" font-family="Georgia, 'Palatino Linotype', serif" font-size="28" letter-spacing="5">LIMENA</text>
+                <line x1="60" y1="127" x2="180" y2="127" stroke="#F7F5F0" stroke-width="2.5"/>
+                <text x="120" y="148" text-anchor="middle" fill="#F7F5F0" font-family="-apple-system, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="5.2">PUSTAKA</text>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">4b. Limena Pustaka — Stacked (Maroon)</span><span class="logo-card-file">limena-pustaka-stacked-maroon.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-pustaka-maroon','limena-pustaka-stacked-maroon.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 5) Limena Pustaka Horizontal -->
+          <div class="logo-card">
+            <div class="logo-stage ivory">
+              <svg id="svg-pustaka-h" xmlns="http://www.w3.org/2000/svg" width="330" height="104" viewBox="0 0 380 120" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Limena Pustaka Horizontal">
+                <g transform="translate(8, 12)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+                <text x="118" y="64" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="42" letter-spacing="6.5">LIMENA</text>
+                <line x1="120" y1="77" x2="352" y2="77" stroke="#6B1D2A" stroke-width="2.6"/>
+                <text x="120" y="99" fill="#6B1D2A" font-family="-apple-system, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="6">PUSTAKA</text>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">5. Limena Pustaka — Horizontal</span><span class="logo-card-file">limena-pustaka-horizontal.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-pustaka-h','limena-pustaka-horizontal.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 6a) Limena Karya Stacked Ivory -->
+          <div class="logo-card">
+            <div class="logo-stage ivory">
+              <svg id="svg-karya-ivory" xmlns="http://www.w3.org/2000/svg" width="220" height="150" viewBox="0 0 240 164" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Limena Karya Stacked Ivory">
+                <g transform="translate(80, 6) scale(0.8)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="none" stroke="#141414" stroke-width="5"/>
+                  <path d="M45 76 L45 48 C45 32 57 22 71 22" fill="none" stroke="#141414" stroke-width="4.2"/>
+                  <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+                </g>
+                <text x="120" y="114" text-anchor="middle" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="28" letter-spacing="5">LIMENA</text>
+                <line x1="74" y1="127" x2="166" y2="127" stroke="#6B1D2A" stroke-width="1.2"/>
+                <text x="120" y="148" text-anchor="middle" fill="#5C5855" font-family="-apple-system, Arial, sans-serif" font-size="13" letter-spacing="5.4">KARYA</text>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">6a. Limena Karya — Stacked (Ivory)</span><span class="logo-card-file">limena-karya-stacked-ivory.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-karya-ivory','limena-karya-stacked-ivory.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 6b) Limena Karya Stacked Warm Stone -->
+          <div class="logo-card">
+            <div class="logo-stage stone">
+              <svg id="svg-karya-stone" xmlns="http://www.w3.org/2000/svg" width="220" height="150" viewBox="0 0 240 164" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Limena Karya Stacked Warm Stone">
+                <g transform="translate(80, 6) scale(0.8)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="none" stroke="#141414" stroke-width="5"/>
+                  <path d="M45 76 L45 48 C45 32 57 22 71 22" fill="none" stroke="#141414" stroke-width="4.2"/>
+                  <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+                </g>
+                <text x="120" y="114" text-anchor="middle" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="28" letter-spacing="5">LIMENA</text>
+                <line x1="74" y1="127" x2="166" y2="127" stroke="#6B1D2A" stroke-width="1.2"/>
+                <text x="120" y="148" text-anchor="middle" fill="#141414" font-family="-apple-system, Arial, sans-serif" font-size="13" letter-spacing="5.4">KARYA</text>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">6b. Limena Karya — Stacked (Warm Stone)</span><span class="logo-card-file">limena-karya-stacked-stone.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-karya-stone','limena-karya-stacked-stone.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 7) Limena Karya Horizontal -->
+          <div class="logo-card">
+            <div class="logo-stage ivory">
+              <svg id="svg-karya-h" xmlns="http://www.w3.org/2000/svg" width="330" height="104" viewBox="0 0 380 120" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Limena Karya Horizontal">
+                <g transform="translate(8, 12)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="none" stroke="#141414" stroke-width="5"/>
+                  <path d="M45 76 L45 48 C45 32 57 22 71 22" fill="none" stroke="#141414" stroke-width="4.2"/>
+                  <polygon points="76,13 86,23 76,33 66,23" fill="#6B1D2A"/>
+                </g>
+                <text x="118" y="64" fill="#141414" font-family="Georgia, 'Palatino Linotype', serif" font-size="42" letter-spacing="6.5">LIMENA</text>
+                <line x1="120" y1="77" x2="352" y2="77" stroke="#6B1D2A" stroke-width="1.2"/>
+                <text x="120" y="99" fill="#5C5855" font-family="-apple-system, Arial, sans-serif" font-size="14" letter-spacing="6.4">KARYA</text>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">7. Limena Karya — Horizontal</span><span class="logo-card-file">limena-karya-horizontal.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-karya-h','limena-karya-horizontal.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 9a) Monokrom Hitam 100% -->
+          <div class="logo-card">
+            <div class="logo-stage white">
+              <svg id="svg-mono-black" xmlns="http://www.w3.org/2000/svg" width="300" height="94" viewBox="0 0 360 112" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Monokrom Hitam 100%">
+                <g transform="translate(8, 11)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#000000"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#000000"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#000000"/>
+                </g>
+                <text x="118" y="67" fill="#000000" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+                <line x1="120" y1="81" x2="342" y2="81" stroke="#000000" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">9a. Monokrom Cetak — Hitam 100%</span><span class="logo-card-file">limena-monochrome-black.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-mono-black','limena-monochrome-black.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+          <!-- 9b) Monokrom Putih 100% -->
+          <div class="logo-card">
+            <div class="logo-stage obsidian">
+              <svg id="svg-mono-white" xmlns="http://www.w3.org/2000/svg" width="300" height="94" viewBox="0 0 360 112" style="display:block; flex-shrink:0; max-width:100%; height:auto;" aria-label="Monokrom Putih 100%">
+                <g transform="translate(8, 11)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#FFFFFF"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#FFFFFF"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#FFFFFF"/>
+                </g>
+                <text x="118" y="67" fill="#FFFFFF" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+                <line x1="120" y1="81" x2="342" y2="81" stroke="#FFFFFF" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="logo-card-foot">
+              <div><span class="logo-card-title">9b. Monokrom Cetak — Putih 100%</span><span class="logo-card-file">limena-monochrome-white.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-mono-white','limena-monochrome-white.svg')">Unduh SVG</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 8) Monogram & Ikon Sosial Media -->
+        <h3 class="sub-h">8. Monogram, Avatar Sosial Media, Favicon &amp; Cap Punggung</h3>
+        <div class="icon-row">
+          <div class="icon-card">
+            <div class="icon-stage">
+              <svg id="svg-avatar-circle" xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Avatar Bulat Limena">
+                <circle cx="50" cy="50" r="49" fill="#141414"/>
+                <g transform="translate(18, 17) scale(0.64)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#F7F5F0"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+              </svg>
+            </div>
+            <div class="icon-meta">
+              <div><span class="logo-card-title">Avatar 1:1</span><span class="logo-card-file">limena-avatar.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-avatar-circle','limena-avatar.svg')">SVG</button>
+            </div>
+          </div>
+
+          <div class="icon-card">
+            <div class="icon-stage">
+              <svg id="svg-app-icon" xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Ikon Persegi Limena">
+                <rect x="2" y="2" width="96" height="96" rx="16" fill="#6B1D2A"/>
+                <g transform="translate(18, 17) scale(0.64)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#F7F5F0"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#141414"/>
+                </g>
+              </svg>
+            </div>
+            <div class="icon-meta">
+              <div><span class="logo-card-title">Ikon Persegi</span><span class="logo-card-file">limena-icon.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-app-icon','limena-icon.svg')">SVG</button>
+            </div>
+          </div>
+
+          <div class="icon-card">
+            <div class="icon-stage" style="gap:1.25rem;">
+              <svg id="svg-favicon-32" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Favicon 32px">
+                <rect width="100" height="100" rx="10" fill="#141414"/>
+                <path d="M22 18 L38 12 L38 72 L82 72 L82 84 L22 84 Z" fill="#F7F5F0"/>
+                <polygon points="72,18 84,30 72,42 60,30" fill="#6B1D2A"/>
+              </svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Favicon 16px">
+                <rect width="100" height="100" rx="10" fill="#141414"/>
+                <path d="M22 18 L38 12 L38 72 L82 72 L82 84 L22 84 Z" fill="#F7F5F0"/>
+                <polygon points="72,18 84,30 72,42 60,30" fill="#6B1D2A"/>
+              </svg>
+            </div>
+            <div class="icon-meta">
+              <div><span class="logo-card-title">Favicon 32/16px</span><span class="logo-card-file">limena-favicon.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-favicon-32','limena-favicon.svg')">SVG</button>
+            </div>
+          </div>
+
+          <div class="icon-card">
+            <div class="icon-stage">
+              <svg id="svg-monogram" xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 100 100" style="display:block; flex-shrink:0;" aria-label="Stempel Punggung Buku">
+                <rect x="4" y="4" width="92" height="92" fill="none" stroke="#141414" stroke-width="2.5"/>
+                <g transform="translate(15, 14) scale(0.7)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+              </svg>
+            </div>
+            <div class="icon-meta">
+              <div><span class="logo-card-title">Cap Punggung</span><span class="logo-card-file">limena-monogram.svg</span></div>
+              <button class="btn-flat" onclick="downloadLogo('svg-monogram','limena-monogram.svg')">SVG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.3 PENGUJI UKURAN MINIMUM & LATAR -->
+        <h3 class="sub-h">3.3 Penguji Ukuran Minimum &amp; Latar Belakang</h3>
+        <div class="plate">
+          <div class="tester-stage" id="testerStage" style="background:#F7F5F0;">
+            <svg id="testerSvg" xmlns="http://www.w3.org/2000/svg" width="220" height="70" viewBox="0 0 360 112" style="display:block; flex-shrink:0;" aria-label="Pratinjau Penguji Ukuran Logo">
+              <g transform="translate(8, 11)">
+                <path id="t-mark-1" d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+                <path id="t-mark-2" d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+                <polygon id="t-dot" points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+              </g>
+              <text id="t-text" x="118" y="67" fill="#141414" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+              <line id="t-line" x1="120" y1="81" x2="342" y2="81" stroke="#6B1D2A" stroke-width="2.2"/>
+            </svg>
+          </div>
+          <div class="tester-controls">
+            <div class="toolbar">
+              <button class="btn-flat active" onclick="setTesterBg('#F7F5F0','#141414','#6B1D2A',this)">Paper Ivory</button>
+              <button class="btn-flat" onclick="setTesterBg('#141414','#F7F5F0','#6B1D2A',this)">Obsidian</button>
+              <button class="btn-flat" onclick="setTesterBg('#6B1D2A','#F7F5F0','#141414',this)">Maroon</button>
+              <button class="btn-flat" onclick="setTesterBg('#E8E3DA','#141414','#6B1D2A',this)">Warm Stone</button>
+            </div>
+            <div class="slider-wrap">
+              <span>Lebar: <strong id="testerVal">220 px</strong></span>
+              <input type="range" min="110" max="340" value="220" oninput="setTesterSize(this.value)"/>
+              <span style="color:var(--slate);">Min cetak: 18 mm (wordmark) · 6 mm (ikon)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.4 DO & DON'T VISUAL -->
+        <h3 class="sub-h">3.4 Penggunaan Benar &amp; Larangan Visual (Do’s &amp; Don’ts)</h3>
+        <div class="dd-grid">
+          <div class="dd-card">
+            <div class="dd-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="136" height="42" viewBox="0 0 360 112" style="display:block; flex-shrink:0;">
+                <g transform="translate(8,11)"><path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/><path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/><polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/></g>
+                <text x="118" y="67" fill="#141414" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-ok">✔ Benar</span>
+            <p>Proporsi asli, warna resmi, dan ruang aman 1u terjaga.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="146" height="36" viewBox="0 0 360 112" style="display:block; flex-shrink:0; transform:scale(1.25,0.62);">
+                <g transform="translate(8,11)"><path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/><polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/></g>
+                <text x="118" y="67" fill="#141414" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Jangan Distorsi</span>
+            <p>Dilarang menarik atau memipihkan rasio logo.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="128" height="40" viewBox="0 0 360 112" style="display:block; flex-shrink:0; transform:rotate(-16deg);">
+                <g transform="translate(8,11)"><path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/><polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/></g>
+                <text x="118" y="67" fill="#141414" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Jangan Putar</span>
+            <p>Dilarang memiringkan atau memutar logo secara acak.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage" style="background:#FFFFFF;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="132" height="40" viewBox="0 0 360 112" style="display:block; flex-shrink:0; filter:drop-shadow(5px 6px 4px rgba(0,0,0,0.55));">
+                <g transform="translate(8,11)"><path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/><polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/></g>
+                <text x="118" y="67" fill="#141414" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Drop Shadow</span>
+            <p>Dilarang memberi bayangan jatuh tebal atau efek bevel.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage" style="background:#00E5FF;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="132" height="40" viewBox="0 0 360 112" style="display:block; flex-shrink:0;">
+                <g transform="translate(8,11)"><path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#39FF14"/><polygon points="76,12 87,23 76,34 65,23" fill="#FF00AA"/></g>
+                <text x="118" y="67" fill="#FF00AA" font-family="Georgia, serif" font-size="44" letter-spacing="7">LIMENA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Warna Liar</span>
+            <p>Dilarang memakai warna neon di luar palet resmi.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage" style="padding:0;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="190" height="96" viewBox="0 0 260 96" style="display:block; flex-shrink:0;">
+                <rect x="0" y="0" width="260" height="96" fill="#E8E3DA"/>
+                <text x="12" y="42" fill="#141414" font-family="Georgia, serif" font-size="44" letter-spacing="5">LIMENA</text>
+                <text x="8" y="76" fill="#5C5855" font-family="Arial, sans-serif" font-size="14">Teks menempel terlalu rapat!</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Clear Space Sesak</span>
+            <p>Jangan menempelkan teks atau tepi potong ke logo.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="150" height="60" viewBox="0 0 260 100" style="display:block; flex-shrink:0;">
+                <text x="130" y="42" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="22" letter-spacing="4">LIMENA</text>
+                <text x="130" y="80" text-anchor="middle" fill="#6B1D2A" font-family="Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="2">PUSTAKA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Proporsi Sub-Label</span>
+            <p>Sub-label tidak boleh lebih besar dari wordmark LIMENA.</p>
+          </div>
+
+          <div class="dd-card">
+            <div class="dd-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="156" height="58" viewBox="0 0 260 96" style="display:block; flex-shrink:0;">
+                <text x="130" y="40" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="28" letter-spacing="5">LIMENA</text>
+                <text x="130" y="70" text-anchor="middle" fill="#6B1D2A" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">PUSTAKA KARYA</text>
+              </svg>
+            </div>
+            <span class="dd-tag dd-no">✘ Gabung Imprint</span>
+            <p>Jangan menggabungkan kedua label dalam satu lockup.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 04 — SISTEM WARNA & RASIO PROPORSI
+           ================================================================= -->
+      <section class="chapter" id="bab-04">
+        <div class="ch-head">
+          <div class="ch-num">04</div>
+          <div>
+            <span class="ch-kicker">Palet Resmi &amp; WCAG 2.1</span>
+            <h2 class="ch-title">Sistem Warna &amp; Rasio Proporsi</h2>
+            <p class="ch-lead">Klik kartu warna untuk menyalin kode HEX secara cepat. Matriks kontras WCAG 2.1 di bawah dihitung otomatis oleh JavaScript luring.</p>
+          </div>
+        </div>
+
+        <div class="swatch-grid" id="swatchGrid"></div>
+
+        <div class="ratio-grid">
+          <div class="ratio-card">
+            <span class="meta-k">Proporsi 60 / 30 / 10 · Limena Pustaka</span>
+            <div class="ratio-bar">
+              <div style="width:60%; background:#141414;"></div>
+              <div style="width:30%; background:#F7F5F0;"></div>
+              <div style="width:10%; background:#6B1D2A;"></div>
+            </div>
+            <div class="ratio-leg">60% Obsidian (#141414) · 30% Paper Ivory (#F7F5F0) · 10% Maroon (#6B1D2A)</div>
+          </div>
+          <div class="ratio-card">
+            <span class="meta-k">Proporsi 60 / 30 / 10 · Limena Karya</span>
+            <div class="ratio-bar">
+              <div style="width:60%; background:#F7F5F0;"></div>
+              <div style="width:30%; background:#141414;"></div>
+              <div style="width:10%; background:#6B1D2A;"></div>
+            </div>
+            <div class="ratio-leg">60% Paper Ivory (#F7F5F0) · 30% Obsidian (#141414) · 10% Maroon (#6B1D2A)</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ed-table">
+            <thead>
+              <tr><th>Pasangan Warna</th><th>Contoh</th><th>Rasio</th><th>Status</th><th>Rekomendasi</th></tr>
+            </thead>
+            <tbody id="wcagBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 05 — TIPOGRAFI & HIERARKI
+           ================================================================= -->
+      <section class="chapter" id="bab-05">
+        <div class="ch-head">
+          <div class="ch-num">05</div>
+          <div>
+            <span class="ch-kicker">Font Sistem Offline</span>
+            <h2 class="ch-title">Tipografi &amp; Hierarki</h2>
+            <p class="ch-lead">Maksimal dua keluarga huruf per media: Serif editorial untuk nama merek/judul dan Sans-serif bersih untuk teks tubuh serta metadata.</p>
+          </div>
+        </div>
+
+        <div class="type-pair">
+          <div class="type-card">
+            <span class="meta-k">Serif Editorial (Display &amp; Judul)</span>
+            <div class="type-glyph" style="font-family:var(--font-serif);">Aa Bb</div>
+            <p style="font-size:0.82rem; color:var(--slate);">Stack: <code>Georgia, 'Palatino Linotype', 'Book Antiqua', serif</code></p>
+          </div>
+          <div class="type-card">
+            <span class="meta-k">Sans-Serif Bersih (Body &amp; Metadata)</span>
+            <div class="type-glyph" style="font-family:var(--font-sans);">Aa Bb</div>
+            <p style="font-size:0.82rem; color:var(--slate);">Stack: <code>-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif</code></p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ed-table">
+            <thead><tr><th>Tingkat</th><th>Aturan Tipografi</th><th>Pratinjau</th></tr></thead>
+            <tbody>
+              <tr><td class="col-key">Display (LIMENA)</td><td>Serif · Kapital penuh · Tracking <code>+0.14em</code></td><td style="font-family:var(--font-serif); font-size:1.3rem; letter-spacing:0.14em;">LIMENA</td></tr>
+              <tr><td class="col-key">Sub-Label Imprint</td><td>Sans · 60–65% ukuran induk · Tracking <code>+0.22em</code></td><td style="font-size:0.82rem; letter-spacing:0.22em; color:var(--maroon); font-weight:600;">PUSTAKA / KARYA</td></tr>
+              <tr><td class="col-key">H1 / Judul Bab</td><td>Serif · Regular · Line-height <code>1.2</code></td><td style="font-family:var(--font-serif); font-size:1.25rem;">Ruang Ambang Kesadaran</td></tr>
+              <tr><td class="col-key">H2 / Subjudul</td><td>Sans · Semi-bold · 14–16 px · Tracking <code>+0.12em</code></td><td style="font-size:0.78rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;">Bagian Pertama</td></tr>
+              <tr><td class="col-key">Body Text</td><td>Sans · 15–16 px (10–11 pt cetak) · LH <code>1.65</code></td><td style="font-size:0.88rem;">Kejernihan bahasa membantu pembaca memahami gagasan inti.</td></tr>
+              <tr><td class="col-key">Caption / Colophon Meta</td><td>Monospace / Sans · 11–12 px · Warm Slate</td><td style="font-family:var(--font-mono); font-size:0.74rem; color:var(--slate);">Surabaya · 2026 · 140 &times; 210 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 06 — SISTEM ALAMAT RESMI 4 TINGKAT
+           ================================================================= -->
+      <section class="chapter" id="bab-06">
+        <div class="ch-head">
+          <div class="ch-num">06</div>
+          <div>
+            <span class="ch-kicker">Hierarki Domisili &amp; Privasi</span>
+            <h2 class="ch-title">Sistem Alamat Resmi 4 Tingkat</h2>
+            <p class="ch-lead">Tidak semua kanal wajib menampilkan alamat lengkap. Pilih tingkat alamat sesuai ruang tata letak dan kebutuhan hukum.</p>
+          </div>
+        </div>
+
+        <div class="addr-filter-bar">
+          <button class="btn-flat active" onclick="filterAddr('all', this)">Semua</button>
+          <button class="btn-flat" onclick="filterAddr('buku', this)">Sampul &amp; Buku</button>
+          <button class="btn-flat" onclick="filterAddr('digital', this)">Digital &amp; Sosial Media</button>
+          <button class="btn-flat" onclick="filterAddr('legal', this)">Surat-Menyurat &amp; Legal</button>
+        </div>
+
+        <div class="addr-list" id="addrList">
+          <div class="addr-row" data-cat="buku digital">
+            <div><span class="addr-tier">Tingkat 1 · Ringkas</span><div class="addr-scope">Sampul &amp; Punggung</div></div>
+            <div><div class="addr-text">Surabaya</div><div class="addr-desc">Untuk atribusi lokasi super ringkas pada sampul belakang atau bio profil.</div></div>
+            <button class="btn-flat" onclick="copyText('Surabaya','Alamat Tingkat 1 disalin')">Salin</button>
+          </div>
+          <div class="addr-row" data-cat="buku digital">
+            <div><span class="addr-tier">Tingkat 2 · Nasional</span><div class="addr-scope">Kolofon &amp; Footer Ringkas</div></div>
+            <div><div class="addr-text">Surabaya, Jawa Timur, Indonesia</div><div class="addr-desc">Untuk footer situs web, katalog publik, dan baris kota pada kolofon ringkas.</div></div>
+            <button class="btn-flat" onclick="copyText('Surabaya, Jawa Timur, Indonesia','Alamat Tingkat 2 disalin')">Salin</button>
+          </div>
+          <div class="addr-row" data-cat="digital legal">
+            <div><span class="addr-tier">Tingkat 3 · Administratif</span><div class="addr-scope">Domisili Administratif</div></div>
+            <div><div class="addr-text">Kedurus, Kec. Karangpilang, Surabaya 60223</div><div class="addr-desc">Untuk tanda tangan email, halaman kontak publik, dan profil perusahaan ringkas.</div></div>
+            <button class="btn-flat" onclick="copyText('Kedurus, Kec. Karangpilang, Surabaya 60223','Alamat Tingkat 3 disalin')">Salin</button>
+          </div>
+          <div class="addr-row" data-cat="legal">
+            <div><span class="addr-tier">Tingkat 4 · Lengkap</span><div class="addr-scope">Legal, NPWP &amp; Pengiriman</div></div>
+            <div><div class="addr-text">Perumahan Gunung Sari Indah Blok. J No.9, Kedurus, Kec. Karangpilang, Surabaya, Jawa Timur 60223, Indonesia</div><div class="addr-desc">Wajib untuk kontrak penulis, surat-menyurat resmi, NPWP, label pengiriman, ISBN, dan data master <strong>Naskah Studio</strong>.</div></div>
+            <button class="btn-flat" onclick="copyText('Perumahan Gunung Sari Indah Blok. J No.9, Kedurus, Kec. Karangpilang, Surabaya, Jawa Timur 60223, Indonesia','Alamat Tingkat 4 disalin')">Salin</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 07 — BLUEPRINT ANATOMI PUNGGUNG BUKU (VEKTOR DATAR)
+           ================================================================= -->
+      <section class="chapter" id="bab-07">
+        <div class="ch-head">
+          <div class="ch-num">07</div>
+          <div>
+            <span class="ch-kicker">Spesifikasi Cetak · 2D Datar</span>
+            <h2 class="ch-title">Blueprint Anatomi Punggung Buku</h2>
+            <p class="ch-lead">Seluruh blueprint di bawah ini bersifat vektor datar (tanpa efek 3D dan tanpa kalkulator interaktif) dengan simbol asli <strong>Gerbang Menara Nalar</strong> di zona bawah.</p>
+          </div>
+        </div>
+
+        <div class="spine-grid">
+          <!-- Kelas < 6 mm -->
+          <div class="spine-card">
+            <div class="spine-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="120" height="270" viewBox="0 0 120 270" style="display:block; flex-shrink:0;" aria-label="Blueprint punggung kurang dari 6 mm">
+                <line x1="48" y1="14" x2="72" y2="14" stroke="#5C5855" stroke-width="1"/>
+                <text x="60" y="10" text-anchor="middle" fill="#141414" font-family="ui-monospace, monospace" font-size="8">&lt; 6 mm</text>
+                <rect x="48" y="24" width="24" height="232" fill="#141414"/>
+                <rect x="48" y="218" width="24" height="38" fill="#6B1D2A"/>
+                <line x1="34" y1="24" x2="44" y2="24" stroke="#6B1D2A" stroke-width="0.8"/>
+                <line x1="34" y1="256" x2="44" y2="256" stroke="#6B1D2A" stroke-width="0.8"/>
+                <text x="30" y="140" text-anchor="end" fill="#5C5855" font-family="ui-monospace, monospace" font-size="7.5">POLOS</text>
+              </svg>
+            </div>
+            <h4>&lt; 6 mm · Tipis / Buklet</h4>
+            <p>Kosong tanpa teks untuk mencegah teks meleset ke sampul depan atau belakang saat penjilidan lem panas.</p>
+          </div>
+
+          <!-- Kelas 6–10 mm -->
+          <div class="spine-card">
+            <div class="spine-stage">
+              <svg xmlns="http://www.w3.org/2000/svg" width="140" height="270" viewBox="0 0 140 270" style="display:block; flex-shrink:0;" aria-label="Blueprint punggung 6 sampai 10 mm">
+                <line x1="50" y1="14" x2="90" y2="14" stroke="#5C5855" stroke-width="1"/>
+                <text x="70" y="10" text-anchor="middle" fill="#141414" font-family="ui-monospace, monospace" font-size="8">6–10 mm</text>
+                <rect x="50" y="24" width="40" height="232" fill="#F7F5F0" stroke="#141414" stroke-width="1"/>
+                <text transform="translate(70,118) rotate(90)" text-anchor="middle" dominant-baseline="middle" fill="#141414" font-family="Georgia, serif" font-size="9" letter-spacing="1.2">JUDUL RINGKAS</text>
+                <line x1="56" y1="204" x2="84" y2="204" stroke="#6B1D2A" stroke-width="1.2"/>
+                <g transform="translate(58, 214) scale(0.24)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#141414"/>
+                  <path d="M44 76 L44 48 C44 31 57 19 72 19 L72 32 C63 32 57 38 57 48 L57 76 Z" fill="#141414"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+              </svg>
+            </div>
+            <h4>6–10 mm · Ringkas</h4>
+            <p>Maksimal 1 baris judul singkat (arah atas ke bawah) ditambah monogram ikon <strong>Gerbang Menara Nalar</strong> di kaki.</p>
+          </div>
+
+          <!-- Kelas >= 10 mm -->
+          <div class="spine-card">
+            <div class="spine-stage" style="gap:1.15rem;">
+              <!-- Pustaka -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="66" height="270" viewBox="0 0 66 270" style="display:block; flex-shrink:0;" aria-label="Blueprint Pustaka >= 10 mm">
+                <text x="33" y="10" text-anchor="middle" fill="#141414" font-family="ui-monospace, monospace" font-size="7.5">PUSTAKA</text>
+                <rect x="6" y="24" width="54" height="232" fill="#141414"/>
+                <rect x="6" y="198" width="54" height="58" fill="#6B1D2A"/>
+                <text transform="translate(33,110) rotate(90)" text-anchor="middle" dominant-baseline="middle">
+                  <tspan fill="#F7F5F0" font-family="Georgia, serif" font-size="8.5" letter-spacing="0.8">JUDUL BUKU</tspan>
+                  <tspan fill="#D8D2C8" font-family="Arial, sans-serif" font-size="6.8"> · PENULIS</tspan>
+                </text>
+                <g transform="translate(22, 206) scale(0.22)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="#F7F5F0"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#141414"/>
+                </g>
+                <text x="33" y="238" text-anchor="middle" fill="#F7F5F0" font-family="Georgia, serif" font-size="7" letter-spacing="1.1">LIMENA</text>
+                <text x="33" y="248" text-anchor="middle" fill="#F7F5F0" font-family="Arial, sans-serif" font-size="4.6" letter-spacing="1.3">PUSTAKA</text>
+              </svg>
+              <!-- Karya -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="66" height="270" viewBox="0 0 66 270" style="display:block; flex-shrink:0;" aria-label="Blueprint Karya >= 10 mm">
+                <text x="33" y="10" text-anchor="middle" fill="#141414" font-family="ui-monospace, monospace" font-size="7.5">KARYA</text>
+                <rect x="6" y="24" width="54" height="232" fill="#F7F5F0" stroke="#141414" stroke-width="1"/>
+                <line x1="12" y1="198" x2="54" y2="198" stroke="#6B1D2A" stroke-width="1.4"/>
+                <text transform="translate(33,110) rotate(90)" text-anchor="middle" dominant-baseline="middle">
+                  <tspan fill="#141414" font-family="Georgia, serif" font-size="8.5" letter-spacing="0.8">JUDUL BUKU</tspan>
+                  <tspan fill="#5C5855" font-family="Arial, sans-serif" font-size="6.8"> · PENULIS</tspan>
+                </text>
+                <g transform="translate(22, 206) scale(0.22)">
+                  <path d="M16 14 L32 7 L32 76 L88 76 L88 89 L16 89 Z" fill="none" stroke="#141414" stroke-width="6"/>
+                  <polygon points="76,12 87,23 76,34 65,23" fill="#6B1D2A"/>
+                </g>
+                <text x="33" y="238" text-anchor="middle" fill="#141414" font-family="Georgia, serif" font-size="7" letter-spacing="1.1">LIMENA</text>
+                <text x="33" y="248" text-anchor="middle" fill="#6B1D2A" font-family="Arial, sans-serif" font-size="4.6" letter-spacing="1.3">KARYA</text>
+              </svg>
+            </div>
+            <h4>&ge; 10 mm · Standar Penuh</h4>
+            <p>Judul &amp; penulis (top-to-bottom) serta blok logo kompak <strong>Limena Pustaka</strong> atau <strong>Limena Karya</strong> terkunci di zona bawah.</p>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <span class="meta-k" style="color:var(--maroon); margin-bottom:0.35rem;">Rumus Estimasi Ketebalan Punggung (Statis)</span>
+          <span class="formula-eq">Tebal (mm) = (Jumlah Halaman &divide; 2) &times; Ketebalan per Lembar + (2 &times; Tebal Karton Sampul)</span>
+          <p style="font-size:0.82rem; color:var(--slate);">
+            Acuan caliper: <strong>Bookpaper 57 gsm</strong> &approx; 0,075 mm · <strong>HVS 70–80 gsm</strong> &approx; 0,095–0,105 mm · <strong>Art Carton sampul</strong> &approx; 0,25–0,30 mm. Konfirmasi akhir wajib lewat <em>dummy</em> cetak percetakan.
+          </p>
+        </div>
+
+        <div class="rules-2col">
+          <div class="rule-box do">
+            <span class="dd-tag dd-ok">✔ Aturan Wajib</span>
+            <ul>
+              <li>Orientasi teks selalu atas ke bawah (<em>top-to-bottom</em>).</li>
+              <li>Margin kepala &amp; kaki &ge; 12 mm; area aman engsel kiri/kanan 1,5–2 mm.</li>
+              <li>Kunci posisi logo di kaki agar sejajar rapi di rak buku.</li>
+            </ul>
+          </div>
+          <div class="rule-box dont">
+            <span class="dd-tag dd-no">✘ Larangan</span>
+            <ul>
+              <li>Dilarang mencantumkan alamat, URL, atau ISBN pada punggung buku.</li>
+              <li>Dilarang memutar arah teks secara acak antar judul.</li>
+              <li>Dilarang menambahkan drop shadow atau efek 3D.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 08 — SUARA & GAYA BAHASA
+           ================================================================= -->
+      <section class="chapter" id="bab-08">
+        <div class="ch-head">
+          <div class="ch-num">08</div>
+          <div>
+            <span class="ch-kicker">Komunikasi Verbal</span>
+            <h2 class="ch-title">Suara &amp; Gaya Bahasa (Tone of Voice)</h2>
+            <p class="ch-lead">Jernih, tenang, membumi, dan bebas dari <em>hype</em> pemasaran berlebihan.</p>
+          </div>
+        </div>
+
+        <div class="voice-grid">
+          <div class="voice-card">
+            <span class="meta-k" style="color:var(--maroon);">Limena Pustaka</span>
+            <blockquote class="voice-quote">“Memahami cara kerja pikiran bukan untuk mengendalikan semua hal, melainkan berhenti terseret oleh pola yang tidak kita sadari.”</blockquote>
+          </div>
+          <div class="voice-card">
+            <span class="meta-k" style="color:var(--maroon);">Limena Karya</span>
+            <blockquote class="voice-quote">“Naskah Anda layak terbaca dengan standar penyuntingan, tata letak, dan distribusi yang terukur. Kami mendampingi prosesnya hingga siap cetak.”</blockquote>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="ed-table">
+            <thead><tr><th>Konteks</th><th>✘ Hindari</th><th>✔ Gunakan</th></tr></thead>
+            <tbody>
+              <tr><td class="col-key">Janji Buku</td><td>“100% langsung sembuh &amp; kaya dalam 7 hari!”</td><td>“Menawarkan kerangka praktis untuk meninjau ulang kebiasaan harian.”</td></tr>
+              <tr><td class="col-key">Layanan Penulis</td><td>“Kirim naskah hari ini, dijamin best seller!”</td><td>“Tahap penyuntingan, tata letak, dan jadwal cetak disepakati tertulis.”</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 09 — TATA KELOLA KOLOFON & NASKAH STUDIO
+           ================================================================= -->
+      <section class="chapter" id="bab-09">
+        <div class="ch-head">
+          <div class="ch-num">09</div>
+          <div>
+            <span class="ch-kicker">Kebijakan Terpusat</span>
+            <h2 class="ch-title">Tata Kelola Kolofon &amp; Naskah Studio</h2>
+            <p class="ch-lead">Pedoman ini tidak menyediakan generator kolofon. Seluruh halaman hak cipta dan kolofon dibuat terpusat melalui aplikasi <strong>Naskah Studio</strong>.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Kebijakan Tunggal:</strong> Kolofon digenerate melalui aplikasi <strong>Naskah Studio</strong> menggunakan parameter identitas baku di bawah ini agar selalu sinkron dengan metadata ISBN dan kontrak penerbitan.
+        </div>
+
+        <div class="table-wrap">
+          <table class="ed-table">
+            <thead><tr><th>Parameter Baku</th><th>Nilai untuk Naskah Studio</th></tr></thead>
+            <tbody>
+              <tr><td class="col-key">Entitas Hukum</td><td>PT Lintas Menara Nalar</td></tr>
+              <tr><td class="col-key">Pilihan Imprint</td><td><code>Limena Pustaka</code> atau <code>Limena Karya</code> (terkunci 2 pilihan)</td></tr>
+              <tr><td class="col-key">Tingkat Alamat</td><td>Tingkat 4 (Lengkap) untuk ISBN/hukum · Tingkat 2 (<code>Surabaya, Jawa Timur, Indonesia</code>) untuk baris kota ringkas</td></tr>
+              <tr><td class="col-key">Palet Kolofon</td><td>Obsidian (<code>#141414</code>) &amp; Warm Slate (<code>#5C5855</code>) di atas putih/ivory</td></tr>
+              <tr><td class="col-key">Hierarki Tipografi</td><td>Serif untuk judul buku; Sans-serif bersih untuk rincian hak cipta &amp; teknis</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">Checklist Pra-Cetak Statis</h3>
+        <div class="table-wrap">
+          <table class="ed-table">
+            <tbody>
+              <tr><td class="chk-col">□</td><td>Imprint terkunci hanya <strong>Limena Pustaka</strong> atau <strong>Limena Karya</strong>.</td></tr>
+              <tr><td class="chk-col">□</td><td>Logo menggunakan file SVG resmi dengan ruang aman 1u dan ukuran minimum terpenuhi.</td></tr>
+              <tr><td class="chk-col">□</td><td>Kolofon telah digenerate dari aplikasi <strong>Naskah Studio</strong> dengan alamat Tingkat 4 resmi.</td></tr>
+              <tr><td class="chk-col">□</td><td>Tebal punggung buku telah dikonfirmasi melalui <em>dummy</em> cetak percetakan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAB 10 — PEMISAHAN OPERASIONAL & ASET CETAK
+           ================================================================= -->
+      <section class="chapter" id="bab-10">
+        <div class="ch-head">
+          <div class="ch-num">10</div>
+          <div>
+            <span class="ch-kicker">Tata Kelola Distribusi</span>
+            <h2 class="ch-title">Pemisahan Operasional &amp; Aset Cetak</h2>
+            <p class="ch-lead">Aturan pemisahan etalase publik dan standar format berkas serah terima produksi.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="grid-3-cell">
+            <span class="idx-label">KANAL</span>
+            <h3>Pemisahan Etalase</h3>
+            <p>Hindari mempromosikan paket jasa <em>Limena Karya</em> dengan gaya iklan komersial di etalase utama yang sedang membahas buku kurasi <em>Limena Pustaka</em>.</p>
+          </div>
+          <div class="grid-3-cell">
+            <span class="idx-label">SERAH TERIMA</span>
+            <h3>Format File Resmi</h3>
+            <p>Digital: <code>SVG</code> mandiri &amp; <code>RGB PNG</code>. Cetak: <code>PDF/X-1a</code> mode warna <code>CMYK</code> dengan <em>bleed</em> 3 mm.</p>
+          </div>
+          <div class="grid-3-cell">
+            <span class="idx-label">DISTRIBUSI</span>
+            <h3>Audit Akhir</h3>
+            <p>Periksa ejaan nama badan hukum, tingkat alamat sesuai kanal, konsistensi warna Maroon <code>#6B1D2A</code>, dan kelengkapan barcode sampul belakang.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <div>PT Lintas Menara Nalar · Limena Pustaka &amp; Limena Karya</div>
+        <div>Surabaya, Jawa Timur, Indonesia · Edisi 01 (2026)</div>
+      </footer>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Berhasil disalin</div>
+
+  <script>
+    /* =========================================================================
+       DATA WARNA & WCAG 2.1
+       ========================================================================= */
+    const PALETTE = [
+      { name: 'Limena Obsidian', role: 'Tinta utama, sampul gelap Pustaka, wordmark.', hex: '#141414', rgb: '20, 20, 20', cmyk: '0, 0, 0, 92' },
+      { name: 'Limena Maroon', role: 'Aksen identitas utama & titik nalar.', hex: '#6B1D2A', rgb: '107, 29, 42', cmyk: '0, 73, 61, 58' },
+      { name: 'Deep Burgundy', role: 'Aksen sekunder kedalaman & hover.', hex: '#4A121C', rgb: '74, 18, 28', cmyk: '0, 76, 62, 71' },
+      { name: 'Paper Ivory', role: 'Latar baca utama & sampul dasar Karya.', hex: '#F7F5F0', rgb: '247, 245, 240', cmyk: '0, 1, 3, 3' },
+      { name: 'Warm Stone', role: 'Permukaan sekunder & header tabel.', hex: '#E8E3DA', rgb: '232, 227, 218', cmyk: '0, 2, 6, 9' },
+      { name: 'Warm Slate', role: 'Teks sekunder, caption & metadata.', hex: '#5C5855', rgb: '92, 88, 85', cmyk: '0, 4, 8, 64' }
+    ];
+
+    const WCAG_PAIRS = [
+      ['#F7F5F0', '#141414', 'Ivory di atas Obsidian', 'Teks utama sampul gelap Pustaka'],
+      ['#F7F5F0', '#6B1D2A', 'Ivory di atas Maroon', 'Pita kaki punggung buku'],
+      ['#141414', '#F7F5F0', 'Obsidian di atas Ivory', 'Teks utama sampul terang & Karya'],
+      ['#6B1D2A', '#F7F5F0', 'Maroon di atas Ivory', 'Nomor bab & aksen label'],
+      ['#5C5855', '#F7F5F0', 'Slate di atas Ivory', 'Caption & metadata cetak'],
+      ['#6B1D2A', '#141414', 'Maroon di atas Obsidian', 'Hindari untuk teks kecil']
+    ];
+
+    /* Toast & Copy */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+    function copyText(text, msg) {
+      const done = () => showToast(msg || 'Disalin');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else { fallbackCopy(text, done); }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    /* Drawer Mobile & Scroll Spy */
+    function toggleDrawer(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('backdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('open', open);
+    }
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+    const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+    window.addEventListener('scroll', () => {
+      let current = chapters[0].id;
+      for (const ch of chapters) {
+        if (ch.getBoundingClientRect().top <= 160) current = ch.id;
+      }
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+    }, { passive: true });
+
+    /* Toggle Grid & Clear Space */
+    function toggleLayer(id, btn) {
+      const layer = document.getElementById(id);
+      const isHidden = layer.getAttribute('opacity') === '0';
+      layer.setAttribute('opacity', isHidden ? '1' : '0');
+      btn.classList.toggle('active', isHidden);
+    }
+
+    /* Download SVG via XMLSerializer + Blob */
+    function downloadLogo(svgId, filename) {
+      const node = document.getElementById(svgId);
+      if (!node) return;
+      const clone = node.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const serializer = new XMLSerializer();
+      const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Mengunduh ' + filename);
+    }
+
+    /* Penguji Ukuran Minimum & Latar */
+    function setTesterBg(bg, ink, accent, btn) {
+      document.getElementById('testerStage').style.background = bg;
+      document.getElementById('t-mark-1').setAttribute('fill', ink);
+      document.getElementById('t-mark-2').setAttribute('fill', ink);
+      document.getElementById('t-text').setAttribute('fill', ink);
+      document.getElementById('t-dot').setAttribute('fill', accent);
+      document.getElementById('t-line').setAttribute('stroke', accent);
+      btn.parentElement.querySelectorAll('.btn-flat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setTesterSize(val) {
+      const svg = document.getElementById('testerSvg');
+      svg.setAttribute('width', val);
+      svg.setAttribute('height', Math.round(val * 112 / 360));
+      document.getElementById('testerVal').textContent = val + ' px';
+    }
+
+    /* Filter Alamat */
+    function filterAddr(cat, btn) {
+      btn.parentElement.querySelectorAll('.btn-flat').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#addrList .addr-row').forEach(row => {
+        const cats = row.getAttribute('data-cat') || '';
+        row.classList.toggle('hidden', cat !== 'all' && !cats.includes(cat));
+      });
+    }
+
+    /* Render Swatches & WCAG 2.1 */
+    function renderSwatches() {
+      document.getElementById('swatchGrid').innerHTML = PALETTE.map(s => `
+        <button class="swatch-card" onclick="copyText('${s.hex}','HEX ${s.hex} disalin')">
+          <div class="swatch-fill" style="background:${s.hex};"></div>
+          <div class="swatch-info">
+            <div class="swatch-name">${s.name}</div>
+            <div class="swatch-role">${s.role}</div>
+            <div class="swatch-codes">HEX: <span class="swatch-hex">${s.hex}</span><br/>RGB: ${s.rgb}<br/>CMYK: ${s.cmyk}</div>
+          </div>
+        </button>`).join('');
+    }
+    function relLum(hex) {
+      const c = hex.replace('#', '');
+      const rgb = [0, 2, 4].map(i => {
+        const v = parseInt(c.substr(i, 2), 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    }
+    function renderWcag() {
+      document.getElementById('wcagBody').innerHTML = WCAG_PAIRS.map(([fg, bg, label, note]) => {
+        const l1 = relLum(fg), l2 = relLum(bg);
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        const st = ratio >= 7 ? ['AAA', 'badge-aaa'] : (ratio >= 4.5 ? ['AA', 'badge-aa'] : ['Gagal', 'badge-fail']);
+        return `<tr>
+          <td class="col-key">${label}</td>
+          <td><span style="display:inline-block;padding:0.18rem 0.55rem;background:${bg};color:${fg};border:1px solid #D8D2C8;font-family:var(--font-serif);font-size:0.82rem;">Limena</span></td>
+          <td style="font-family:var(--font-mono);font-weight:600;">${ratio.toFixed(1)}:1</td>
+          <td><span class="badge ${st[1]}">${st[0]}</span></td>
+          <td>${note}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    renderSwatches();
+    renderWcag();
+  </script>
+</body>
+</html>
