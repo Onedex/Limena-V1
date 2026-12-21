@@ -100,7 +100,7 @@ const serverConfig = getServerConfig();
 const app = express();
 const PORT = serverConfig.port;
 
-app.set('trust proxy', true);
+app.set('trust proxy', 1);
 app.use(securityHeadersMiddleware);
 app.use(express.json({ limit: '6mb' }));
 app.use(csrfOriginCheckMiddleware);

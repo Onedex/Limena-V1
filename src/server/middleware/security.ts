@@ -3,25 +3,124 @@ import { getServerConfig } from '../../config/env.ts';
 import { db } from '../../db/index.ts';
 import { auditLogs } from '../../db/schema.ts';
 
+const PRODUCTION_RAILWAY_ORIGIN = 'https://limena.up.railway.app';
+
+export function normalizeOrigin(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (!cleaned) return null;
+
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.origin.toLowerCase();
+    }
+  } catch {
+    // Fall back to stripped string if not a full URL
+  }
+
+  return cleaned.toLowerCase().replace(/\/+$/, '');
+}
+
 export function buildCorsAllowlist(env: Record<string, string | undefined> = process.env): string[] {
   const config = getServerConfig(env);
+  const railwayDomain = env['RAILWAY_PUBLIC_DOMAIN']?.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+
   const base = [
     config.appUrl,
+    env['APP_BASE_URL'],
+    railwayDomain ? `https://${railwayDomain}` : undefined,
+    PRODUCTION_RAILWAY_ORIGIN,
     `http://localhost:${config.port}`,
     `http://127.0.0.1:${config.port}`,
   ];
+
   const extra = (env['CORS_ALLOWED_ORIGINS'] ?? '')
     .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
+    .map((item) => normalizeOrigin(item))
+    .filter((item): item is string => Boolean(item));
 
-  return Array.from(new Set([...base, ...extra].map((origin) => origin.replace(/\/+$/, ''))));
+  const normalizedBase = base
+    .map((item) => normalizeOrigin(item))
+    .filter((item): item is string => Boolean(item));
+
+  return Array.from(new Set([...normalizedBase, ...extra]));
 }
 
-export function isOriginAllowed(origin: string | undefined, allowlist: string[]): boolean {
-  if (!origin) return true; // same-origin / server-to-server / curl without Origin
-  const normalized = origin.trim().replace(/\/+$/, '');
-  if (allowlist.includes(normalized)) return true;
+export function isSameOriginRequest(req: Request | undefined, origin: string): boolean {
+  if (!req) return false;
+  const normalizedOrigin = normalizeOrigin(origin);
+  if (!normalizedOrigin) return false;
+
+  let parsedOrigin: URL;
+  try {
+    parsedOrigin = new URL(normalizedOrigin);
+  } catch {
+    return false;
+  }
+
+  const forwardedHost = req.headers?.['x-forwarded-host'];
+  const rawHosts = [
+    ...(Array.isArray(forwardedHost) ? forwardedHost : [forwardedHost]),
+    req.headers?.host,
+  ]
+    .filter((h): h is string => typeof h === 'string' && h.trim().length > 0)
+    .flatMap((h) => h.split(','))
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (rawHosts.length === 0) return false;
+
+  const forwardedProto = req.headers?.['x-forwarded-proto'];
+  const rawProtos = [
+    ...(Array.isArray(forwardedProto) ? forwardedProto : [forwardedProto]),
+    typeof req.protocol === 'string' ? req.protocol : undefined,
+    req.secure ? 'https' : undefined,
+  ]
+    .filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
+    .flatMap((p) => p.split(','))
+    .map((p) => p.trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const host of rawHosts) {
+    for (const proto of rawProtos) {
+      const candidate = normalizeOrigin(`${proto}://${host}`);
+      if (candidate && candidate === normalizedOrigin) {
+        return true;
+      }
+    }
+    // Same-host HTTPS behind TLS-terminating proxy even if X-Forwarded-Proto was omitted
+    if (parsedOrigin.protocol === 'https:' && parsedOrigin.host.toLowerCase() === host) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function isOriginAllowed(
+  origin: string | undefined,
+  allowlist: string[],
+  req?: Request,
+): boolean {
+  if (!origin || !origin.trim()) return true; // same-origin / server-to-server / curl without Origin
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+
+  if (isSameOriginRequest(req, normalized)) {
+    return true;
+  }
+
+  const normalizedAllowlist = allowlist
+    .map((entry) => normalizeOrigin(entry))
+    .filter((entry): entry is string => Boolean(entry));
+
+  if (normalizedAllowlist.includes(normalized)) return true;
+  if (normalized === PRODUCTION_RAILWAY_ORIGIN) return true;
 
   try {
     const parsed = new URL(normalized);
@@ -50,7 +149,7 @@ export function corsAllowlistMiddleware(
   const origin = req.headers.origin;
 
   if (origin) {
-    if (!isOriginAllowed(origin, allowlist)) {
+    if (!isOriginAllowed(origin, allowlist, req)) {
       res.status(403).json({
         error: 'Origin tidak diizinkan oleh kebijakan CORS LIMENA.',
         code: 'CORS_FORBIDDEN',

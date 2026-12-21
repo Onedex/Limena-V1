@@ -23,18 +23,27 @@ export function resolveAppEnvironment(
   return 'development';
 }
 
+function cleanEnvUrl(raw?: string): string | undefined {
+  const cleaned = raw?.trim().replace(/^['"]+|['"]+$/g, '').trim().replace(/\/+$/, '');
+  return cleaned || undefined;
+}
+
 export function getServerConfig(
   env: Record<string, string | undefined> = process.env,
 ): ServerEnvironmentConfig {
   const appEnv = resolveAppEnvironment(env['APP_ENV'], env['NODE_ENV']);
   const port = Number(env['PORT']) || 3000;
+  const appUrl =
+    cleanEnvUrl(env['APP_URL']) ||
+    cleanEnvUrl(env['APP_BASE_URL']) ||
+    `http://localhost:${port}`;
   return {
     appEnv,
     isProduction: appEnv === 'production',
     isStaging: appEnv === 'staging',
     isDevelopment: appEnv === 'development',
     port,
-    appUrl: env['APP_URL']?.trim() || `http://localhost:${port}`,
+    appUrl,
     primaryAdminEmail: (
       env['ADMIN_EMAIL']?.trim() || 'yudhajakharia@gmail.com'
     ).toLowerCase(),
